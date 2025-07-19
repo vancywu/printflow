@@ -537,7 +537,21 @@
             </shadow>
           </value>
         </block>
-        <block type="check_BuildPlat">
+        <block type="check_build_plat">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="check_recoater">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="check_powder_bed">
           <value name="LOG_INSTANCE">
             <shadow type="variables_get">
               <field name="VAR">log</field>
