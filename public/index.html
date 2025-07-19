@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>myBlockly - 可视化编程平台</title>
+  <!-- Blockly核心库 -->
+  <script src="/node_modules/blockly/blockly_compressed.js"></script>
+  <script src="/node_modules/blockly/blocks_compressed.js"></script>
+  <script src="/node_modules/blockly/msg/zh-hans.js"></script>
+  <!-- Python代码生成 -->
+  <script src="/node_modules/blockly/python_compressed.js"></script>
+  <!-- 自定义模块 -->
+  <script src="/src/date_blocks.js"></script>
+  <script src="/src/log_blocks.js"></script>
+  <script src="/src/workspace_storage.js"></script>
+  <script src="/src/auto_save.js"></script>
+  <!-- 外部资源 -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- 自定义样式和脚本 -->
+  <link rel="stylesheet" href="/public/styles.css">
+  <!-- 添加网站图标 -->
+  <link rel="icon" href="/public/favicon.ico" type="image/x-icon">
+</head>
+
+<body>
+  <!-- 头部导航 -->
+  <header class="header">
+    <div class="logo-container">
+      <a href="#" class="logo">
+        <i class="fas fa-cubes"></i>
+        <span>myBlockly</span>
+      </a>
+    </div>
+    <div class="toolbar">
+      <button id="runButton" class="action-button tooltip" aria-label="运行代码">
+        <i class="fas fa-play"></i>运行
+        <span class="tooltip-text">执行代码</span>
+      </button>
+      <div class="dropdown-wrapper">
+        <button id="moreButton" class="action-button tooltip" aria-label="更多选项">
+          <i class="fas fa-ellipsis-v"></i>更多
+          <span class="tooltip-text">显示更多功能</span>
+        </button>
+        <div id="moreDropdown" class="dropdown-menu">
+          <div class="dropdown-section">
+            <h3 class="dropdown-heading">编辑器选项</h3>
+            <button id="pythonConfigButton" class="dropdown-item">
+              <i class="fas fa-cogs"></i>Python配置
+            </button>
+            <button id="autoSaveToggle" class="dropdown-item active">
+              <i class="fas fa-sync-alt"></i>自动保存: 开
+            </button>
+          </div>
+          <div class="dropdown-section">
+            <h3 class="dropdown-heading">项目操作</h3>
+            <button id="saveButton" class="dropdown-item">
+              <i class="fas fa-save"></i>保存
+            </button>
+            <button id="loadButton" class="dropdown-item">
+              <i class="fas fa-folder-open"></i>加载
+            </button>
+            <button id="exportButton" class="dropdown-item">
+              <i class="fas fa-file-export"></i>导出
+            </button>
+            <button id="importButton" class="dropdown-item">
+              <i class="fas fa-file-import"></i>导入
+            </button>
+          </div>
+          <div class="dropdown-section">
+            <h3 class="dropdown-heading">系统设置</h3>
+            <button id="resetButton" class="dropdown-item warning-item">
+              <i class="fas fa-trash-alt"></i>恢复初始设置
+            </button>
+          </div>
+        </div>
+      </div>
+      <input type="file" id="importInput" accept=".json" class="file-input" aria-label="选择要导入的JSON文件" />
+      <div class="code-toggle-container">
+        <button id="toggleCodeView" class="code-toggle tooltip" aria-label="展开或收起代码视图">
+          <i class="fas fa-compress-arrows-alt"></i>
+          <span class="tooltip-text">收起代码面板</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <div class="container">
+      <div id="blocklyDiv" aria-label="Blockly可视化编程区域"></div>
+      <div id="codeDiv" class="expanded">
+        <div class="code-header">
+          <div class="code-title">
+            <i class="fas fa-code"></i>
+            <span>生成的Python代码</span>
+          </div>
+        </div>
+        <div class="code-content">
+          <pre id="codeOutput" aria-label="生成的代码输出区域"># 您的Python代码将在这里显示...</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- 页脚区域 -->
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-section">
+          <p class="copyright">&copy; 2025 myBlockly - 可视化编程平台</p>
+        </div>
+        <div class="footer-section">
+          <a href="#" class="footer-link"><i class="fas fa-question-circle"></i> 帮助</a>
+          <a href="#" class="footer-link"><i class="fas fa-book"></i> 文档</a>
+          <a href="https://gitee.com/vancywu/my-blockly" target="_blank" class="footer-link"><i
+              class="fab fa-github"></i> GitHub</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Blockly工作区的定义 -->
+  <xml id="toolbox" style="display: none">
+    <!-- 基础类别 -->
+    <category name="基础" colour="230">
+      <!-- 逻辑类别 -->
+      <category name="逻辑" colour="210">
+        <block type="controls_if"></block>
+        <block type="controls_if">
+          <mutation else="1"></mutation>
+        </block>
+        <block type="controls_if">
+          <mutation elseif="1" else="1"></mutation>
+        </block>
+        <block type="logic_compare"></block>
+        <block type="logic_operation"></block>
+        <block type="logic_negate"></block>
+        <block type="logic_boolean"></block>
+        <block type="logic_null"></block>
+        <block type="logic_ternary"></block>
+      </category>
+
+      <!-- 循环类别 -->
+      <category name="循环" colour="120">
+        <block type="controls_repeat_ext">
+          <value name="TIMES">
+            <shadow type="math_number">
+              <field name="NUM">10</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="controls_repeat">
+          <field name="TIMES">10</field>
+        </block>
+        <block type="controls_whileUntil"></block>
+        <block type="controls_for">
+          <value name="FROM">
+            <shadow type="math_number">
+              <field name="NUM">1</field>
+            </shadow>
+          </value>
+          <value name="TO">
+            <shadow type="math_number">
+              <field name="NUM">10</field>
+            </shadow>
+          </value>
+          <value name="BY">
+            <shadow type="math_number">
+              <field name="NUM">1</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="controls_forEach"></block>
+        <block type="controls_flow_statements"></block>
+      </category>
+
+      <!-- 数学类别 -->
+      <category name="数学" colour="230">
+        <block type="math_number">
+          <field name="NUM">123</field>
+        </block>
+        <block type="math_arithmetic">
+          <value name="A">
+            <shadow type="math_number">
+              <field name="NUM">1</field>
+            </shadow>
+          </value>
+          <value name="B">
+            <shadow type="math_number">
+              <field name="NUM">1</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="math_single">
+          <value name="NUM">
+            <shadow type="math_number">
+              <field name="NUM">9</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="math_trig">
+          <value name="NUM">
+            <shadow type="math_number">
+              <field name="NUM">45</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="math_constant"></block>
+        <block type="math_number_property">
+          <value name="NUMBER_TO_CHECK">
+            <shadow type="math_number">
+              <field name="NUM">0</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="math_round">
+          <value name="NUM">
+            <shadow type="math_number">
+              <field name="NUM">3.1</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="math_on_list"></block>
+        <block type="math_modulo">
+          <value name="DIVIDEND">
+            <shadow type="math_number">
+              <field name="NUM">64</field>
+            </shadow>
+          </value>
+          <value name="DIVISOR">
+            <shadow type="math_number">
+              <field name="NUM">10</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="math_constrain">
+          <value name="VALUE">
+            <shadow type="math_number">
+              <field name="NUM">50</field>
+            </shadow>
+          </value>
+          <value name="LOW">
+            <shadow type="math_number">
+              <field name="NUM">1</field>
+            </shadow>
+          </value>
+          <value name="HIGH">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="math_random_int">
+          <value name="FROM">
+            <shadow type="math_number">
+              <field name="NUM">1</field>
+            </shadow>
+          </value>
+          <value name="TO">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="math_random_float"></block>
+        <block type="math_atan2">
+          <value name="X">
+            <shadow type="math_number">
+              <field name="NUM">1</field>
+            </shadow>
+          </value>
+          <value name="Y">
+            <shadow type="math_number">
+              <field name="NUM">1</field>
+            </shadow>
+          </value>
+        </block>
+      </category>
+
+      <!-- 文本类别 -->
+      <category name="文本" colour="160">
+        <block type="text"></block>
+        <block type="text_join"></block>
+        <block type="text_append">
+          <value name="TEXT">
+            <shadow type="text"></shadow>
+          </value>
+        </block>
+        <block type="text_length">
+          <value name="VALUE">
+            <shadow type="text">
+              <field name="TEXT">abc</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="text_isEmpty">
+          <value name="VALUE">
+            <shadow type="text">
+              <field name="TEXT"></field>
+            </shadow>
+          </value>
+        </block>
+        <block type="text_indexOf">
+          <value name="VALUE">
+            <block type="variables_get">
+              <field name="VAR">{textVariable}</field>
+            </block>
+          </value>
+          <value name="FIND">
+            <shadow type="text">
+              <field name="TEXT">abc</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="text_charAt">
+          <value name="VALUE">
+            <block type="variables_get">
+              <field name="VAR">{textVariable}</field>
+            </block>
+          </value>
+        </block>
+        <block type="text_getSubstring">
+          <value name="STRING">
+            <block type="variables_get">
+              <field name="VAR">{textVariable}</field>
+            </block>
+          </value>
+        </block>
+        <block type="text_changeCase">
+          <value name="TEXT">
+            <shadow type="text">
+              <field name="TEXT">abc</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="text_trim">
+          <value name="TEXT">
+            <shadow type="text">
+              <field name="TEXT">abc</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="text_print">
+          <value name="TEXT">
+            <shadow type="text">
+              <field name="TEXT">abc</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="text_prompt_ext">
+          <value name="TEXT">
+            <shadow type="text">
+              <field name="TEXT">abc</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="text_count">
+          <value name="SUB">
+            <shadow type="text">
+              <field name="TEXT">abc</field>
+            </shadow>
+          </value>
+          <value name="TEXT">
+            <shadow type="text">
+              <field name="TEXT">abcabc</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="text_replace">
+          <value name="FROM">
+            <shadow type="text">
+              <field name="TEXT">abc</field>
+            </shadow>
+          </value>
+          <value name="TO">
+            <shadow type="text">
+              <field name="TEXT">xyz</field>
+            </shadow>
+          </value>
+          <value name="TEXT">
+            <shadow type="text">
+              <field name="TEXT">abcabc</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="text_reverse">
+          <value name="TEXT">
+            <shadow type="text">
+              <field name="TEXT">abc</field>
+            </shadow>
+          </value>
+        </block>
+      </category>
+
+      <!-- 列表类别 -->
+      <category name="列表" colour="260">
+        <block type="lists_create_with">
+          <mutation items="0"></mutation>
+        </block>
+        <block type="lists_create_with"></block>
+        <block type="lists_repeat">
+          <value name="NUM">
+            <shadow type="math_number">
+              <field name="NUM">5</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="lists_length"></block>
+        <block type="lists_isEmpty"></block>
+        <block type="lists_indexOf">
+          <value name="VALUE">
+            <block type="variables_get">
+              <field name="VAR">{listVariable}</field>
+            </block>
+          </value>
+        </block>
+        <block type="lists_getIndex">
+          <value name="VALUE">
+            <block type="variables_get">
+              <field name="VAR">{listVariable}</field>
+            </block>
+          </value>
+        </block>
+        <block type="lists_setIndex">
+          <value name="LIST">
+            <block type="variables_get">
+              <field name="VAR">{listVariable}</field>
+            </block>
+          </value>
+        </block>
+        <block type="lists_getSublist">
+          <value name="LIST">
+            <block type="variables_get">
+              <field name="VAR">{listVariable}</field>
+            </block>
+          </value>
+        </block>
+        <block type="lists_split">
+          <value name="DELIM">
+            <shadow type="text">
+              <field name="TEXT">,</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="lists_sort"></block>
+        <block type="lists_reverse"></block>
+      </category>
+
+      <!-- 日期和时间类别 -->
+      <category name="时间" colour="290">
+        <block type="date_current"></block>
+        <block type="date_get_components"></block>
+        <block type="date_format"></block>
+        <block type="date_set"></block>
+        <block type="date_diff"></block>
+      </category>
+
+      <!-- 变量类别 -->
+      <category name="变量" colour="330" custom="VARIABLE"></category>
+
+      <!-- 函数类别 -->
+      <category name="函数" colour="290" custom="PROCEDURE"></category>
+    </category>
+
+    <!-- 3D打印类别 -->
+    <category name="3D打印" colour="30">
+      <!-- 日志组件类别 -->
+      <category name="日志" colour="160">
+        <block type="log_create">
+          <value name="MODULE">
+            <shadow type="text">
+              <field name="TEXT">python</field>
+            </shadow>
+          </value>
+          <value name="TITLE">
+            <shadow type="text">
+              <field name="TEXT">myLog</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="log_get_variable"></block>
+        <block type="log_info">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+          <value name="MESSAGE">
+            <shadow type="text">
+              <field name="TEXT">信息内容</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="log_debug">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+          <value name="MESSAGE">
+            <shadow type="text">
+              <field name="TEXT">调试内容</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="log_warning">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+          <value name="MESSAGE">
+            <shadow type="text">
+              <field name="TEXT">警告内容</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="log_error">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+          <value name="MESSAGE">
+            <shadow type="text">
+              <field name="TEXT">错误内容</field>
+            </shadow>
+          </value>
+        </block>
+      </category>
+
+    </category>
+  </xml>
+
+  <!-- 通知容器 -->
+  <div id="notifications-container"></div>
+
+  <!-- Python配置对话框 -->
+  <div id="pythonConfigDialog" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Python环境配置</h2>
+        <span class="close">&times;</span>
+      </div>
+      <div class="modal-body">
+        <form id="pythonConfigForm">
+          <div class="form-group">
+            <label for="pythonPath">Python解释器路径:</label>
+            <input type="text" id="pythonPath" placeholder="例如: C:\Python310\python.exe">
+            <p class="form-help">留空将使用环境变量中的Python</p>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="enableConda"> 使用Conda环境
+            </label>
+          </div>
+
+          <div id="condaOptions" style="display: none;">
+            <div class="form-group">
+              <label for="condaPath">Conda安装路径:</label>
+              <input type="text" id="condaPath" placeholder="例如: C:\Users\username\Anaconda3">
+            </div>
+
+            <div class="form-group">
+              <label for="condaEnv">Conda环境名称:</label>
+              <input type="text" id="condaEnv" placeholder="例如: base, myenv" value="base">
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="savePythonConfig" class="action-button">保存配置</button>
+            <button type="button" id="testPythonConfig" class="action-button">测试配置</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认重置对话框 -->
+  <div id="confirmDialog" class="confirm-dialog">
+    <div class="confirm-dialog-content">
+      <div class="confirm-dialog-title">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>确认恢复初始设置</span>
+      </div>
+      <div class="confirm-dialog-message">
+        此操作将清除所有本地保存的工作区、配置和设置。此操作无法撤销，您确定要继续吗？
+      </div>
+      <div class="confirm-dialog-buttons">
+        <button id="confirmCancel" class="confirm-dialog-cancel">取消</button>
+        <button id="confirmReset" class="confirm-dialog-confirm">确认重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义JS -->
+  <script src="/public/main.js"></script>
+</body>
+
+</html>

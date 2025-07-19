@@ -1,0 +1,164 @@
+/**
+ * 日志模块的Blockly块定义
+ * 包含创建Log对象和各级别日志输出方法
+ */
+
+// 定义创建日志对象块
+Blockly.Blocks['log_create'] = {
+  init: function () {
+    this.appendDummyInput()
+      .appendField("创建日志对象")
+      .appendField(new Blockly.FieldVariable("log"), "VAR_NAME");
+    this.appendValueInput("MODULE")
+      .setCheck("String")
+      .appendField("模块名");
+    this.appendValueInput("TITLE")
+      .setCheck("String")
+      .appendField("标题");
+    this.setInputsInline(false);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(160);
+    this.setTooltip("创建一个日志对象，用于记录不同级别的日志信息");
+    this.setHelpUrl("");
+  }
+};
+
+// 定义输出信息日志块
+Blockly.Blocks['log_info'] = {
+  init: function () {
+    this.appendValueInput("LOG_INSTANCE")
+      .setCheck(null)
+      .appendField("日志");
+    this.appendValueInput("MESSAGE")
+      .setCheck("String")
+      .appendField("输出信息");
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(160);
+    this.setTooltip("输出信息级别的日志");
+    this.setHelpUrl("");
+  }
+};
+
+// 定义输出调试日志块
+Blockly.Blocks['log_debug'] = {
+  init: function () {
+    this.appendValueInput("LOG_INSTANCE")
+      .setCheck(null)
+      .appendField("日志");
+    this.appendValueInput("MESSAGE")
+      .setCheck("String")
+      .appendField("输出调试");
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(160);
+    this.setTooltip("输出调试级别的日志");
+    this.setHelpUrl("");
+  }
+};
+
+// 定义输出警告日志块
+Blockly.Blocks['log_warning'] = {
+  init: function () {
+    this.appendValueInput("LOG_INSTANCE")
+      .setCheck(null)
+      .appendField("日志");
+    this.appendValueInput("MESSAGE")
+      .setCheck("String")
+      .appendField("输出警告");
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(160);
+    this.setTooltip("输出警告级别的日志");
+    this.setHelpUrl("");
+  }
+};
+
+// 定义输出错误日志块
+Blockly.Blocks['log_error'] = {
+  init: function () {
+    this.appendValueInput("LOG_INSTANCE")
+      .setCheck(null)
+      .appendField("日志");
+    this.appendValueInput("MESSAGE")
+      .setCheck("String")
+      .appendField("输出错误");
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(160);
+    this.setTooltip("输出错误级别的日志");
+    this.setHelpUrl("");
+  }
+};
+
+// 定义日志变量获取块
+Blockly.Blocks['log_get_variable'] = {
+  init: function () {
+    this.appendDummyInput()
+      .appendField("日志对象")
+      .appendField(new Blockly.FieldVariable("log"), "VAR_NAME");
+    this.setOutput(true, null);
+    this.setColour(160);
+    this.setTooltip("获取已创建的日志对象");
+    this.setHelpUrl("");
+  }
+};
+
+// Python代码生成逻辑
+Blockly.Python.forBlock['log_create'] = function (block) {
+  var varName = Blockly.Python.nameDB_.getName(
+    block.getFieldValue('VAR_NAME'),
+    Blockly.VARIABLE_CATEGORY_NAME);
+  var module = Blockly.Python.valueToCode(block, 'MODULE', Blockly.Python.ORDER_ATOMIC) || '"python"';
+  var title = Blockly.Python.valueToCode(block, 'TITLE', Blockly.Python.ORDER_ATOMIC) || '"default"';
+
+  // 使用P3dDevRTDS模块创建Log实例
+  var code = varName + ' = P3dDevRTDS.Log(' + module + ', ' + title + ')\n';
+  return code;
+};
+
+Blockly.Python.forBlock['log_info'] = function (block) {
+  var logInstance = Blockly.Python.valueToCode(block, 'LOG_INSTANCE', Blockly.Python.ORDER_MEMBER) || 'log';
+  var message = Blockly.Python.valueToCode(block, 'MESSAGE', Blockly.Python.ORDER_ATOMIC) || '""';
+
+  var code = logInstance + '.info(' + message + ')\n';
+  return code;
+};
+
+Blockly.Python.forBlock['log_debug'] = function (block) {
+  var logInstance = Blockly.Python.valueToCode(block, 'LOG_INSTANCE', Blockly.Python.ORDER_MEMBER) || 'log';
+  var message = Blockly.Python.valueToCode(block, 'MESSAGE', Blockly.Python.ORDER_ATOMIC) || '""';
+
+  var code = logInstance + '.debug(' + message + ')\n';
+  return code;
+};
+
+Blockly.Python.forBlock['log_warning'] = function (block) {
+  var logInstance = Blockly.Python.valueToCode(block, 'LOG_INSTANCE', Blockly.Python.ORDER_MEMBER) || 'log';
+  var message = Blockly.Python.valueToCode(block, 'MESSAGE', Blockly.Python.ORDER_ATOMIC) || '""';
+
+  var code = logInstance + '.warning(' + message + ')\n';
+  return code;
+};
+
+Blockly.Python.forBlock['log_error'] = function (block) {
+  var logInstance = Blockly.Python.valueToCode(block, 'LOG_INSTANCE', Blockly.Python.ORDER_MEMBER) || 'log';
+  var message = Blockly.Python.valueToCode(block, 'MESSAGE', Blockly.Python.ORDER_ATOMIC) || '""';
+
+  var code = logInstance + '.error(' + message + ')\n';
+  return code;
+};
+
+Blockly.Python.forBlock['log_get_variable'] = function (block) {
+  // 使用Blockly内置的变量名处理系统
+  var varName = Blockly.Python.nameDB_.getName(
+    block.getFieldValue('VAR_NAME'),
+    Blockly.VARIABLE_CATEGORY_NAME);
+
+  return [varName, Blockly.Python.ORDER_ATOMIC];
+};
