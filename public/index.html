@@ -16,6 +16,7 @@
   <script src="/src/log_blocks.js"></script>
   <script src="/src/workspace_storage.js"></script>
   <script src="/src/auto_save.js"></script>
+  <script src="/src/check_blocks.js"></script>
   <!-- 外部资源 -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -528,7 +529,22 @@
           </value>
         </block>
       </category>
-
+      <category name="检查" colour="160">
+        <block type="check_flow">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="check_BuildPlat">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+        </block>
+      </category>
     </category>
   </xml>
 
