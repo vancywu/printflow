@@ -14,12 +14,15 @@
   <!-- 自定义模块 -->
   <script src="/src/date_blocks.js"></script>
   <script src="/src/log_blocks.js"></script>
+  <script src="/src/class_blocks.js"></script>
+  <script src="/src/main_block.js"></script>
   <script src="/src/workspace_storage.js"></script>
   <script src="/src/auto_save.js"></script>
   <!-- 外部资源 -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- 自定义样式和脚本 -->
+  <!-- 脚本和样式-->
+  <script src="/public/main.js"></script>
   <link rel="stylesheet" href="/public/styles.css">
   <!-- 添加网站图标 -->
   <link rel="icon" href="/public/favicon.ico" type="image/x-icon">
@@ -122,7 +125,7 @@
   <!-- Blockly工作区的定义 -->
   <xml id="toolbox" style="display: none">
     <!-- 基础类别 -->
-    <category name="基础" colour="230">
+    <category name="基础" colour="200">
       <!-- 逻辑类别 -->
       <category name="逻辑" colour="210">
         <block type="controls_if"></block>
@@ -447,7 +450,7 @@
       </category>
 
       <!-- 日期和时间类别 -->
-      <category name="时间" colour="290">
+      <category name="时间" colour="20">
         <block type="date_current"></block>
         <block type="date_get_components"></block>
         <block type="date_format"></block>
@@ -458,9 +461,29 @@
       <!-- 变量类别 -->
       <category name="变量" colour="330" custom="VARIABLE"></category>
 
+      <!-- 入口类别 -->
+      <category name="入口" colour="90">
+        <block type="python_main"></block>
+      </category>
+
       <!-- 函数类别 -->
       <category name="函数" colour="290" custom="PROCEDURE"></category>
+
+      <!-- 面向对象类别 -->
+      <category name="对象" colour="180">
+        <block type="class_definition"></block>
+        <block type="class_inheritance"></block>
+        <block type="class_constructor"></block>
+        <block type="class_method"></block>
+        <block type="class_property_set"></block>
+        <block type="class_instantiate"></block>
+        <block type="class_method_call"></block>
+        <block type="class_property_get"></block>
+      </category>
+
     </category>
+
+    <sep></sep>
 
     <!-- 3D打印类别 -->
     <category name="3D打印" colour="30">
@@ -594,8 +617,6 @@
     </div>
   </div>
 
-  <!-- 自定义JS -->
-  <script src="/public/main.js"></script>
 </body>
 
 </html>

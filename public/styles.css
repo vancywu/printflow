@@ -486,7 +486,7 @@ body.fade-in {
     margin-right: 0.4rem;
     font-size: 0.9rem;
   }
-  
+
   /* 下拉菜单在移动设备上的样式 */
   .dropdown-menu {
     width: 280px;
@@ -494,7 +494,7 @@ body.fade-in {
     right: auto;
     transform: translateY(-10px) translateX(-50%);
   }
-  
+
   .dropdown-menu.show {
     transform: translateY(0) translateX(-50%);
   }
@@ -530,18 +530,18 @@ body.fade-in {
   .logo i {
     font-size: 1.5rem;
   }
-  
+
   /* 小屏幕设备上的下拉菜单样式 */
   .dropdown-menu {
     width: 260px;
     max-width: 95vw;
   }
-  
+
   .dropdown-item {
     padding: 0.65rem;
     font-size: 0.9rem;
   }
-  
+
   .dropdown-heading {
     font-size: 0.85rem;
   }
@@ -940,7 +940,7 @@ body.fade-in {
 }
 
 /* 确保工作区在代码区域折叠时正确展开 */
-#codeDiv.collapsed + #blocklyDiv,
+#codeDiv.collapsed+#blocklyDiv,
 .container:has(> #codeDiv.collapsed) #blocklyDiv {
   flex: 1 1 100% !important;
   width: 100% !important;
@@ -992,6 +992,7 @@ body.fade-in {
     opacity: 0;
     transform: translateY(-20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
