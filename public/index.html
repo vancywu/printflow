@@ -14,6 +14,7 @@
   <!-- 自定义积木块 -->
   <script src="/src/blocks/date_blocks.js"></script>
   <script src="/src/blocks/log_blocks.js"></script>
+  <script src="/src/blocks/PrinterAxis_blocks.js"></script>
   <script src="/src/blocks/class_blocks.js"></script>
   <script src="/src/blocks/main_block.js"></script>
   <script src="/src/blocks/check_blocks.js"></script>
@@ -583,6 +584,183 @@
           </value>
         </block>
       </category>
+
+      <!-- 运动轴组件类别 -->
+      <category name="打印机轴" colour="230">
+        <!-- 创建轴对象块 -->
+        <block type="printer_axis_creat">
+          <field name="VAR_NAME">printerAxis</field>
+        </block>
+        <!-- 获取轴对象块 -->
+        <block type="printer_axis_get">
+          <field name="VAR_NAME">printerAxis</field>
+        </block>
+        
+        
+        <!-- 轴状态检查 -->
+        <block type="printer_axis_is_origin">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_is_far">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_is_idle">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_get_position">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+        </block>
+        
+        <!-- 运动控制块 远端 -->
+        <block type="printer_axis_move_far">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_move_far_distance">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+          <value name="DISTANCE">
+            <shadow type="math_number">
+              <field name="NUM">50</field>
+            </shadow>
+          </value>
+        </block>
+        
+        <!-- 运动控制块 原点 -->
+        <block type="printer_axis_move_origin">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_move_origin_distance">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+          <value name="DISTANCE">
+            <shadow type="math_number">
+              <field name="NUM">50</field>
+            </shadow>
+          </value>
+        </block>
+        
+        <!-- 运动控制块 向上 -->
+        <block type="printer_axis_move_up">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_move_up_distance">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+          <value name="DISTANCE">
+            <shadow type="math_number">
+              <field name="NUM">50</field>
+            </shadow>
+          </value>
+        </block>
+        
+        <!-- 运动控制块 - 向下 -->
+        <block type="printer_axis_move_down">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_move_down_distance">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+          <value name="DISTANCE">
+            <shadow type="math_number">
+              <field name="NUM">50</field>
+            </shadow>
+          </value>
+        </block>
+        
+        <!-- 停止运动块 -->
+        <block type="printer_axis_stop">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+        </block>
+      </category>
+
     </category>
   </xml>
 
