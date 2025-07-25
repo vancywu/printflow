@@ -11,14 +11,15 @@
   <script src="/node_modules/blockly/msg/zh-hans.js"></script>
   <!-- Python代码生成 -->
   <script src="/node_modules/blockly/python_compressed.js"></script>
-  <!-- 自定义模块 -->
-  <script src="/src/date_blocks.js"></script>
-  <script src="/src/log_blocks.js"></script>
-  <script src="/src/class_blocks.js"></script>
-  <script src="/src/main_block.js"></script>
-  <script src="/src/workspace_storage.js"></script>
-  <script src="/src/auto_save.js"></script>
-  <script src="/src/check_blocks.js"></script>
+  <!-- 自定义积木块 -->
+  <script src="/src/blocks/date_blocks.js"></script>
+  <script src="/src/blocks/log_blocks.js"></script>
+  <script src="/src/blocks/class_blocks.js"></script>
+  <script src="/src/blocks/main_block.js"></script>
+  <script src="/src/blocks/check_blocks.js"></script>
+  <!-- 功能模块 -->
+  <script src="/src/funcs/workspace_storage.js"></script>
+  <script src="/src/funcs/auto_save.js"></script>
   <!-- 外部资源 -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -116,8 +117,7 @@
         <div class="footer-section">
           <a href="#" class="footer-link"><i class="fas fa-question-circle"></i> 帮助</a>
           <a href="#" class="footer-link"><i class="fas fa-book"></i> 文档</a>
-          <a href="https://gitee.com/vancywu/my-blockly" target="_blank" class="footer-link"><i
-              class="fab fa-github"></i> GitHub</a>
+          <a href="#" class="footer-link"><i class="fab fa-github"></i> GitHub</a>
         </div>
       </div>
     </footer>
@@ -552,7 +552,8 @@
           </value>
         </block>
       </category>
-      <category name="检查" colour="160">
+      <!-- 打印前检查类别 -->
+      <category name="检查" colour="200">
         <block type="check_flow">
           <value name="LOG_INSTANCE">
             <shadow type="variables_get">

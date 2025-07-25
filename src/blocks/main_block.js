@@ -12,7 +12,7 @@ Blockly.Blocks['python_main'] = {
       .appendField("执行代码");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
-    this.setColour(180);
+    this.setColour(90);
     this.setTooltip("创建Python程序的主入口点，使脚本可以作为独立程序运行也可以作为模块导入");
     this.setHelpUrl("");
   }
