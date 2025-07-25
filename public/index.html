@@ -16,6 +16,7 @@
   <script src="/src/log_blocks.js"></script>
   <script src="/src/workspace_storage.js"></script>
   <script src="/src/auto_save.js"></script>
+  <script type="module" src="/src/loader.js"></script>   
   <!-- 外部资源 -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -530,7 +531,14 @@
       </category>
 
     </category>
+
+    <!-- 自定义块类别 -->
+    <category name="自定" colour="200" id="customBlocks">
+    </category>
+
   </xml>
+  <!-- 添加自定义块代码 -->
+  <script type="module" src="/src/add_blocks.js"></script>
 
   <!-- 通知容器 -->
   <div id="notifications-container"></div>
