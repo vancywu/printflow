@@ -2,7 +2,7 @@
  * 运动轴模块的Blockly块定义
  */
 
-// 定义获取轴对象块
+// 定义创建轴对象块
 Blockly.Blocks['printer_axis_creat'] = {
   init: function() {
     this.appendDummyInput()
