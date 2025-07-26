@@ -600,15 +600,14 @@ let workspace, autoSave, autoSaveEnabled = true;
 // 初始化Python代码生成器
 function initPythonGenerator() {
   // 添加Python代码的前缀（导入语句等）
-  Blockly.Python.addReservedWords('math,time,random,datetime,threading,P3dDevRTDS');
+  Blockly.Python.addReservedWords('math,time,random,datetime,threading');
 
   const pythonImports = [
     'import math',
     'import time',
     'import random',
     'import datetime',
-    'import threading',
-    'import P3dDevRTDS'
+    'import threading'
   ];
 
   Blockly.Python.STATEMENT_PREFIX = '';

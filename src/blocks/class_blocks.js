@@ -558,8 +558,12 @@ Blockly.Python.forBlock['class_definition'] = function (block) {
   }
 
   // 添加构造函数的其他代码
-  const constructorBody = Blockly.Python.statementToCode(block, 'CONSTRUCTOR') || '';
+  let constructorBody = Blockly.Python.statementToCode(block, 'CONSTRUCTOR') || '';
   if (constructorBody.trim()) {
+    // 确保构造函数体正确缩进
+    constructorBody = constructorBody.split('\n').map(line => 
+      line ? '    ' + line : line
+    ).join('\n');
     constructorCode += constructorBody;
   }
 

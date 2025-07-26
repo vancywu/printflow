@@ -461,6 +461,12 @@
         <block type="date_diff"></block>
       </category>
 
+    </category>
+
+    <sep></sep>
+
+    <!-- 高级类别 -->
+    <category name="高级" colour="260">
       <!-- 异常处理类别 -->
       <category name="异常" colour="210">
         <block type="try_except_block"></block>
@@ -470,7 +476,7 @@
       <category name="变量" colour="330" custom="VARIABLE"></category>
 
       <!-- 入口类别 -->
-      <category name="入口" colour="90">
+      <category name="程序入口" colour="90">
         <block type="python_main"></block>
       </category>
 
@@ -478,7 +484,7 @@
       <category name="函数" colour="290" custom="PROCEDURE"></category>
 
       <!-- 面向对象类别 -->
-      <category name="对象" colour="180">
+      <category name="类和对象" colour="180">
         <block type="class_definition"></block>
         <block type="class_instantiate"></block>
         <block type="class_get_instance"></block>
@@ -561,8 +567,16 @@
           </value>
         </block>
       </category>
+
       <!-- 打印前检查类别 -->
-      <category name="检查" colour="200">
+      <category name="导入与检查" colour="200">
+        <block type="import_lib">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+        </block>
         <block type="check_flow">
           <value name="LOG_INSTANCE">
             <shadow type="variables_get">
@@ -594,7 +608,7 @@
       </category>
 
       <!-- 运动轴组件类别 -->
-      <category name="打印机轴" colour="230">
+      <category name="运动轴" colour="230">
         <!-- 创建轴对象块 -->
         <block type="printer_axis_creat">
           <field name="VAR_NAME">printerAxis</field>
@@ -603,8 +617,8 @@
         <block type="printer_axis_get">
           <field name="VAR_NAME">printerAxis</field>
         </block>
-        
-        
+
+
         <!-- 轴状态检查 -->
         <block type="printer_axis_is_origin">
           <value name="AXIS">
@@ -634,7 +648,7 @@
             </shadow>
           </value>
         </block>
-        
+
         <!-- 运动控制块 远端 -->
         <block type="printer_axis_move_far">
           <value name="AXIS">
@@ -665,7 +679,7 @@
             </shadow>
           </value>
         </block>
-        
+
         <!-- 运动控制块 原点 -->
         <block type="printer_axis_move_origin">
           <value name="AXIS">
@@ -696,7 +710,7 @@
             </shadow>
           </value>
         </block>
-        
+
         <!-- 运动控制块 向上 -->
         <block type="printer_axis_move_up">
           <value name="AXIS">
@@ -727,7 +741,7 @@
             </shadow>
           </value>
         </block>
-        
+
         <!-- 运动控制块 - 向下 -->
         <block type="printer_axis_move_down">
           <value name="AXIS">
@@ -758,7 +772,7 @@
             </shadow>
           </value>
         </block>
-        
+
         <!-- 停止运动块 -->
         <block type="printer_axis_stop">
           <value name="AXIS">
