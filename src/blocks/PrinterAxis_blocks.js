@@ -6,7 +6,7 @@
 Blockly.Blocks['printer_axis_creat'] = {
   init: function() {
     this.appendDummyInput()
-        .appendField("获取轴对象")
+        .appendField("创建轴对象")
         .appendField(new Blockly.FieldVariable("printerAxis"), "VAR_NAME")
         .appendField("类型")
         .appendField(new Blockly.FieldDropdown([
@@ -17,7 +17,7 @@ Blockly.Blocks['printer_axis_creat'] = {
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(230);
-    this.setTooltip("获取指定类型的轴对象");
+    this.setTooltip("创建指定类型的轴对象");
     this.setHelpUrl("");
   }
 };
