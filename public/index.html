@@ -18,6 +18,7 @@
   <script src="/src/blocks/class_blocks.js"></script>
   <script src="/src/blocks/main_block.js"></script>
   <script src="/src/blocks/check_blocks.js"></script>
+  <script src="/src/blocks/try_except_blocks.js"></script>
   <!-- 功能模块 -->
   <script src="/src/funcs/workspace_storage.js"></script>
   <script src="/src/funcs/auto_save.js"></script>
@@ -460,6 +461,11 @@
         <block type="date_diff"></block>
       </category>
 
+      <!-- 异常处理类别 -->
+      <category name="异常" colour="210">
+        <block type="try_except_block"></block>
+      </category>
+
       <!-- 变量类别 -->
       <category name="变量" colour="330" custom="VARIABLE"></category>
 
@@ -474,13 +480,15 @@
       <!-- 面向对象类别 -->
       <category name="对象" colour="180">
         <block type="class_definition"></block>
-        <block type="class_inheritance"></block>
-        <block type="class_constructor"></block>
-        <block type="class_method"></block>
-        <block type="class_property_set"></block>
         <block type="class_instantiate"></block>
+        <block type="class_get_instance"></block>
         <block type="class_method_call"></block>
         <block type="class_property_get"></block>
+        <block type="class_property_set"></block>
+        <block type="class_class_var_get"></block>
+        <block type="class_class_var_set"></block>
+        <block type="class_super_call"></block>
+        <block type="class_self"></block>
       </category>
 
     </category>
