@@ -12,15 +12,23 @@
   <!-- Python代码生成 -->
   <script src="/node_modules/blockly/python_compressed.js"></script>
   <!-- 自定义模块 -->
-  <script src="/src/date_blocks.js"></script>
-  <script src="/src/log_blocks.js"></script>
-  <script src="/src/workspace_storage.js"></script>
-  <script src="/src/auto_save.js"></script>
-  <script type="module" src="/src/loader.js"></script>   
+  <script type="module" src="/src/customBlocks/funcs/loader.js"></script>   
+  <!-- 自定义积木块 -->
+  <script src="/src/blocks/date_blocks.js"></script>
+  <script src="/src/blocks/log_blocks.js"></script>
+  <script src="/src/blocks/PrinterAxis_blocks.js"></script>
+  <script src="/src/blocks/class_blocks.js"></script>
+  <script src="/src/blocks/main_block.js"></script>
+  <script src="/src/blocks/check_blocks.js"></script>
+  <script src="/src/blocks/try_except_blocks.js"></script>
+  <!-- 功能模块 -->
+  <script src="/src/funcs/workspace_storage.js"></script>
+  <script src="/src/funcs/auto_save.js"></script>
   <!-- 外部资源 -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- 自定义样式和脚本 -->
+  <!-- 脚本和样式-->
+  <script src="/public/main.js"></script>
   <link rel="stylesheet" href="/public/styles.css">
   <!-- 添加网站图标 -->
   <link rel="icon" href="/public/favicon.ico" type="image/x-icon">
@@ -113,8 +121,7 @@
         <div class="footer-section">
           <a href="#" class="footer-link"><i class="fas fa-question-circle"></i> 帮助</a>
           <a href="#" class="footer-link"><i class="fas fa-book"></i> 文档</a>
-          <a href="https://gitee.com/vancywu/my-blockly" target="_blank" class="footer-link"><i
-              class="fab fa-github"></i> GitHub</a>
+          <a href="#" class="footer-link"><i class="fab fa-github"></i> GitHub</a>
         </div>
       </div>
     </footer>
@@ -123,7 +130,7 @@
   <!-- Blockly工作区的定义 -->
   <xml id="toolbox" style="display: none">
     <!-- 基础类别 -->
-    <category name="基础" colour="230">
+    <category name="基础" colour="200">
       <!-- 逻辑类别 -->
       <category name="逻辑" colour="210">
         <block type="controls_if"></block>
@@ -448,7 +455,7 @@
       </category>
 
       <!-- 日期和时间类别 -->
-      <category name="时间" colour="290">
+      <category name="时间" colour="20">
         <block type="date_current"></block>
         <block type="date_get_components"></block>
         <block type="date_format"></block>
@@ -456,12 +463,45 @@
         <block type="date_diff"></block>
       </category>
 
+    </category>
+
+    <sep></sep>
+
+    <!-- 高级类别 -->
+    <category name="高级" colour="260">
+      <!-- 异常处理类别 -->
+      <category name="异常" colour="210">
+        <block type="try_except_block"></block>
+      </category>
+
       <!-- 变量类别 -->
       <category name="变量" colour="330" custom="VARIABLE"></category>
 
+      <!-- 入口类别 -->
+      <category name="程序入口" colour="90">
+        <block type="python_main"></block>
+      </category>
+
       <!-- 函数类别 -->
       <category name="函数" colour="290" custom="PROCEDURE"></category>
+
+      <!-- 面向对象类别 -->
+      <category name="类和对象" colour="180">
+        <block type="class_definition"></block>
+        <block type="class_instantiate"></block>
+        <block type="class_get_instance"></block>
+        <block type="class_method_call"></block>
+        <block type="class_property_get"></block>
+        <block type="class_property_set"></block>
+        <block type="class_class_var_get"></block>
+        <block type="class_class_var_set"></block>
+        <block type="class_super_call"></block>
+        <block type="class_self"></block>
+      </category>
+
     </category>
+
+    <sep></sep>
 
     <!-- 3D打印类别 -->
     <category name="3D打印" colour="30">
@@ -530,6 +570,221 @@
         </block>
       </category>
 
+      <!-- 打印前检查类别 -->
+      <category name="导入与检查" colour="200">
+        <block type="import_lib">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="check_flow">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="check_build_plat">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="check_recoater">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="check_powder_bed">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+        </block>
+      </category>
+
+      <!-- 运动轴组件类别 -->
+      <category name="运动轴" colour="230">
+        <!-- 创建轴对象块 -->
+        <block type="printer_axis_creat">
+          <field name="VAR_NAME">printerAxis</field>
+        </block>
+        <!-- 获取轴对象块 -->
+        <block type="printer_axis_get">
+          <field name="VAR_NAME">printerAxis</field>
+        </block>
+
+
+        <!-- 轴状态检查 -->
+        <block type="printer_axis_is_origin">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_is_far">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_is_idle">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_get_position">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+        </block>
+
+        <!-- 运动控制块 远端 -->
+        <block type="printer_axis_move_far">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_move_far_distance">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+          <value name="DISTANCE">
+            <shadow type="math_number">
+              <field name="NUM">50</field>
+            </shadow>
+          </value>
+        </block>
+
+        <!-- 运动控制块 原点 -->
+        <block type="printer_axis_move_origin">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_move_origin_distance">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+          <value name="DISTANCE">
+            <shadow type="math_number">
+              <field name="NUM">50</field>
+            </shadow>
+          </value>
+        </block>
+
+        <!-- 运动控制块 向上 -->
+        <block type="printer_axis_move_up">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_move_up_distance">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+          <value name="DISTANCE">
+            <shadow type="math_number">
+              <field name="NUM">50</field>
+            </shadow>
+          </value>
+        </block>
+
+        <!-- 运动控制块 - 向下 -->
+        <block type="printer_axis_move_down">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="printer_axis_move_down_distance">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+          <value name="SPEED">
+            <shadow type="math_number">
+              <field name="NUM">100</field>
+            </shadow>
+          </value>
+          <value name="DISTANCE">
+            <shadow type="math_number">
+              <field name="NUM">50</field>
+            </shadow>
+          </value>
+        </block>
+
+        <!-- 停止运动块 -->
+        <block type="printer_axis_stop">
+          <value name="AXIS">
+            <shadow type="variables_get">
+              <field name="VAR">printerAxis</field>
+            </shadow>
+          </value>
+        </block>
+      </category>
+
     </category>
 
     <!-- 自定义块类别 -->
@@ -538,7 +793,7 @@
 
   </xml>
   <!-- 添加自定义块代码 -->
-  <script type="module" src="/src/add_blocks.js"></script>
+  <script type="module" src="/src/customBlocks/funcs/add_blocks.js"></script>
 
   <!-- 通知容器 -->
   <div id="notifications-container"></div>
@@ -602,8 +857,6 @@
     </div>
   </div>
 
-  <!-- 自定义JS -->
-  <script src="/public/main.js"></script>
 </body>
 
 </html>

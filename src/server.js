@@ -32,11 +32,11 @@ if (!fs.existsSync(TEMP_DIR)) {
 function parsePostData(req) {
   return new Promise((resolve, reject) => {
     let body = '';
-    
+
     req.on('data', chunk => {
       body += chunk.toString();
     });
-    
+
     req.on('end', () => {
       try {
         const data = JSON.parse(body);
@@ -50,8 +50,8 @@ function parsePostData(req) {
 
 // 发送JSON响应
 function sendJsonResponse(res, data, statusCode = 200) {
-  res.writeHead(statusCode, { 
-    'Content-Type': 'application/json; charset=utf-8' 
+  res.writeHead(statusCode, {
+    'Content-Type': 'application/json; charset=utf-8'
   });
   res.end(JSON.stringify(data), 'utf8');
 }
@@ -72,7 +72,7 @@ const server = http.createServer((req, res) => {
       .catch(error => {
         sendJsonResponse(res, { error: error.message }, 500);
       });
-    
+
     return;
   }
 
@@ -98,7 +98,7 @@ const server = http.createServer((req, res) => {
             condaPath: config.conda.condaPath,
             envName: config.conda.envName
           });
-          
+
           if (condaSuccess) {
             result.success = true;
             result.message = `已设置Conda环境: ${config.conda.envName}`;
@@ -113,7 +113,7 @@ const server = http.createServer((req, res) => {
       .catch(error => {
         sendJsonResponse(res, { success: false, error: error.message }, 400);
       });
-    
+
     return;
   }
 
@@ -164,7 +164,4 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   console.log(`服务器运行在 http://localhost:${PORT}`);
-  console.log(`在浏览器中访问 http://localhost:${PORT} 查看Blockly编程环境`);
-  console.log(`现在支持JavaScript和Python代码生成和执行`);
-  console.log(`使用 /config-python 端点来配置Python解释器或Conda环境`);
 }); 
