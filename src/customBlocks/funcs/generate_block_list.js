@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 // 扫描的目录
-const blocksDir = path.join(__dirname, './blocks');
+const blocksDir = path.join(__dirname, '../blocks');
 const outputFile = path.join(__dirname, './block_lists.js');
 
 // 获取所有 .js 文件

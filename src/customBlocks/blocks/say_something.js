@@ -15,7 +15,6 @@ Blockly.Blocks['say_something'] = {
 // 定义Python代码生成器
 Blockly.Python.forBlock['say_something'] = function (block) {
   var message = Blockly.Python.valueToCode(block, 'MESSAGE', Blockly.Python.ORDER_ATOMIC) || '""';
-
   var code = 'say(' + message + ')\n';
   return code;
 };

@@ -1,7 +1,7 @@
 //加载自定义代码块的生成逻辑
 import { blockLists } from './block_lists.js';
 
-const blockDir = '/src/blocks';
+const blockDir = '/src/customBlocks/blocks';
 
 blockLists.forEach(async (filename) => {
   try {
