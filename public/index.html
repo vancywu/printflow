@@ -19,6 +19,7 @@
   <script src="/src/blocks/main_block.js"></script>
   <script src="/src/blocks/check_blocks.js"></script>
   <script src="/src/blocks/try_except_blocks.js"></script>
+  <script src="/src/blocks/print_flow_blocks_section2.js"></script>
   <!-- 功能模块 -->
   <script src="/src/funcs/workspace_storage.js"></script>
   <script src="/src/funcs/auto_save.js"></script>
@@ -781,6 +782,18 @@
             </shadow>
           </value>
         </block>
+      </category>
+
+      <!-- 打印流操作 -->
+      <category name="打印流" colour="200">
+        <block type="create_print_flow">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="print_flow_get_variable"></block>
       </category>
 
     </category>

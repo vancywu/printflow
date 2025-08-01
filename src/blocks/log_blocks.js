@@ -102,7 +102,7 @@ Blockly.Blocks['log_get_variable'] = {
     this.appendDummyInput()
       .appendField("日志对象")
       .appendField(new Blockly.FieldVariable("log"), "VAR_NAME");
-    this.setOutput(true, null);
+    this.setOutput(true, 'log_get_variable');  // 确保设置匹配的输出类型
     this.setColour(160);
     this.setTooltip("获取已创建的日志对象");
     this.setHelpUrl("");
