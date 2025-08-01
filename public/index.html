@@ -11,6 +11,8 @@
   <script src="/node_modules/blockly/msg/zh-hans.js"></script>
   <!-- Python代码生成 -->
   <script src="/node_modules/blockly/python_compressed.js"></script>
+  <!-- 自定义模块 -->
+  <script type="module" src="/src/customBlocks/funcs/loader.js"></script>   
   <!-- 自定义积木块 -->
   <script src="/src/blocks/date_blocks.js"></script>
   <script src="/src/blocks/log_blocks.js"></script>
@@ -867,7 +869,14 @@
       </category>
   
     </category>
+
+    <!-- 自定义块类别 -->
+    <category name="自定" colour="200" id="customBlocks">
+    </category>
+
   </xml>
+  <!-- 添加自定义块代码 -->
+  <script type="module" src="/src/customBlocks/funcs/add_blocks.js"></script>
 
   <!-- 通知容器 -->
   <div id="notifications-container"></div>
