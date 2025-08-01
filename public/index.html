@@ -87,6 +87,10 @@
       </div>
       <input type="file" id="importInput" accept=".json" class="file-input" aria-label="选择要导入的JSON文件" />
       <div class="code-toggle-container">
+        <button id="toggleManualEdit" class="code-toggle tooltip" aria-label="切换到手动编辑模式">
+          <i class="fas fa-edit"></i>
+          <span class="tooltip-text">手动编辑代码</span>
+        </button>
         <button id="toggleCodeView" class="code-toggle tooltip" aria-label="展开或收起代码视图">
           <i class="fas fa-compress-arrows-alt"></i>
           <span class="tooltip-text">收起代码面板</span>
@@ -98,6 +102,7 @@
   <div class="main-container">
     <div class="container">
       <div id="blocklyDiv" aria-label="Blockly可视化编程区域"></div>
+      <div class="code-resize-handle"></div>
       <div id="codeDiv" class="expanded">
         <div class="code-header">
           <div class="code-title">
@@ -108,6 +113,38 @@
         <div class="code-content">
           <pre id="codeOutput" aria-label="生成的代码输出区域"># 您的Python代码将在这里显示...</pre>
         </div>
+      </div>
+    </div>
+
+    <!-- 手动编辑代码区域 - 右侧浮动面板 -->
+    <div id="manualCodePanel" class="manual-panel">
+      <div class="panel-header">
+        <div class="panel-title">
+          <i class="fas fa-keyboard"></i>
+          <span>手动编辑代码</span>
+        </div>
+        <div class="panel-toolbar">
+          <button id="minimizePanel" class="panel-button tooltip" aria-label="最小化面板">
+            <i class="fas fa-window-minimize"></i>
+            <span class="tooltip-text">最小化</span>
+          </button>
+          <button id="runManualCode" class="panel-button tooltip" aria-label="运行手动编辑的代码">
+            <i class="fas fa-play"></i>
+            <span class="tooltip-text">运行</span>
+          </button>
+          <button id="resetManualCode" class="panel-button tooltip" aria-label="重置为生成代码">
+            <i class="fas fa-undo"></i>
+            <span class="tooltip-text">重置</span>
+          </button>
+          <button id="closeManualEdit" class="panel-button tooltip" aria-label="关闭面板">
+            <i class="fas fa-times"></i>
+            <span class="tooltip-text">关闭</span>
+          </button>
+        </div>
+      </div>
+      <div class="panel-content">
+        <textarea id="manualCodeOutput" spellcheck="false" aria-label="手动编辑代码区域"></textarea>
+        <div class="resize-handle-bottom"></div>
       </div>
     </div>
 

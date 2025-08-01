@@ -84,7 +84,6 @@ function getPythonCommand() {
   if (pythonConfig.pythonPath) {
     return `"${pythonConfig.pythonPath}"`;
   }
-
   // 使用默认命令
   return pythonConfig.defaultCommand;
 }
@@ -156,7 +155,6 @@ function executePythonCode(code) {
           PYTHONUTF8: '1'
         })
       };
-
       if (pythonConfig.conda.enabled && pythonConfig.conda.condaPath && pythonConfig.conda.envName) {
         // 在Windows上使用conda环境
         if (process.platform === 'win32') {
@@ -188,7 +186,6 @@ function executePythonCode(code) {
           console.error(`执行错误: ${error.message}`);
           return resolve({ error: stderr || error.message });
         }
-
         resolve({ output: stdout });
       });
     });

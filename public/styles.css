@@ -153,13 +153,81 @@ body.fade-in {
   overflow: hidden;
   display: flex !important;
   flex-direction: column;
-  border-left: 1px solid var(--gray-200);
   background-color: white;
   position: relative;
   min-width: 200px;
+  max-width: 70%;
   z-index: 10;
-  will-change: transform, opacity, flex-basis, min-width;
+  will-change: width, flex-basis;
   transform: translateZ(0);
+  transition: none;
+  contain: layout style;
+}
+
+/* 代码区域分隔条 */
+.code-resize-handle {
+  width: 8px;
+  height: 100%;
+  background-color: var(--gray-200);
+  cursor: ew-resize;
+  position: relative;
+  z-index: 20;
+  transition: background-color var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.code-resize-handle:hover {
+  background-color: var(--primary-color);
+}
+
+.code-resize-handle::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 3px;
+  height: 30px;
+  background-color: var(--gray-400);
+  border-radius: 2px;
+  transition: background-color var(--transition-fast);
+}
+
+.code-resize-handle:hover::before {
+  background-color: white;
+}
+
+.code-resize-handle::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -2px;
+  width: 12px;
+  height: 100%;
+  background-color: transparent;
+}
+
+/* 拖拽时的优化样式 */
+body.code-resizing {
+  user-select: none;
+  cursor: ew-resize !important;
+}
+
+body.code-resizing * {
+  pointer-events: none;
+}
+
+body.code-resizing .code-resize-handle {
+  pointer-events: auto;
+}
+
+/* 拖拽时禁用过渡动画以提高性能 */
+body.code-resizing #codeDiv {
+  transition: none !important;
+}
+
+body.code-resizing #blocklyDiv {
+  transition: none !important;
 }
 
 #codeDiv:hover {
@@ -486,7 +554,7 @@ body.fade-in {
     margin-right: 0.4rem;
     font-size: 0.9rem;
   }
-
+  
   /* 下拉菜单在移动设备上的样式 */
   .dropdown-menu {
     width: 280px;
@@ -494,7 +562,7 @@ body.fade-in {
     right: auto;
     transform: translateY(-10px) translateX(-50%);
   }
-
+  
   .dropdown-menu.show {
     transform: translateY(0) translateX(-50%);
   }
@@ -530,18 +598,18 @@ body.fade-in {
   .logo i {
     font-size: 1.5rem;
   }
-
+  
   /* 小屏幕设备上的下拉菜单样式 */
   .dropdown-menu {
     width: 260px;
     max-width: 95vw;
   }
-
+  
   .dropdown-item {
     padding: 0.65rem;
     font-size: 0.9rem;
   }
-
+  
   .dropdown-heading {
     font-size: 0.85rem;
   }
@@ -926,7 +994,6 @@ body.fade-in {
 
 /* 代码区域展开时的样式 */
 #codeDiv.expanded {
-  flex: 0 0 35% !important;
   min-width: 200px !important;
   visibility: visible;
   opacity: 1;
@@ -940,7 +1007,7 @@ body.fade-in {
 }
 
 /* 确保工作区在代码区域折叠时正确展开 */
-#codeDiv.collapsed+#blocklyDiv,
+#codeDiv.collapsed + #blocklyDiv,
 .container:has(> #codeDiv.collapsed) #blocklyDiv {
   flex: 1 1 100% !important;
   width: 100% !important;
@@ -992,7 +1059,6 @@ body.fade-in {
     opacity: 0;
     transform: translateY(-20px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -1318,6 +1384,163 @@ body.fade-in {
 
 .warning-item i {
   color: white !important;
+}
+
+/* 手动编辑面板样式 */
+.manual-panel {
+  position: fixed;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  width: 400px;
+  background-color: white;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+  border-left: 1px solid var(--gray-200);
+}
+
+.manual-panel.active {
+  transform: translateX(0);
+}
+
+.manual-panel.minimized {
+  width: 50px;
+}
+
+.manual-panel.minimized .panel-content,
+.manual-panel.minimized .panel-title span,
+.manual-panel.minimized .panel-button:not(#minimizePanel) {
+  display: none;
+}
+
+.manual-panel.minimized .panel-header {
+  justify-content: center;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  background-color: var(--gray-700);
+  color: white;
+  cursor: move;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-title i {
+  color: white;
+}
+
+.panel-toolbar {
+  display: flex;
+  gap: 5px;
+}
+
+.panel-button {
+  background: none;
+  border: none;
+  color: white;
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 3px;
+}
+
+.panel-button:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.panel-content {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  background-color: var(--gray-50);
+  position: relative;
+}
+
+.resize-handle-bottom {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  background-color: var(--gray-200);
+  cursor: ns-resize;
+  z-index: 10;
+}
+
+.resize-handle-bottom:hover {
+  background-color: var(--gray-400);
+}
+
+#manualCodeOutput {
+  width: 100%;
+  min-height: 200px;
+  max-height: 70vh;
+  resize: none;
+}
+
+.resize-handle {
+  position: absolute;
+  left: -5px;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  cursor: ew-resize;
+  z-index: 1;
+}
+
+#manualCodeOutput {
+  width: 100%;
+  min-height: 200px;
+  padding: 1.25rem;
+  font-family: 'Courier New', monospace;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--gray-800);
+  background-color: white;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  resize: vertical;
+  transition: box-shadow var(--transition-normal), 
+             border-color var(--transition-normal);
+}
+
+#manualCodeOutput:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
+}
+
+#manualCodeOutput:hover {
+  box-shadow: var(--shadow-md);
+}
+
+/* 重置按钮样式 */
+#resetManualCode {
+  background-color: var(--warning-color);
+}
+
+#resetManualCode:hover {
+  background-color: #f59e0b;
+}
+
+/* 关闭按钮样式 */
+#closeManualEdit {
+  background-color: var(--gray-500);
+}
+
+#closeManualEdit:hover {
+  background-color: var(--gray-600);
 }
 
 /* 确认对话框样式 */

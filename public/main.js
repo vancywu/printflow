@@ -1,3 +1,24 @@
+// 手动编辑相关变量
+let manualCode = localStorage.getItem('blocklyManualCode') || '';
+let isManualEditMode = false;
+let saveTimeout = null;
+let isPanelMinimized = localStorage.getItem('panelMinimized') === 'true';
+let panelWidth = parseInt(localStorage.getItem('panelWidth')) || 400;
+let isDragging = false;
+let isResizingHeight = false;
+let startX = 0;
+let startWidth = 0;
+let startY = 0;
+let startHeight = 0;
+let panelHeight = parseInt(localStorage.getItem('panelHeight')) || 300;
+
+// 代码区域拖拽相关变量
+let isCodeResizing = false;
+let codeStartX = 0;
+let codeStartWidth = 0;
+let codeAreaWidth = parseInt(localStorage.getItem('codeAreaWidth')) || 35; // 存储为百分比
+let codeResizeAnimationId = null;
+
 // 初始化Blockly
 function initBlockly() {
   var workspace = Blockly.inject('blocklyDiv', {
@@ -44,7 +65,237 @@ function initBlockly() {
     }
   }, 100);
 
+  // 添加手动编辑相关事件监听
+  const panel = document.getElementById('manualCodePanel');
+  const toggleBtn = document.getElementById('toggleManualEdit');
+  const minimizeBtn = document.getElementById('minimizePanel');
+  const closeBtn = document.getElementById('closeManualEdit');
+  const resetBtn = document.getElementById('resetManualCode');
+  const manualOutput = document.getElementById('manualCodeOutput');
+  const resizeHandle = document.createElement('div');
+  
+  resizeHandle.className = 'resize-handle';
+  panel.appendChild(resizeHandle);
+
+  // 初始化面板状态
+  panel.style.width = `${panelWidth}px`;
+  if (isPanelMinimized) {
+    panel.classList.add('minimized');
+  }
+
+  // 初始化代码区域宽度
+  const codeDiv = document.getElementById('codeDiv');
+  codeDiv.style.flexBasis = `${codeAreaWidth}%`;
+
+  toggleBtn.addEventListener('click', toggleManualEdit);
+  minimizeBtn.addEventListener('click', toggleMinimize);
+  closeBtn.addEventListener('click', closeManualEdit);
+  resetBtn.addEventListener('click', resetManualCode);
+  manualOutput.addEventListener('input', debounceSaveManualCode);
+  
+  // 手动代码运行功能
+  const runManualBtn = document.getElementById('runManualCode');
+  runManualBtn.addEventListener('click', () => {
+    const manualCode = manualOutput.value.trim();
+    if (manualCode) {
+      // 临时替换生成的代码为手动编辑的代码
+      const originalCode = codeOutput.textContent;
+      codeOutput.textContent = manualCode;
+      
+      try {
+        runCode();
+      } catch (error) {
+        showNotification(`运行错误: ${error.message}`, 'error');
+      } finally {
+        // 恢复生成的代码
+        codeOutput.textContent = originalCode;
+      }
+    } else {
+      showNotification('没有可运行的代码', 'warning');
+    }
+  });
+
+  // 拖拽调整宽度
+  resizeHandle.addEventListener('mousedown', (e) => {
+    isDragging = true;
+    startX = e.clientX;
+    startWidth = panelWidth;
+    document.body.style.cursor = 'ew-resize';
+    document.addEventListener('mousemove', handleDrag);
+    document.addEventListener('mouseup', stopDrag);
+    e.preventDefault();
+  });
+
+  // 拖拽调整高度
+  const resizeHandleBottom = document.querySelector('.resize-handle-bottom');
+  
+  // 初始化高度
+  document.getElementById('manualCodeOutput').style.height = `${panelHeight}px`;
+
+  resizeHandleBottom.addEventListener('mousedown', (e) => {
+    isResizingHeight = true;
+    startY = e.clientY;
+    startHeight = panelHeight;
+    document.body.style.cursor = 'ns-resize';
+    document.addEventListener('mousemove', handleHeightDrag);
+    document.addEventListener('mouseup', stopHeightDrag);
+    e.preventDefault();
+  });
+
+  // 代码区域拖拽调整宽度
+  const codeResizeHandle = document.querySelector('.code-resize-handle');
+
+  codeResizeHandle.addEventListener('mousedown', (e) => {
+    isCodeResizing = true;
+    codeStartX = e.clientX;
+    codeStartWidth = codeAreaWidth;
+    document.body.classList.add('code-resizing');
+    document.addEventListener('mousemove', handleCodeResize);
+    document.addEventListener('mouseup', stopCodeResize);
+    e.preventDefault();
+  });
+
   return { workspace, autoSave };
+}
+
+function handleHeightDrag(e) {
+  if (!isResizingHeight) return;
+  const deltaY = e.clientY - startY;
+  const newHeight = Math.max(200, Math.min(window.innerHeight * 0.7, startHeight + deltaY));
+  panelHeight = newHeight;
+  document.getElementById('manualCodeOutput').style.height = `${newHeight}px`;
+}
+
+function stopHeightDrag() {
+  isResizingHeight = false;
+  document.body.style.cursor = '';
+  document.removeEventListener('mousemove', handleHeightDrag);
+  document.removeEventListener('mouseup', stopHeightDrag);
+  localStorage.setItem('panelHeight', panelHeight.toString());
+}
+
+function handleDrag(e) {
+  if (!isDragging) return;
+  const deltaX = e.clientX - startX;
+  const newWidth = Math.max(300, Math.min(800, startWidth - deltaX));
+  panelWidth = newWidth;
+  document.getElementById('manualCodePanel').style.width = `${newWidth}px`;
+}
+
+function stopDrag() {
+  isDragging = false;
+  document.body.style.cursor = '';
+  document.removeEventListener('mousemove', handleDrag);
+  document.removeEventListener('mouseup', stopDrag);
+  localStorage.setItem('panelWidth', panelWidth.toString());
+}
+
+// 代码区域拖拽处理函数
+function handleCodeResize(e) {
+  if (!isCodeResizing) return;
+
+  // 取消之前的动画帧
+  if (codeResizeAnimationId) {
+    cancelAnimationFrame(codeResizeAnimationId);
+  }
+
+  // 使用 requestAnimationFrame 优化性能
+  codeResizeAnimationId = requestAnimationFrame(() => {
+    if (!isCodeResizing) return;
+
+    const container = document.querySelector('.container');
+    const containerWidth = container.clientWidth;
+    const deltaX = e.clientX - codeStartX;
+
+    // 计算新的宽度百分比
+    const deltaPercent = (deltaX / containerWidth) * 100;
+    const newWidth = Math.max(20, Math.min(70, codeStartWidth - deltaPercent));
+
+    codeAreaWidth = newWidth;
+    const codeDiv = document.getElementById('codeDiv');
+
+    // 使用 transform 而不是 flex-basis 来提高性能
+    const widthPx = (containerWidth * newWidth) / 100;
+    codeDiv.style.width = `${widthPx}px`;
+    codeDiv.style.flexBasis = 'auto';
+    codeDiv.style.flexShrink = '0';
+    codeDiv.style.flexGrow = '0';
+
+    codeResizeAnimationId = null;
+  });
+}
+
+function stopCodeResize() {
+  isCodeResizing = false;
+  document.body.classList.remove('code-resizing');
+  document.removeEventListener('mousemove', handleCodeResize);
+  document.removeEventListener('mouseup', stopCodeResize);
+
+  // 取消任何待处理的动画帧
+  if (codeResizeAnimationId) {
+    cancelAnimationFrame(codeResizeAnimationId);
+    codeResizeAnimationId = null;
+  }
+
+  // 拖拽结束后，恢复使用flex-basis以保持响应式布局
+  const codeDiv = document.getElementById('codeDiv');
+  codeDiv.style.width = '';
+  codeDiv.style.flexBasis = `${codeAreaWidth}%`;
+  codeDiv.style.flexShrink = '';
+  codeDiv.style.flexGrow = '';
+
+  localStorage.setItem('codeAreaWidth', codeAreaWidth.toString());
+
+  // 调整完成后重新调整Blockly工作区大小
+  requestAnimationFrame(() => {
+    Blockly.svgResize(workspace);
+  });
+}
+
+function toggleMinimize() {
+  const panel = document.getElementById('manualCodePanel');
+  isPanelMinimized = !isPanelMinimized;
+  panel.classList.toggle('minimized');
+  localStorage.setItem('panelMinimized', isPanelMinimized.toString());
+}
+
+// 切换手动编辑模式
+function toggleManualEdit() {
+  const panel = document.getElementById('manualCodePanel');
+  isManualEditMode = !isManualEditMode;
+  
+  if (isManualEditMode) {
+    panel.classList.add('active');
+    // 初始化手动编辑区域内容
+    const currentCode = document.getElementById('codeOutput').textContent;
+    document.getElementById('manualCodeOutput').value = manualCode || currentCode;
+  } else {
+    panel.classList.remove('active');
+  }
+}
+
+// 关闭手动编辑模式
+function closeManualEdit() {
+  const panel = document.getElementById('manualCodePanel');
+  isManualEditMode = false;
+  panel.classList.remove('active');
+}
+
+// 重置手动编辑内容
+function resetManualCode() {
+  const currentCode = document.getElementById('codeOutput').textContent;
+  document.getElementById('manualCodeOutput').value = currentCode;
+  manualCode = currentCode;
+  localStorage.setItem('blocklyManualCode', manualCode);
+}
+
+// 防抖保存手动编辑内容
+function debounceSaveManualCode() {
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(() => {
+    manualCode = document.getElementById('manualCodeOutput').value;
+    localStorage.setItem('blocklyManualCode', manualCode);
+  }, 500);
 }
 
 // 更新代码显示
@@ -424,7 +675,8 @@ function resetAllSettings() {
       'myBlocklyWorkspace',
       'myBlocklyAutoSave',
       'pythonConfig',
-      'myBlocklyLanguage'
+      'myBlocklyLanguage',
+      'codeDivWidth'
     ];
 
     keysToRemove.forEach(key => {
@@ -554,6 +806,9 @@ function initCodeArea() {
   // 确保代码区域初始状态为显示
   codeDiv.classList.remove('collapsed');
   codeDiv.classList.add('expanded');
+
+  // 应用保存的宽度设置
+  codeDiv.style.flexBasis = `${codeAreaWidth}%`;
 
   // 设置正确的图标
   icon.classList.remove('fa-expand-arrows-alt');

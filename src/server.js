@@ -72,7 +72,6 @@ const server = http.createServer((req, res) => {
       .catch(error => {
         sendJsonResponse(res, { error: error.message }, 500);
       });
-
     return;
   }
 
@@ -98,7 +97,6 @@ const server = http.createServer((req, res) => {
             condaPath: config.conda.condaPath,
             envName: config.conda.envName
           });
-
           if (condaSuccess) {
             result.success = true;
             result.message = `已设置Conda环境: ${config.conda.envName}`;
@@ -113,7 +111,6 @@ const server = http.createServer((req, res) => {
       .catch(error => {
         sendJsonResponse(res, { success: false, error: error.message }, 400);
       });
-
     return;
   }
 
