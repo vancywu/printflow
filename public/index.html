@@ -19,7 +19,7 @@
   <script src="/src/blocks/main_block.js"></script>
   <script src="/src/blocks/check_blocks.js"></script>
   <script src="/src/blocks/try_except_blocks.js"></script>
-  <script src="/src/blocks/print_flow_blocks_section2.js"></script>
+  <script src="/src/blocks/print_flow_blocks_section.js"></script>
   <!-- 功能模块 -->
   <script src="/src/funcs/workspace_storage.js"></script>
   <script src="/src/funcs/auto_save.js"></script>
@@ -823,6 +823,7 @@
 
       <!-- 打印流操作 -->
       <category name="打印流" colour="200">
+        <!-- 创建打印流对象 -->
         <block type="create_print_flow">
           <value name="LOG_INSTANCE">
             <shadow type="variables_get">
@@ -831,8 +832,40 @@
           </value>
         </block>
         <block type="print_flow_get_variable"></block>
+        <!-- 打印启动块 -->
+        <block type="print_flow_mark_start">
+          <value name="PRINT_FLOW">
+            <shadow type="variables_get">
+              <field name="VAR">printFlow</field>
+            </shadow>
+          </value>
+        </block>
+        <!-- 打印停止块 -->
+        <block type="print_flow_mark_stop">
+          <value name="PRINT_FLOW">
+            <shadow type="variables_get">
+              <field name="VAR">printFlow</field>
+            </shadow>
+          </value>
+        </block>
+        <!-- 层扫描开始块 -->
+        <block type="print_flow_layer_start">
+          <value name="PRINT_FLOW">
+            <shadow type="variables_get">
+              <field name="VAR">printFlow</field>
+            </shadow>
+          </value>
+        </block>
+        <!-- 层扫描停止块 -->
+        <block type="print_flow_layer_finish">
+          <value name="PRINT_FLOW">
+            <shadow type="variables_get">
+              <field name="VAR">printFlow</field>
+            </shadow>
+          </value>
+        </block>
       </category>
-
+  
     </category>
   </xml>
 
