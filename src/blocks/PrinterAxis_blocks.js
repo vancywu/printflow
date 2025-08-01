@@ -22,7 +22,7 @@ Blockly.Blocks['printer_axis_creat'] = {
   }
 };
 
-// 轴对象
+// 获取轴对象
 Blockly.Blocks['printer_axis_get'] = {
   init: function() {
     this.appendDummyInput()

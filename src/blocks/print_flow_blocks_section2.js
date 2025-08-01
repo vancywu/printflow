@@ -1,4 +1,8 @@
-//这里是实现打印流块的第二部分代码，在整合两部分时，需要将这部分代码插入到第一部分代码中，然后删除这个文件
+/**
+ * 实现打印流
+ * 打印流是一个控制打印操作的类，包含了打印开始、停止、层开始、层扫描和层结束等方法。
+ */
+
 Blockly.Python.provideFunction_ = function (name, code) {
     //在每一行元素后添加回车
     if (Blockly.Python.definitions_[name] === undefined) {
@@ -390,6 +394,7 @@ class PrintFlow:
     );
 }
 
+// 创建打印流对象块
 Blockly.Blocks['create_print_flow'] = {
     init: function () {
         this.appendDummyInput()
@@ -399,29 +404,97 @@ Blockly.Blocks['create_print_flow'] = {
         this.appendValueInput("LOG_INSTANCE")//需要日志变量
             .setCheck("log_get_variable")
             .appendField("日志");
-        this.setOutput(true, null);
-        this.setInputsInline(false);
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-        this.setColour(160);
+        this.setColour(200);
         this.setTooltip("创建一个打印流对象，控制打印操作");
         this.setHelpUrl("");
     }
 };
 
-// 定义打印流对象获取块
+// 获取打印流对象
 Blockly.Blocks['print_flow_get_variable'] = {
     init: function () {
         this.appendDummyInput()
             .appendField("打印流对象")
             .appendField(new Blockly.FieldVariable("printFlow"), "VAR_NAME");
-        this.setOutput(true, 'print_flow_get_variable');
-        this.setColour(160);
+        this.setOutput(true, 'PrintFlow');
+        this.setColour(200);
         this.setTooltip("获取已创建的打印流对象");
         this.setHelpUrl("");
     }
 };
 
+// 定义打印启动块
+Blockly.Blocks['print_flow_mark_start'] = {
+    init: function() {
+        this.appendValueInput("PRINT_FLOW")
+            .setCheck("PrintFlow")
+            .appendField("打印流对象");
+        this.appendDummyInput()
+            .appendField("启动打印");
+        this.setInputsInline(true);
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour(200);
+        this.setTooltip("启动打印");
+        this.setHelpUrl("");
+  }
+};
+// 定义打印停止块
+Blockly.Blocks['print_flow_mark_stop'] = {
+    init: function() {
+        this.appendValueInput("PRINT_FLOW")
+            .setCheck("PrintFlow")
+            .appendField("打印流对象");
+        this.appendDummyInput()
+            .appendField("停止打印");
+        this.setInputsInline(true);
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+        this.setColour(200);
+        this.setTooltip("停止打印");
+        this.setHelpUrl("");
+  }
+};
+
+// 定义层扫描开始块
+Blockly.Blocks['print_flow_layer_start'] = {
+  init: function() {
+    this.appendValueInput("PRINT_FLOW")
+        .setCheck("PrintFlow")
+        .appendField("打印流对象");
+    this.appendDummyInput()
+        .appendField("层扫描开始");
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(200);
+    this.setTooltip("开始新层扫描");
+  }
+};
+
+// 定义层扫描结束块
+Blockly.Blocks['print_flow_layer_finish'] = {
+  init: function() {
+    this.appendValueInput("PRINT_FLOW")
+        .setCheck("PrintFlow")
+        .appendField("打印流对象");
+    this.appendDummyInput()
+        .appendField("层扫描结束");
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(200);
+    this.setTooltip("完成当前层扫描");
+  }
+};
+
+/**
+ * 生成Python代码
+ */
+
+// 创建打印流对象
 Blockly.Python.forBlock['create_print_flow'] = function (block) {
     print_flow_definition();//在所有需要使用打印类的块的代码生成函数开头调用这个函数，就可以生成唯一一份打印流定义代码
 
@@ -434,12 +507,39 @@ Blockly.Python.forBlock['create_print_flow'] = function (block) {
     return code;
 };
 
-Blockly.Python.forBlock['print_flow_get_variable'] = function (block) {
+// 获取打印流对象
+Blockly.Python.forBlock['print_flow_get_variable'] = function(block) {
     // 使用Blockly内置的变量名处理系统
     var varName = Blockly.Python.nameDB_.getName(
         block.getFieldValue('VAR_NAME'),
         Blockly.VARIABLE_CATEGORY_NAME);
-
     return [varName, Blockly.Python.ORDER_ATOMIC];
 };
 
+// 打印启动
+Blockly.Python.forBlock['print_flow_mark_start'] = function(block) {
+    var printFlow = Blockly.Python.valueToCode(block, 'PRINT_FLOW', 
+        Blockly.Python.ORDER_MEMBER) || 'printFlow';
+    return printFlow + '.onMarkStart()\n';
+};
+
+// 打印停止
+Blockly.Python.forBlock['print_flow_mark_stop'] = function(block) {
+    var printFlow = Blockly.Python.valueToCode(block, 'PRINT_FLOW', 
+        Blockly.Python.ORDER_MEMBER) || 'printFlow';
+    return printFlow + '.onMarkStop()\n';
+};
+
+// 层扫描开始
+Blockly.Python.forBlock['print_flow_layer_start'] = function(block) {
+    var printFlow = Blockly.Python.valueToCode(block, 'PRINT_FLOW', 
+        Blockly.Python.ORDER_MEMBER) || 'printFlow';
+    return printFlow + '.onLayerStart()\n';
+};
+
+// 层扫描结束
+Blockly.Python.forBlock['print_flow_layer_finish'] = function(block) {
+    var printFlow = Blockly.Python.valueToCode(block, 'PRINT_FLOW', 
+        Blockly.Python.ORDER_MEMBER) || 'printFlow';
+    return printFlow + '.onLayerFinish()\n';
+};
