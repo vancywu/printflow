@@ -9,7 +9,7 @@ const outputFile = path.join(__dirname, './block_lists.js');
 const files = fs.readdirSync(blocksDir)
   .filter(file => file.endsWith('.js'));
 
-const output = `// ⚠️ 自动生成，勿手动修改
+const output = `// 自动生成
 export const blockLists = ${JSON.stringify(files, null, 2)};`;
 
 fs.writeFileSync(outputFile, output);
