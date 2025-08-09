@@ -550,16 +550,28 @@
 
       <!-- 面向对象类别 -->
       <category name="类和对象" colour="180">
-        <block type="class_definition"></block>
-        <block type="class_instantiate"></block>
-        <block type="class_get_instance"></block>
-        <block type="class_method_call"></block>
-        <block type="class_property_get"></block>
-        <block type="class_property_set"></block>
-        <block type="class_class_var_get"></block>
-        <block type="class_class_var_set"></block>
-        <block type="class_super_call"></block>
-        <block type="class_self"></block>
+        <!-- 定义类与成员 -->
+        <block type="py_class_def"></block>
+        <block type="py_decorator"></block>
+        <block type="py_base_item"></block>
+        <block type="py_class_var"></block>
+        <block type="py_init_def"></block>
+        <block type="py_method_def"></block>
+        <block type="py_property_getter"></block>
+        <block type="py_property_setter"></block>
+        <block type="py_param_item"></block>
+        <block type="py_return"></block>
+        <!-- 实例/类变量与类方法的使用 -->
+        <block type="py_instance_var"></block>
+        <block type="py_new_instance_assign"></block>
+        <block type="py_call_method"></block>
+        <block type="py_call_class_method"></block>
+        <block type="py_attr_get"></block>
+        <block type="py_attr_set"></block>
+        <block type="py_class_var_get2"></block>
+        <block type="py_class_var_set2"></block>
+        <block type="py_super_call"></block>
+        <block type="py_self"></block>
       </category>
 
     </category>
