@@ -194,6 +194,9 @@ function initBlockly() {
   // 初始化自动保存功能，每30秒保存一次
   const autoSave = initAutoSave(workspaceInstance, 'myBlocklyAutoSave', 30000);
 
+  // 加载保存的工作区状态
+  loadWorkspace(workspaceInstance, 'myBlocklyAutoSave');
+
   // 自动展开所有一级类别
   setTimeout(() => {
     try {
@@ -408,6 +411,9 @@ function debounceSaveManualCode() {
 function resetManualCode() {
   if (confirm('确定要重置为生成的代码吗？这将覆盖当前编辑的内容。')) {
     syncCodeToEditor();
+    if (window.monacoEditor) {
+      window.monacoEditor.setValue(document.getElementById('codeOutput').textContent);
+    }
   }
 }
 
@@ -581,6 +587,11 @@ function updateCode() {
 function runCode() {
   try {
     let code = '';
+    if (window.monacoEditor) {
+      code = window.monacoEditor.getValue();
+    } else {
+      code = document.getElementById('codeOutput').textContent;
+    }
 
     if (currentView === 'code') {
       // 在代码编辑视图中，运行手动编辑的代码
@@ -1137,6 +1148,31 @@ function initEventListeners() {
 
 // 初始化代码区域
 function initCodeArea() {
+  require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.40.0/min/vs' } });
+  require(['vs/editor/editor.main'], function () {
+    const editor = monaco.editor.create(document.getElementById('monacoEditor'), {
+      value: '',
+      language: 'python',
+      theme: 'vs',
+      automaticLayout: true,
+      minimap: { enabled: false }
+    });
+
+    // 保存编辑器实例到全局变量
+    window.monacoEditor = editor;
+
+    // 从 localStorage 恢复代码
+    const savedCode = localStorage.getItem('monacoEditorCode');
+    if (savedCode) {
+      editor.setValue(savedCode);
+    }
+
+    // 监听内容变化并保存到 localStorage
+    editor.onDidChangeModelContent(() => {
+      localStorage.setItem('monacoEditorCode', editor.getValue());
+    });
+  });
+
   const codeDiv = document.getElementById('codeDiv');
 
   if (codeDiv) {
