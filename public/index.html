@@ -12,7 +12,7 @@
   <!-- Python代码生成 -->
   <script src="/node_modules/blockly/python_compressed.js"></script>
   <!-- 自定义模块 -->
-  <script type="module" src="/src/customBlocks/funcs/loader.js"></script>   
+  <script type="module" src="/src/customBlocks/funcs/loader.js"></script>
   <!-- 自定义积木块 -->
   <script src="/src/blocks/date_blocks.js"></script>
   <script src="/src/blocks/log_blocks.js"></script>
@@ -90,66 +90,91 @@
         </div>
       </div>
       <input type="file" id="importInput" accept=".json" class="file-input" aria-label="选择要导入的JSON文件" />
-      <div class="code-toggle-container">
-        <button id="toggleManualEdit" class="code-toggle tooltip" aria-label="切换到手动编辑模式">
-          <i class="fas fa-edit"></i>
-          <span class="tooltip-text">手动编辑代码</span>
-        </button>
-        <button id="toggleCodeView" class="code-toggle tooltip" aria-label="展开或收起代码视图">
-          <i class="fas fa-compress-arrows-alt"></i>
-          <span class="tooltip-text">收起代码面板</span>
-        </button>
-      </div>
     </div>
   </header>
 
   <div class="main-container">
-    <div class="container">
-      <div id="blocklyDiv" aria-label="Blockly可视化编程区域"></div>
-      <div class="code-resize-handle"></div>
-      <div id="codeDiv" class="expanded">
-        <div class="code-header">
-          <div class="code-title">
-            <i class="fas fa-code"></i>
-            <span>生成的Python代码</span>
+    <!-- 左侧功能切换栏 -->
+    <div class="sidebar">
+      <div class="sidebar-tabs">
+        <button id="blocklyViewTab" class="sidebar-tab active" data-view="blockly" aria-label="Blockly可视化编程">
+          <i class="fas fa-cubes"></i>
+          <span class="tab-tooltip">Blockly编程</span>
+        </button>
+        <button id="codeViewTab" class="sidebar-tab" data-view="code" aria-label="代码编辑器">
+          <i class="fas fa-code"></i>
+          <span class="tab-tooltip">代码编辑</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 主体内容区域 -->
+    <div class="content-area">
+      <!-- Blockly视图 -->
+      <div id="blocklyView" class="view-container active">
+        <div class="blockly-container">
+          <div id="blocklyDiv" aria-label="Blockly可视化编程区域"></div>
+          <div class="code-resize-handle"></div>
+          <div id="codeDiv" class="code-preview">
+            <div class="code-header">
+              <div class="code-title">
+                <i class="fas fa-code"></i>
+                <span>生成的Python代码</span>
+              </div>
+            </div>
+            <div class="code-content">
+              <pre id="codeOutput" aria-label="生成的代码输出区域"># 您的Python代码将在这里显示...</pre>
+            </div>
           </div>
         </div>
-        <div class="code-content">
-          <pre id="codeOutput" aria-label="生成的代码输出区域"># 您的Python代码将在这里显示...</pre>
+      </div>
+
+      <!-- 代码编辑视图 -->
+      <div id="codeView" class="view-container">
+        <div class="code-editor-container">
+          <div class="editor-header">
+            <div class="editor-title">
+              <i class="fas fa-keyboard"></i>
+              <span>代码编辑器</span>
+            </div>
+            <div class="editor-toolbar">
+              <button id="resetManualCode" class="editor-button tooltip" aria-label="重置为生成代码">
+                <i class="fas fa-undo"></i>
+                <span class="tooltip-text">重置</span>
+              </button>
+            </div>
+          </div>
+          <div class="editor-content">
+            <textarea id="manualCodeOutput" spellcheck="false" aria-label="手动编辑代码区域"></textarea>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- 手动编辑代码区域 - 右侧浮动面板 -->
-    <div id="manualCodePanel" class="manual-panel">
-      <div class="panel-header">
-        <div class="panel-title">
-          <i class="fas fa-keyboard"></i>
-          <span>手动编辑代码</span>
+    <!-- 底部运行结果框 -->
+    <div id="resultPanel" class="result-panel collapsed">
+      <div class="result-header">
+        <div class="result-title">
+          <i class="fas fa-terminal"></i>
+          <span>运行结果</span>
         </div>
-        <div class="panel-toolbar">
-          <button id="minimizePanel" class="panel-button tooltip" aria-label="最小化面板">
-            <i class="fas fa-window-minimize"></i>
-            <span class="tooltip-text">最小化</span>
+        <div class="result-controls">
+          <button id="clearResults" class="result-button tooltip" aria-label="清空结果">
+            <i class="fas fa-trash"></i>
+            <span class="tooltip-text">清空</span>
           </button>
-          <button id="runManualCode" class="panel-button tooltip" aria-label="运行手动编辑的代码">
-            <i class="fas fa-play"></i>
-            <span class="tooltip-text">运行</span>
-          </button>
-          <button id="resetManualCode" class="panel-button tooltip" aria-label="重置为生成代码">
-            <i class="fas fa-undo"></i>
-            <span class="tooltip-text">重置</span>
-          </button>
-          <button id="closeManualEdit" class="panel-button tooltip" aria-label="关闭面板">
-            <i class="fas fa-times"></i>
-            <span class="tooltip-text">关闭</span>
+          <button id="toggleResults" class="result-button tooltip" aria-label="展开/收起">
+            <i class="fas fa-chevron-up"></i>
+            <span class="tooltip-text">展开</span>
           </button>
         </div>
       </div>
-      <div class="panel-content">
-        <textarea id="manualCodeOutput" spellcheck="false" aria-label="手动编辑代码区域"></textarea>
-        <div class="resize-handle-bottom"></div>
+      <div class="result-content">
+        <div id="resultOutput" class="result-output">
+          <div class="result-placeholder">运行代码后，结果将在这里显示...</div>
+        </div>
       </div>
+      <div class="result-resize-handle"></div>
     </div>
 
     <!-- 页脚区域 -->
@@ -527,16 +552,28 @@
 
       <!-- 面向对象类别 -->
       <category name="类和对象" colour="180">
-        <block type="class_definition"></block>
-        <block type="class_instantiate"></block>
-        <block type="class_get_instance"></block>
-        <block type="class_method_call"></block>
-        <block type="class_property_get"></block>
-        <block type="class_property_set"></block>
-        <block type="class_class_var_get"></block>
-        <block type="class_class_var_set"></block>
-        <block type="class_super_call"></block>
-        <block type="class_self"></block>
+        <!-- 定义类与成员 -->
+        <block type="py_class_def"></block>
+        <block type="py_decorator"></block>
+        <block type="py_base_item"></block>
+        <block type="py_class_var"></block>
+        <block type="py_init_def"></block>
+        <block type="py_method_def"></block>
+        <block type="py_property_getter"></block>
+        <block type="py_property_setter"></block>
+        <block type="py_param_item"></block>
+        <block type="py_return"></block>
+        <!-- 实例/类变量与类方法的使用 -->
+        <block type="py_instance_var"></block>
+        <block type="py_new_instance_assign"></block>
+        <block type="py_call_method"></block>
+        <block type="py_call_class_method"></block>
+        <block type="py_attr_get"></block>
+        <block type="py_attr_set"></block>
+        <block type="py_class_var_get2"></block>
+        <block type="py_class_var_set2"></block>
+        <block type="py_super_call"></block>
+        <block type="py_self"></block>
       </category>
 
     </category>
@@ -901,11 +938,11 @@
         </category>
 
       </category>
-  
+
     </category>
 
     <!-- 自定义块类别 -->
-    <category name="自定" colour="200" id="customBlocks">
+    <category name="自定义" colour="200" id="customBlocks">
     </category>
 
   </xml>

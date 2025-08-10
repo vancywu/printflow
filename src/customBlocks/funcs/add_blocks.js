@@ -1,4 +1,4 @@
-// ✅ 你想添加的 block type 列表
+// 添加的 block type 列表
 import { blockLists } from './block_lists.js';
 const blockTypes = blockLists.map(f => f.slice(0, -3));
 
