@@ -23,6 +23,7 @@
   <script src="/src/blocks/try_except_blocks.js"></script>
   <script src="/src/blocks/print_flow_blocks_section.js"></script>
   <script src="/src/blocks/motion_logic_control_blocks2.js"></script>
+  <script src="/src/blocks/standard_control_blocks.js"></script>
   <!-- 功能模块 -->
   <script src="/src/funcs/workspace_storage.js"></script>
   <script src="/src/funcs/auto_save.js"></script>
@@ -551,16 +552,28 @@
 
       <!-- 面向对象类别 -->
       <category name="类和对象" colour="180">
-        <block type="class_definition"></block>
-        <block type="class_instantiate"></block>
-        <block type="class_get_instance"></block>
-        <block type="class_method_call"></block>
-        <block type="class_property_get"></block>
-        <block type="class_property_set"></block>
-        <block type="class_class_var_get"></block>
-        <block type="class_class_var_set"></block>
-        <block type="class_super_call"></block>
-        <block type="class_self"></block>
+        <!-- 定义类与成员 -->
+        <block type="py_class_def"></block>
+        <block type="py_decorator"></block>
+        <block type="py_base_item"></block>
+        <block type="py_class_var"></block>
+        <block type="py_init_def"></block>
+        <block type="py_method_def"></block>
+        <block type="py_property_getter"></block>
+        <block type="py_property_setter"></block>
+        <block type="py_param_item"></block>
+        <block type="py_return"></block>
+        <!-- 实例/类变量与类方法的使用 -->
+        <block type="py_instance_var"></block>
+        <block type="py_new_instance_assign"></block>
+        <block type="py_call_method"></block>
+        <block type="py_call_class_method"></block>
+        <block type="py_attr_get"></block>
+        <block type="py_attr_set"></block>
+        <block type="py_class_var_get2"></block>
+        <block type="py_class_var_set2"></block>
+        <block type="py_super_call"></block>
+        <block type="py_self"></block>
       </category>
 
     </category>
@@ -895,6 +908,23 @@
       </category>
       <!-- 打印流程组件 -->
       <category name="打印流程组件" colour="230">
+        <category name="打印任务启动前准备" colour="230">
+          <block type="onMarkStart0"></block>
+          <block type="onMarkStart1"></block>
+          <block type="onMarkStart2"></block>
+          <block type="onMarkStart3"></block>
+          <block type="onMarkStart4"></block>
+        </category>
+        <category  name="层扫描前的辅粉准备" colour="230">
+          <block type="onLayerStart0"></block>
+          <block type="onLayerStart1"></block>
+          <block type="onLayerStart2"></block>
+          <block type="onLayerStart3"></block>
+          <block type="onLayerStart4"></block>
+          <block type="onLayerStart5"></block>
+          <block type="onLayerStart6"></block>
+          <block type="onLayerStart7"></block>
+        </category>
         <category name="层扫描期间铺粉准备" colour="230">
           <!-- onLayerScanning块 -->
           <block type="onLayerScanning0_define"></block>       
@@ -916,12 +946,16 @@
           <!-- onMarkStart块 -->
           <block type="onMarkStop0_define"></block>
           <block type="onMarkStop1_define"></block>
-      </category>
+        </category>
+
+        
+
+      
 
     </category>
 
     <!-- 自定义块类别 -->
-    <category name="自定" colour="200" id="customBlocks">
+    <category name="自定义" colour="200" id="customBlocks">
     </category>
 
   </xml>
