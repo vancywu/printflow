@@ -1,6 +1,16 @@
 <script>
-  import { File, Save, Plus, Play } from 'lucide-svelte';
+  import {
+    File,
+    Save,
+    Plus,
+    Play,
+    ChevronDown,
+    Sidebar,
+    Info,
+  } from 'lucide-svelte';
   import { getContext } from 'svelte';
+
+  export let toggleSidebar;
 
   // 获取全局状态
   const openFiles = getContext('openFiles');
@@ -8,6 +18,74 @@
   const fileTree = getContext('fileTree');
 
   let fileCounter = 1;
+
+  // 菜单状态管理
+  let openMenus = {
+    file: false,
+    run: false,
+    view: false,
+    help: false,
+  };
+
+  // 菜单配置
+  const menus = [
+    {
+      id: 'file',
+      title: '文件',
+      items: [
+        { label: '新建文件', icon: Plus, action: newFile, shortcut: 'Ctrl+N' },
+        { label: '保存', icon: Save, action: saveFile, shortcut: 'Ctrl+S' },
+      ],
+    },
+    {
+      id: 'run',
+      title: '运行',
+      items: [
+        { label: '运行代码', icon: Play, action: runCode, shortcut: 'F5' },
+      ],
+    },
+    {
+      id: 'view',
+      title: '视图',
+      items: [
+        {
+          label: '切换侧边栏',
+          icon: Sidebar,
+          action: toggleSidebar,
+          shortcut: 'Ctrl+B',
+        },
+      ],
+    },
+    {
+      id: 'help',
+      title: '帮助',
+      items: [{ label: '关于', icon: Info, action: showAbout, shortcut: '' }],
+    },
+  ];
+
+  function toggleMenu(menuId) {
+    // 关闭其他菜单，打开当前菜单
+    openMenus = {
+      file: menuId === 'file' ? !openMenus.file : false,
+      run: menuId === 'run' ? !openMenus.run : false,
+      view: menuId === 'view' ? !openMenus.view : false,
+      help: menuId === 'help' ? !openMenus.help : false,
+    };
+  }
+
+  function closeAllMenus() {
+    openMenus = {
+      file: false,
+      run: false,
+      view: false,
+      help: false,
+    };
+  }
+
+  function executeAction(action) {
+    action();
+    closeAllMenus();
+  }
 
   function newFile() {
     const fileName = `untitled-${fileCounter}.js`;
@@ -81,21 +159,232 @@
       alert('请先选择一个文件');
     }
   }
+
+  function showAbout() {
+    alert('BlocklyIDE v1.0\n一个基于Svelte的轻量级代码编辑器');
+  }
+
+  // 键盘快捷键处理
+  function handleKeydown(event) {
+    if (event.ctrlKey) {
+      switch (event.key) {
+        case 'n':
+          event.preventDefault();
+          newFile();
+          break;
+        case 's':
+          event.preventDefault();
+          saveFile();
+          break;
+        case 'b':
+          event.preventDefault();
+          toggleSidebar();
+          break;
+      }
+    } else if (event.key === 'F5') {
+      event.preventDefault();
+      runCode();
+    }
+  }
 </script>
 
-<div class="toolbar">
-  <button class="toolbar-button" on:click={newFile} title="新建文件">
-    <Plus size={16} />
-    新建
-  </button>
+<!-- svelte-ignore a11y-click-events-have-key-events -->
+<!-- svelte-ignore a11y-no-static-element-interactions -->
+<div class="menubar" on:click={closeAllMenus} on:keydown={handleKeydown}>
+  <!-- 网站图标 -->
+  <!-- svelte-ignore a11y-click-events-have-key-events -->
+  <!-- svelte-ignore a11y-no-static-element-interactions -->
+  <div
+    class="site-logo"
+    title="BlocklyIDE - 点击查看关于信息"
+    on:click|stopPropagation={showAbout}
+  >
+    <img src="/icons/icon_128.png" alt="BlocklyIDE" class="logo-icon" />
+    <span class="logo-text">BlocklyIDE</span>
+  </div>
 
-  <button class="toolbar-button" on:click={saveFile} title="保存">
-    <Save size={16} />
-    保存
-  </button>
+  {#each menus as menu}
+    <!-- svelte-ignore a11y-click-events-have-key-events -->
+    <!-- svelte-ignore a11y-no-static-element-interactions -->
+    <div class="menu-item" on:click|stopPropagation={() => toggleMenu(menu.id)}>
+      <span class="menu-title">
+        {menu.title}
+        <ChevronDown
+          size={12}
+          class="chevron {openMenus[menu.id] ? 'rotated' : ''}"
+        />
+      </span>
 
-  <button class="toolbar-button" on:click={runCode} title="运行">
-    <Play size={16} />
-    运行
-  </button>
+      {#if openMenus[menu.id]}
+        <!-- svelte-ignore a11y-click-events-have-key-events -->
+        <!-- svelte-ignore a11y-no-static-element-interactions -->
+        <div class="dropdown-menu" on:click|stopPropagation>
+          {#each menu.items as item}
+            <!-- svelte-ignore a11y-click-events-have-key-events -->
+            <!-- svelte-ignore a11y-no-static-element-interactions -->
+            <div
+              class="menu-option"
+              on:click={() => executeAction(item.action)}
+            >
+              <div class="option-content">
+                <svelte:component this={item.icon} size={14} />
+                <span class="option-label">{item.label}</span>
+              </div>
+              {#if item.shortcut}
+                <span class="shortcut">{item.shortcut}</span>
+              {/if}
+            </div>
+          {/each}
+        </div>
+      {/if}
+    </div>
+  {/each}
 </div>
+
+<style>
+  .menubar {
+    display: flex;
+    align-items: center;
+    background: #2d2d2d;
+    border-bottom: 1px solid #404040;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+      sans-serif;
+    font-size: 13px;
+    user-select: none;
+    position: relative;
+    z-index: 1000;
+  }
+
+  .site-logo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-right: 1px solid #404040;
+    margin-right: 8px;
+  }
+
+  .site-logo:hover {
+    background-color: #404040;
+  }
+
+  .logo-icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+
+  .logo-text {
+    color: #cccccc;
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .menu-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .menu-title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    color: #cccccc;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .menu-title:hover {
+    background-color: #404040;
+  }
+
+  .menu-item:focus-within .menu-title,
+  .menu-item .menu-title:focus {
+    background-color: #0078d4;
+    color: white;
+  }
+
+  :global(.chevron) {
+    transition: transform 0.2s ease;
+  }
+
+  :global(.chevron.rotated) {
+    transform: rotate(180deg);
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: #2d2d2d;
+    border: 1px solid #404040;
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    min-width: 180px;
+    padding: 4px 0;
+    z-index: 1001;
+  }
+
+  .menu-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    color: #cccccc;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .menu-option:hover {
+    background-color: #404040;
+  }
+
+  .option-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .option-label {
+    font-size: 13px;
+  }
+
+  .shortcut {
+    font-size: 11px;
+    color: #888;
+    font-family: monospace;
+  }
+
+  /* 响应式调整 */
+  @media (max-width: 768px) {
+    .menubar {
+      font-size: 12px;
+    }
+
+    .site-logo {
+      padding: 6px 8px;
+    }
+
+    .logo-text {
+      display: none;
+    }
+
+    .menu-title {
+      padding: 6px 8px;
+    }
+
+    .dropdown-menu {
+      min-width: 150px;
+    }
+
+    .shortcut {
+      display: none;
+    }
+  }
+</style>

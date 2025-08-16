@@ -1,7 +1,16 @@
 {
   "name": "blockly-ide",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
+  "description": "BlocklyIDE - 一个基于Svelte的轻量级代码编辑器",
+  "author": "BlocklyIDE Team",
+  "keywords": [
+    "ide",
+    "editor",
+    "code-editor",
+    "svelte",
+    "blockly"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",

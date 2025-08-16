@@ -9,6 +9,7 @@
     Settings,
     FileText,
     Terminal,
+    X,
   } from 'lucide-svelte';
 
   // 调试状态
@@ -248,7 +249,7 @@
               on:click={clearConsole}
               title="清除控制台"
             >
-              ✕
+              <X size={12} />
             </button>
           </div>
 

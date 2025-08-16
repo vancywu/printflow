@@ -54,15 +54,12 @@
 
   // IDE状态
   let sidebarVisible = true;
-  const showSettings = writable(false); // 控制设置页面在编辑区的显示
 
   // 设置上下文，使子组件可以访问这些stores
   setContext('openFiles', openFiles);
   setContext('activeFile', activeFile);
   setContext('fileTree', fileTree);
-  setContext('showSettings', showSettings);
   setContext('openSettings', openSettings);
-  setContext('closeSettings', closeSettings);
 
   function toggleSidebar() {
     sidebarVisible = !sidebarVisible;
@@ -70,17 +67,32 @@
 
   // 显示设置页面
   function openSettings() {
-    showSettings.set(true);
-  }
+    // 创建设置页面文件对象
+    const settingsFile = {
+      id: '__settings__',
+      name: '设置',
+      type: 'settings',
+      content: '',
+      isSpecial: true,
+    };
 
-  // 隐藏设置页面
-  function closeSettings() {
-    showSettings.set(false);
+    // 检查是否已经打开设置页面
+    const existingSettings = $openFiles.find(
+      file => file.id === '__settings__',
+    );
+    if (existingSettings) {
+      // 如果已经打开，直接切换到设置页面
+      activeFile.set(existingSettings);
+    } else {
+      // 如果没有打开，添加到打开文件列表
+      openFiles.update(files => [...files, settingsFile]);
+      activeFile.set(settingsFile);
+    }
   }
 </script>
 
 <div class="ide-container">
-  <Toolbar />
+  <Toolbar {toggleSidebar} />
 
   <div class="main-area">
     <FunctionSidebar {sidebarVisible} {toggleSidebar} />

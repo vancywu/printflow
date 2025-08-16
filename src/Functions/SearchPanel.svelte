@@ -2,6 +2,7 @@
   以下是由AI生成的作为参考的代码，后续根据实际需求进行修改
 -->
 <script>
+  import { Search, X } from 'lucide-svelte';
   // 搜索面板相关状态
   let searchQuery = '';
   let matchCase = false;
@@ -54,7 +55,7 @@
         disabled={!searchQuery.trim()}
         title="开始搜索"
       >
-        🔍
+        <Search size={12} />
       </button>
       <button
         class="clear-button"
@@ -62,7 +63,7 @@
         disabled={!searchQuery}
         title="清除搜索"
       >
-        ✕
+        <X size={12} />
       </button>
     </div>
   </div>

@@ -9,6 +9,16 @@
     Settings,
     Star,
     Users,
+    Palette,
+    MessageSquare,
+    Ruler,
+    SearchIcon,
+    GitBranch,
+    Wrench,
+    Moon,
+    Sun,
+    FileText as JSIcon,
+    Layers,
   } from 'lucide-svelte';
 
   // 扩展状态
@@ -175,17 +185,17 @@
   function getCategoryIcon(category) {
     switch (category) {
       case 'Themes':
-        return '🎨';
+        return Palette;
       case 'Languages':
-        return '💬';
+        return MessageSquare;
       case 'Formatters':
-        return '📐';
+        return Ruler;
       case 'Linters':
-        return '🔍';
+        return SearchIcon;
       case 'SCM Providers':
-        return '🌿';
+        return GitBranch;
       default:
-        return '🔧';
+        return Wrench;
     }
   }
 
@@ -259,7 +269,10 @@
             <div class="extension-header">
               <div class="extension-info">
                 <span class="extension-category">
-                  {getCategoryIcon(extension.category)}
+                  <svelte:component
+                    this={getCategoryIcon(extension.category)}
+                    size={16}
+                  />
                 </span>
                 <div class="extension-details">
                   <h4 class="extension-name">{extension.name}</h4>
@@ -312,7 +325,10 @@
             <div class="extension-header">
               <div class="extension-info">
                 <span class="extension-category">
-                  {getCategoryIcon(extension.category)}
+                  <svelte:component
+                    this={getCategoryIcon(extension.category)}
+                    size={16}
+                  />
                 </span>
                 <div class="extension-details">
                   <h4 class="extension-name">{extension.name}</h4>
@@ -363,11 +379,17 @@
           <p>改变编辑器外观</p>
           <div class="recommendation-items">
             <div class="recommendation-item">
-              <span>🌙 One Dark Pro</span>
+              <span style="display: flex; align-items: center; gap: 4px;">
+                <Moon size={14} />
+                One Dark Pro
+              </span>
               <button class="action-button small">安装</button>
             </div>
             <div class="recommendation-item">
-              <span>☀️ Light Theme</span>
+              <span style="display: flex; align-items: center; gap: 4px;">
+                <Sun size={14} />
+                Light Theme
+              </span>
               <button class="action-button small">安装</button>
             </div>
           </div>
@@ -378,11 +400,17 @@
           <p>添加新的编程语言支持</p>
           <div class="recommendation-items">
             <div class="recommendation-item">
-              <span>🟨 JavaScript (ES6)</span>
+              <span style="display: flex; align-items: center; gap: 4px;">
+                <JSIcon size={14} />
+                JavaScript (ES6)
+              </span>
               <button class="action-button small">安装</button>
             </div>
             <div class="recommendation-item">
-              <span>🔷 TypeScript</span>
+              <span style="display: flex; align-items: center; gap: 4px;">
+                <Layers size={14} />
+                TypeScript
+              </span>
               <button class="action-button small">安装</button>
             </div>
           </div>

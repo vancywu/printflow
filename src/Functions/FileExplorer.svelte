@@ -5,6 +5,10 @@
     FolderOpen,
     ChevronRight,
     ChevronDown,
+    FileText,
+    Globe,
+    Palette,
+    FileEdit,
   } from 'lucide-svelte';
 
   import { getContext } from 'svelte';
@@ -42,15 +46,15 @@
     const ext = fileName.split('.').pop();
     switch (ext) {
       case 'js':
-        return '📄';
+        return FileText;
       case 'html':
-        return '🌐';
+        return Globe;
       case 'css':
-        return '🎨';
+        return Palette;
       case 'md':
-        return '📝';
+        return FileEdit;
       default:
-        return '📄';
+        return FileText;
     }
   }
 
@@ -82,7 +86,11 @@
         <span>{item.name}</span>
       {:else}
         <span style="width: 18px;"></span>
-        <File size={16} color="#519aba" />
+        <svelte:component
+          this={getFileIcon(item.name)}
+          size={16}
+          color="#519aba"
+        />
         <span
           role="button"
           tabindex="0"
@@ -121,7 +129,11 @@
             <span>{child.name}</span>
           {:else}
             <span style="width: 18px;"></span>
-            <File size={16} color="#519aba" />
+            <svelte:component
+              this={getFileIcon(child.name)}
+              size={16}
+              color="#519aba"
+            />
             <span
               role="button"
               tabindex="0"

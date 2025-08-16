@@ -2,7 +2,18 @@
   以下是由AI生成的作为参考的代码，后续根据实际需求进行修改
 -->
 <script>
-  import { GitBranch, GitCommit, Plus, RefreshCw } from 'lucide-svelte';
+  import {
+    GitBranch,
+    GitCommit,
+    Plus,
+    RefreshCw,
+    FileEdit,
+    FilePlus,
+    FileX,
+    RotateCw,
+    FileText,
+    X,
+  } from 'lucide-svelte';
 
   // Git 仓库状态
   let isRepository = false;
@@ -74,15 +85,15 @@
   function getStatusIcon(status) {
     switch (status) {
       case 'M':
-        return '📝'; // 修改
+        return FileEdit; // 修改
       case 'A':
-        return '➕'; // 新增
+        return FilePlus; // 新增
       case 'D':
-        return '❌'; // 删除
+        return FileX; // 删除
       case 'R':
-        return '🔄'; // 重命名
+        return RotateCw; // 重命名
       default:
-        return '📄';
+        return FileText;
     }
   }
 
@@ -149,7 +160,10 @@
               <div class="file-item">
                 <div class="file-info">
                   <span class="file-status" title={getStatusText(file.status)}>
-                    {getStatusIcon(file.status)}
+                    <svelte:component
+                      this={getStatusIcon(file.status)}
+                      size={14}
+                    />
                   </span>
                   <span class="file-name">{file.name}</span>
                 </div>
@@ -180,7 +194,10 @@
               <div class="file-item staged">
                 <div class="file-info">
                   <span class="file-status" title={getStatusText(file.status)}>
-                    {getStatusIcon(file.status)}
+                    <svelte:component
+                      this={getStatusIcon(file.status)}
+                      size={14}
+                    />
                   </span>
                   <span class="file-name">{file.name}</span>
                 </div>
@@ -189,7 +206,7 @@
                   on:click={() => unstageFile(file)}
                   title="取消暂存"
                 >
-                  ❌
+                  <X size={14} />
                 </button>
               </div>
             {/each}

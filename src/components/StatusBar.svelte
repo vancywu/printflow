@@ -1,4 +1,6 @@
 <script>
+  import { FileText } from 'lucide-svelte';
+
   export let activeFile;
 
   $: currentFile = $activeFile;
@@ -14,7 +16,10 @@
 <div class="status-bar">
   <div class="status-left">
     {#if currentFile}
-      <span>📄 {currentFile.name}</span>
+      <span style="display: flex; align-items: center; gap: 4px;">
+        <FileText size={14} />
+        {currentFile.name}
+      </span>
       <span>• {fileType}</span>
       <span>• {lineCount} 行</span>
     {:else}

@@ -1,15 +1,18 @@
 <script>
-  import { X } from 'lucide-svelte';
+  import {
+    X,
+    Settings,
+    FileText,
+    Globe,
+    Palette,
+    FileEdit,
+  } from 'lucide-svelte';
   import CodeEditor from './CodeEditor.svelte';
   import SettingsPanel from '../Functions/SettingsPanel.svelte';
   import { getContext } from 'svelte';
 
   export let openFiles;
   export let activeFile;
-
-  // 获取设置相关的上下文
-  const showSettings = getContext('showSettings');
-  const closeSettings = getContext('closeSettings');
 
   function closeFile(file) {
     openFiles.update(files => {
@@ -32,37 +35,29 @@
     activeFile.set(file);
   }
 
-  function getFileIcon(fileName) {
-    const ext = fileName.split('.').pop();
+  function getFileIcon(file) {
+    // 如果是设置文件，返回设置图标
+    if (file.type === 'settings') {
+      return Settings;
+    }
+
+    const ext = file.name.split('.').pop();
     switch (ext) {
       case 'js':
-        return '📄';
+        return FileText;
       case 'html':
-        return '🌐';
+        return Globe;
       case 'css':
-        return '🎨';
+        return Palette;
       case 'md':
-        return '📝';
+        return FileEdit;
       default:
-        return '📄';
+        return FileText;
     }
   }
 </script>
 
-{#if $showSettings}
-  <!-- 设置页面 -->
-  <div class="settings-container">
-    <div class="settings-header">
-      <h2>设置</h2>
-      <button class="close-settings" on:click={closeSettings} title="关闭设置">
-        <X size={16} />
-      </button>
-    </div>
-    <div class="settings-content">
-      <SettingsPanel />
-    </div>
-  </div>
-{:else if $openFiles.length > 0}
+{#if $openFiles.length > 0}
   <div class="tab-bar">
     {#each $openFiles as file}
       <div
@@ -78,7 +73,7 @@
           }
         }}
       >
-        <span>{getFileIcon(file.name)}</span>
+        <svelte:component this={getFileIcon(file)} size={14} />
         <span>{file.name}</span>
         <button
           class="tab-close"
@@ -93,7 +88,11 @@
 
   <div class="editor-container">
     {#if $activeFile}
-      <CodeEditor file={$activeFile} />
+      {#if $activeFile.type === 'settings'}
+        <SettingsPanel />
+      {:else}
+        <CodeEditor file={$activeFile} />
+      {/if}
     {/if}
   </div>
 {:else}
@@ -105,52 +104,6 @@
 {/if}
 
 <style>
-  .settings-container {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    background: #1e1e1e;
-  }
-
-  .settings-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 8px 16px;
-    background: #2d2d30;
-    border-bottom: 1px solid #3e3e42;
-    flex-shrink: 0;
-    height: 35px;
-  }
-
-  .settings-header h2 {
-    margin: 0;
-    color: #cccccc;
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  .close-settings {
-    background: none;
-    border: none;
-    color: #cccccc;
-    cursor: pointer;
-    padding: 6px;
-    border-radius: 3px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .close-settings:hover {
-    background: #37373d;
-  }
-
-  .settings-content {
-    flex: 1;
-    overflow: hidden;
-  }
-
   .tab-bar {
     display: flex;
     background: #2d2d30;
