@@ -22,6 +22,7 @@
   <script src="/src/blocks/check_blocks.js"></script>
   <script src="/src/blocks/try_except_blocks.js"></script>
   <script src="/src/blocks/print_flow_blocks_section.js"></script>
+  <script src="/src/blocks/motion_logic_control_blocks.js"></script>
   <!-- 功能模块 -->
   <script src="/src/funcs/workspace_storage.js"></script>
   <script src="/src/funcs/auto_save.js"></script>
@@ -906,7 +907,49 @@
           </value>
         </block>
       </category>
+      <!-- 打印流程组件 -->
+      <category name="打印流程组件" colour="230">
+        <category name="打印任务启动前准备" colour="230">
+          <block type="onMarkStart0"></block>
+          <block type="onMarkStart1"></block>
+          <block type="onMarkStart2"></block>
+          <block type="onMarkStart3"></block>
+          <block type="onMarkStart4"></block>
+        </category>
 
+        <category  name="层扫描前的辅粉准备" colour="230">
+          <block type="onLayerStart0"></block>
+          <block type="onLayerStart1"></block>
+          <block type="onLayerStart2"></block>
+          <block type="onLayerStart3"></block>
+          <block type="onLayerStart4"></block>
+          <block type="onLayerStart5"></block>
+          <block type="onLayerStart6"></block>
+          <block type="onLayerStart7"></block>
+        </category>
+
+        <category name="层扫描期间铺粉准备" colour="230">
+          <!-- onLayerScanning块 -->
+          <block type="onLayerScanning0_define"></block>       
+          <block type="onLayerScanning1_define"></block>         
+          <block type="onLayerScanning2_define"></block>        
+          <block type="onLayerScanning3_define"></block>        
+          <block type="onLayerScanning4_define"></block>         
+          <block type="onLayerScanning5_define"></block>
+        </category>
+
+        <category name="层扫描结束后的等待" colour="230"> 
+          <!-- onLayerFinish块 -->
+          <block type="onLayerFinish0_define"></block>         
+          <block type="onLayerFinish1_define"></block>
+          <block type="onLayerFinish2_define"></block>                 
+        </category>
+        
+        <category name="打印开始前的准备" colour="230">
+          <!-- onMarkStart块 -->
+          <block type="onMarkStop0_define"></block>
+          <block type="onMarkStop1_define"></block>
+        </category>
     </category>
 
     <!-- 自定义块类别 -->
