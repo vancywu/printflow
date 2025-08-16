@@ -28,6 +28,8 @@
   <!-- 外部资源 -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Monaco Editor -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.40.0/min/vs/loader.min.js"></script>
   <!-- 脚本和样式-->
   <script src="/public/main.js"></script>
   <link rel="stylesheet" href="/public/styles.css">
@@ -143,7 +145,7 @@
             </div>
           </div>
           <div class="editor-content">
-            <textarea id="manualCodeOutput" spellcheck="false" aria-label="手动编辑代码区域"></textarea>
+            <div id="monacoEditor" style="height: 100%; width: 100%;"></div>
           </div>
         </div>
       </div>
