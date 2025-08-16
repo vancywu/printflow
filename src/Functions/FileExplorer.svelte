@@ -1,3 +1,6 @@
+<!--
+  文件浏览器面板
+-->
 <script>
   import {
     File,
@@ -65,19 +68,28 @@
 
 <div class="file-tree">
   {#each $fileTree as item}
-    <div class="file-item" style="padding-left: {8}px">
+    <div
+      class="file-item"
+      style="padding-left: {8}px; cursor: pointer;"
+      role="button"
+      tabindex="0"
+      on:click={() =>
+        item.type === 'folder' ? toggleFolder(item.id) : openFile(item)}
+      on:keydown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          item.type === 'folder' ? toggleFolder(item.id) : openFile(item);
+        }
+      }}
+    >
       {#if item.type === 'folder'}
-        <button
-          class="folder-toggle"
-          on:click={() => toggleFolder(item.id)}
-          style="background: none; border: none; color: inherit; cursor: pointer; padding: 0; margin-right: 4px;"
-        >
+        <span class="folder-toggle" style="margin-right: 4px;">
           {#if expandedFolders.has(item.id)}
             <ChevronDown size={14} />
           {:else}
             <ChevronRight size={14} />
           {/if}
-        </button>
+        </span>
         {#if expandedFolders.has(item.id)}
           <FolderOpen size={16} color="#dcb67a" />
         {:else}
@@ -91,36 +103,36 @@
           size={16}
           color="#519aba"
         />
-        <span
-          role="button"
-          tabindex="0"
-          on:click={() => openFile(item)}
-          on:keydown={e => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              openFile(item);
-            }
-          }}
-          style="cursor: pointer;">{item.name}</span
-        >
+        <span>{item.name}</span>
       {/if}
     </div>
 
     {#if item.type === 'folder' && expandedFolders.has(item.id) && item.children}
       {#each item.children as child}
-        <div class="file-item" style="padding-left: {24}px">
+        <div
+          class="file-item"
+          style="padding-left: {24}px; cursor: pointer;"
+          role="button"
+          tabindex="0"
+          on:click={() =>
+            child.type === 'folder' ? toggleFolder(child.id) : openFile(child)}
+          on:keydown={e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              child.type === 'folder'
+                ? toggleFolder(child.id)
+                : openFile(child);
+            }
+          }}
+        >
           {#if child.type === 'folder'}
-            <button
-              class="folder-toggle"
-              on:click={() => toggleFolder(child.id)}
-              style="background: none; border: none; color: inherit; cursor: pointer; padding: 0; margin-right: 4px;"
-            >
+            <span class="folder-toggle" style="margin-right: 4px;">
               {#if expandedFolders.has(child.id)}
                 <ChevronDown size={14} />
               {:else}
                 <ChevronRight size={14} />
               {/if}
-            </button>
+            </span>
             {#if expandedFolders.has(child.id)}
               <FolderOpen size={16} color="#dcb67a" />
             {:else}
@@ -134,18 +146,7 @@
               size={16}
               color="#519aba"
             />
-            <span
-              role="button"
-              tabindex="0"
-              on:click={() => openFile(child)}
-              on:keydown={e => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  openFile(child);
-                }
-              }}
-              style="cursor: pointer;">{child.name}</span
-            >
+            <span>{child.name}</span>
           {/if}
         </div>
       {/each}
@@ -158,8 +159,26 @@
     padding-top: 6px;
   }
 
-  .folder-toggle:hover {
-    background: #37373d !important;
-    border-radius: 2px;
+  .file-item {
+    display: flex;
+    align-items: center;
+    padding: 2px 0;
+    border-radius: 3px;
+    transition: background-color 0.2s ease;
+  }
+
+  .file-item:hover {
+    background-color: var(--theme-hover);
+  }
+
+  .file-item:focus {
+    background-color: var(--theme-hover);
+    outline: none;
+  }
+
+  .folder-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 </style>

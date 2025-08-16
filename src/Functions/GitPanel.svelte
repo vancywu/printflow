@@ -243,12 +243,12 @@
 
   .no-repository h3 {
     margin-bottom: 12px;
-    color: #cccccc;
+    color: var(--theme-text);
     font-size: 14px;
   }
 
   .no-repository p {
-    color: #969696;
+    color: var(--theme-secondaryText);
     font-size: 13px;
     margin-bottom: 12px;
   }
@@ -310,7 +310,7 @@
     align-items: center;
     gap: 8px;
     padding: 8px 0;
-    border-bottom: 1px solid #3e3e42;
+    border-bottom: 1px solid var(--theme-border);
     margin-bottom: 12px;
   }
 
@@ -323,7 +323,7 @@
   .refresh-button {
     background: none;
     border: none;
-    color: #cccccc;
+    color: var(--theme-text);
     cursor: pointer;
     padding: 4px;
     border-radius: 3px;
@@ -331,7 +331,7 @@
   }
 
   .refresh-button:hover {
-    background: #37373d;
+    background: var(--theme-hover);
   }
 
   .changes-section,
@@ -345,7 +345,7 @@
 
   .section-header h4 {
     margin: 0;
-    color: #cccccc;
+    color: var(--theme-text);
     font-size: 12px;
     text-transform: uppercase;
     font-weight: 600;
@@ -366,7 +366,7 @@
   }
 
   .file-item:hover {
-    background: #2d2d30;
+    background: var(--theme-secondaryBackground);
   }
 
   .file-item.staged {
@@ -389,7 +389,7 @@
   }
 
   .file-name {
-    color: #cccccc;
+    color: var(--theme-text);
     font-size: 13px;
     flex: 1;
   }
@@ -398,7 +398,7 @@
   .unstage-button {
     background: none;
     border: none;
-    color: #cccccc;
+    color: var(--theme-text);
     cursor: pointer;
     padding: 4px;
     border-radius: 3px;
@@ -407,12 +407,12 @@
 
   .stage-button:hover,
   .unstage-button:hover {
-    background: #37373d;
+    background: var(--theme-hover);
     opacity: 1;
   }
 
   .empty-state {
-    color: #969696;
+    color: var(--theme-secondaryText);
     font-size: 13px;
     text-align: center;
     padding: 20px;
@@ -421,15 +421,15 @@
   .commit-section {
     margin-top: 12px;
     padding-top: 12px;
-    border-top: 1px solid #3e3e42;
+    border-top: 1px solid var(--theme-border);
   }
 
   .commit-message {
     width: 100%;
     padding: 8px;
-    background: #3c3c3c;
-    border: 1px solid #3e3e42;
-    color: #cccccc;
+    background: var(--theme-panelBackground);
+    border: 1px solid var(--theme-border);
+    color: var(--theme-text);
     border-radius: 3px;
     font-size: 13px;
     font-family: inherit;
@@ -440,7 +440,7 @@
 
   .commit-message:focus {
     outline: none;
-    border-color: #007acc;
+    border-color: var(--theme-accent);
   }
 
   .commit-button {

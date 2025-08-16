@@ -277,12 +277,12 @@
 
   .no-config h3 {
     margin-bottom: 12px;
-    color: #cccccc;
+    color: var(--theme-text);
     font-size: 14px;
   }
 
   .no-config p {
-    color: #969696;
+    color: var(--theme-secondaryText);
     font-size: 13px;
     margin-bottom: 16px;
   }
@@ -322,7 +322,7 @@
   }
 
   .config-section {
-    border-bottom: 1px solid #3e3e42;
+    border-bottom: 1px solid var(--theme-border);
     padding-bottom: 12px;
   }
 
@@ -335,9 +335,9 @@
 
   .config-select {
     flex: 1;
-    background: #3c3c3c;
-    border: 1px solid #3e3e42;
-    color: #cccccc;
+    background: var(--theme-panelBackground);
+    border: 1px solid var(--theme-border);
+    color: var(--theme-text);
     padding: 6px 8px;
     border-radius: 3px;
     font-size: 13px;
@@ -346,18 +346,18 @@
   .config-settings {
     background: none;
     border: none;
-    color: #cccccc;
+    color: var(--theme-text);
     cursor: pointer;
     padding: 6px;
     border-radius: 3px;
   }
 
   .config-settings:hover {
-    background: #37373d;
+    background: var(--theme-hover);
   }
 
   .config-description {
-    color: #969696;
+    color: var(--theme-secondaryText);
     font-size: 12px;
   }
 
@@ -450,7 +450,7 @@
   }
 
   .status-text {
-    color: #cccccc;
+    color: var(--theme-text);
     font-size: 13px;
   }
 
@@ -465,15 +465,15 @@
 
   .feature-section h4 {
     margin: 0 0 8px 0;
-    color: #cccccc;
+    color: var(--theme-text);
     font-size: 12px;
     text-transform: uppercase;
     font-weight: 600;
   }
 
   .feature-content {
-    background: #2d2d30;
-    border: 1px solid #3e3e42;
+    background: var(--theme-secondaryBackground);
+    border: 1px solid var(--theme-border);
     border-radius: 3px;
     padding: 8px;
     max-height: 120px;
@@ -481,7 +481,7 @@
   }
 
   .empty-state {
-    color: #969696;
+    color: var(--theme-secondaryText);
     font-size: 12px;
     text-align: center;
     padding: 12px;
@@ -499,7 +499,7 @@
 
   .stack-item:hover,
   .variable-item:hover {
-    background: #37373d;
+    background: var(--theme-hover);
   }
 
   .stack-function,
@@ -508,7 +508,7 @@
   }
 
   .stack-file {
-    color: #969696;
+    color: var(--theme-secondaryText);
   }
 
   .variable-value {
@@ -517,7 +517,7 @@
 
   .debug-console {
     margin-top: auto;
-    border-top: 1px solid #3e3e42;
+    border-top: 1px solid var(--theme-border);
     padding-top: 12px;
     max-height: 200px;
     display: flex;
@@ -533,7 +533,7 @@
 
   .console-header h4 {
     margin: 0;
-    color: #cccccc;
+    color: var(--theme-text);
     font-size: 12px;
     text-transform: uppercase;
     font-weight: 600;
@@ -545,7 +545,7 @@
   .clear-console {
     background: none;
     border: none;
-    color: #cccccc;
+    color: var(--theme-text);
     cursor: pointer;
     padding: 4px;
     border-radius: 2px;
@@ -553,14 +553,14 @@
   }
 
   .clear-console:hover {
-    background: #37373d;
+    background: var(--theme-hover);
   }
 
   .console-output {
     flex: 1;
     overflow-y: auto;
-    background: #1e1e1e;
-    border: 1px solid #3e3e42;
+    background: var(--theme-background);
+    border: 1px solid var(--theme-border);
     border-radius: 3px;
     padding: 8px;
     font-family: 'Consolas', 'Monaco', monospace;
@@ -572,11 +572,11 @@
   }
 
   .console-time {
-    color: #969696;
+    color: var(--theme-secondaryText);
     margin-right: 8px;
   }
 
   .console-message {
-    color: #cccccc;
+    color: var(--theme-text);
   }
 </style>

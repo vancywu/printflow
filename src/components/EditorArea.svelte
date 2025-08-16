@@ -106,8 +106,8 @@
 <style>
   .tab-bar {
     display: flex;
-    background: #2d2d30;
-    border-bottom: 1px solid #3e3e42;
+    background: var(--theme-panelBackground);
+    border-bottom: 1px solid var(--theme-border);
     overflow-x: auto;
   }
 
@@ -116,22 +116,22 @@
     align-items: center;
     gap: 6px;
     padding: 8px 12px;
-    background: #2d2d30;
+    background: var(--theme-panelBackground);
     border: none;
-    color: #cccccc;
+    color: var(--theme-text);
     cursor: pointer;
-    border-right: 1px solid #3e3e42;
+    border-right: 1px solid var(--theme-border);
     min-width: 0;
     flex-shrink: 0;
   }
 
   .tab:hover {
-    background: #37373d;
+    background: var(--theme-hover);
   }
 
   .tab.active {
-    background: #1e1e1e;
-    color: #ffffff;
+    background: var(--theme-background);
+    color: var(--theme-text);
   }
 
   .tab-close {
@@ -163,17 +163,17 @@
     justify-content: center;
     height: 100%;
     text-align: center;
-    color: #cccccc;
-    background: #1e1e1e;
+    color: var(--theme-text);
+    background: var(--theme-background);
   }
 
   .welcome-screen h2 {
     margin-bottom: 16px;
-    color: #ffffff;
+    color: var(--theme-text);
   }
 
   .welcome-screen p {
     margin: 8px 0;
-    color: #969696;
+    color: var(--theme-secondaryText);
   }
 </style>

@@ -429,7 +429,7 @@
 
   .search-section {
     padding: 12px;
-    border-bottom: 1px solid #3e3e42;
+    border-bottom: 1px solid var(--theme-border);
   }
 
   .search-input-container {
@@ -441,35 +441,35 @@
   :global(.search-icon) {
     position: absolute;
     left: 8px;
-    color: #969696;
+    color: var(--theme-secondaryText);
     pointer-events: none;
   }
 
   .search-input {
     width: 100%;
     padding: 8px 8px 8px 32px;
-    background: #3c3c3c;
-    border: 1px solid #3e3e42;
-    color: #cccccc;
+    background: var(--theme-panelBackground);
+    border: 1px solid var(--theme-border);
+    color: var(--theme-text);
     border-radius: 3px;
     font-size: 13px;
   }
 
   .search-input:focus {
     outline: none;
-    border-color: #007acc;
+    border-color: var(--theme-accent);
   }
 
   .tabs {
     display: flex;
-    border-bottom: 1px solid #3e3e42;
+    border-bottom: 1px solid var(--theme-border);
   }
 
   .tab-button {
     flex: 1;
     background: none;
     border: none;
-    color: #cccccc;
+    color: var(--theme-text);
     padding: 12px 8px;
     cursor: pointer;
     font-size: 13px;
@@ -477,12 +477,12 @@
   }
 
   .tab-button:hover {
-    background: #37373d;
+    background: var(--theme-hover);
   }
 
   .tab-button.active {
-    border-bottom-color: #007acc;
-    color: #ffffff;
+    border-bottom-color: var(--theme-accent);
+    color: var(--theme-text);
   }
 
   .extensions-list {
@@ -497,14 +497,14 @@
     justify-content: center;
     gap: 12px;
     padding: 40px;
-    color: #969696;
+    color: var(--theme-secondaryText);
   }
 
   .loading-spinner {
     width: 20px;
     height: 20px;
-    border: 2px solid #3e3e42;
-    border-top: 2px solid #007acc;
+    border: 2px solid var(--theme-border);
+    border-top: 2px solid var(--theme-accent);
     border-radius: 50%;
     animation: spin 1s linear infinite;
   }
@@ -519,10 +519,10 @@
   }
 
   .extension-item {
-    border: 1px solid #3e3e42;
+    border: 1px solid var(--theme-border);
     border-radius: 3px;
     margin-bottom: 8px;
-    background: #2d2d30;
+    background: var(--theme-secondaryBackground);
     transition: opacity 0.2s;
   }
 
@@ -531,7 +531,7 @@
   }
 
   .extension-item:hover {
-    border-color: #505050;
+    border-color: var(--theme-hover);
   }
 
   .extension-header {
@@ -559,14 +559,14 @@
 
   .extension-name {
     margin: 0 0 4px 0;
-    color: #cccccc;
+    color: var(--theme-text);
     font-size: 14px;
     font-weight: 600;
   }
 
   .extension-description {
     margin: 0 0 8px 0;
-    color: #969696;
+    color: var(--theme-secondaryText);
     font-size: 13px;
     line-height: 1.4;
   }
@@ -576,7 +576,7 @@
     align-items: center;
     gap: 12px;
     font-size: 12px;
-    color: #969696;
+    color: var(--theme-secondaryText);
   }
 
   .extension-author {
@@ -664,7 +664,7 @@
   .empty-state {
     text-align: center;
     padding: 40px 20px;
-    color: #969696;
+    color: var(--theme-secondaryText);
   }
 
   .empty-state p {
@@ -678,20 +678,20 @@
   .recommendation-category {
     margin-bottom: 24px;
     padding: 12px;
-    border: 1px solid #3e3e42;
+    border: 1px solid var(--theme-border);
     border-radius: 3px;
-    background: #2d2d30;
+    background: var(--theme-secondaryBackground);
   }
 
   .recommendation-category h4 {
     margin: 0 0 4px 0;
-    color: #cccccc;
+    color: var(--theme-text);
     font-size: 14px;
   }
 
   .recommendation-category p {
     margin: 0 0 12px 0;
-    color: #969696;
+    color: var(--theme-secondaryText);
     font-size: 12px;
   }
 
@@ -706,9 +706,9 @@
     justify-content: space-between;
     align-items: center;
     padding: 8px;
-    background: #37373d;
+    background: var(--theme-hover);
     border-radius: 3px;
     font-size: 13px;
-    color: #cccccc;
+    color: var(--theme-text);
   }
 </style>

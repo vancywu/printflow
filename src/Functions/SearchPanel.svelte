@@ -119,16 +119,16 @@
   .search-input {
     width: 100%;
     padding: 8px 60px 8px 8px;
-    background: #3c3c3c;
-    border: 1px solid #3e3e42;
-    color: #cccccc;
+    background: var(--theme-panelBackground);
+    border: 1px solid var(--theme-border);
+    color: var(--theme-text);
     border-radius: 3px;
     font-size: 13px;
   }
 
   .search-input:focus {
     outline: none;
-    border-color: #007acc;
+    border-color: var(--theme-accent);
   }
 
   .search-actions {
@@ -144,7 +144,7 @@
   .clear-button {
     background: none;
     border: none;
-    color: #cccccc;
+    color: var(--theme-text);
     cursor: pointer;
     padding: 4px;
     border-radius: 2px;
@@ -153,7 +153,7 @@
 
   .search-button:hover,
   .clear-button:hover {
-    background: #37373d;
+    background: var(--theme-hover);
   }
 
   .search-button:disabled,
@@ -174,12 +174,12 @@
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    color: #cccccc;
+    color: var(--theme-text);
     cursor: pointer;
   }
 
   .option-label input[type='checkbox'] {
-    accent-color: #007acc;
+    accent-color: var(--theme-accent);
   }
 
   .search-results {
@@ -189,23 +189,23 @@
 
   .results-header {
     font-size: 12px;
-    color: #969696;
+    color: var(--theme-secondaryText);
     margin-bottom: 8px;
     padding: 4px 0;
-    border-bottom: 1px solid #3e3e42;
+    border-bottom: 1px solid var(--theme-border);
   }
 
   .result-item {
     padding: 8px;
-    border: 1px solid #3e3e42;
+    border: 1px solid var(--theme-border);
     border-radius: 3px;
     margin-bottom: 4px;
-    background: #2d2d30;
+    background: var(--theme-secondaryBackground);
     cursor: pointer;
   }
 
   .result-item:hover {
-    background: #37373d;
+    background: var(--theme-hover);
   }
 
   .result-file {
@@ -216,20 +216,20 @@
 
   .result-line {
     font-size: 11px;
-    color: #969696;
+    color: var(--theme-secondaryText);
     margin-bottom: 4px;
   }
 
   .result-text {
     font-size: 13px;
-    color: #cccccc;
+    color: var(--theme-text);
     font-family: 'Consolas', 'Monaco', monospace;
   }
 
   .loading,
   .no-results {
     text-align: center;
-    color: #969696;
+    color: var(--theme-secondaryText);
     font-size: 13px;
     padding: 20px;
   }

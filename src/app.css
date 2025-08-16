@@ -1,3 +1,40 @@
+/* CSS变量和主题系统 */
+:root {
+  /* 默认深色主题变量 */
+  --theme-background: #1e1e1e;
+  --theme-secondaryBackground: #252526;
+  --theme-panelBackground: #2d2d30;
+  --theme-border: #3e3e42;
+  --theme-text: #cccccc;
+  --theme-secondaryText: #969696;
+  --theme-disabledText: #6d6d6d;
+  --theme-accent: #007acc;
+  --theme-hover: #2a2d2e;
+  --theme-active: #37373d;
+  --theme-success: #89d185;
+  --theme-warning: #ffcc02;
+  --theme-error: #f85149;
+  --theme-info: #3794ff;
+}
+
+/* 浅色主题 */
+.theme-light {
+  --theme-background: #ffffff;
+  --theme-secondaryBackground: #f8f8f8;
+  --theme-panelBackground: #f3f3f3;
+  --theme-border: #e1e1e1;
+  --theme-text: #333333;
+  --theme-secondaryText: #666666;
+  --theme-disabledText: #999999;
+  --theme-accent: #007acc;
+  --theme-hover: #f0f0f0;
+  --theme-active: #e1e9f4;
+  --theme-success: #28a745;
+  --theme-warning: #ffc107;
+  --theme-error: #dc3545;
+  --theme-info: #17a2b8;
+}
+
 /* 全局样式重置 */
 * {
   margin: 0;
@@ -7,8 +44,8 @@
 
 body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background: #1e1e1e;
-  color: #cccccc;
+  background: var(--theme-background);
+  color: var(--theme-text);
   overflow: hidden;
 }
 
@@ -22,8 +59,8 @@ body {
 
 /* 工具栏 */
 .toolbar {
-  background: #2d2d30;
-  border-bottom: 1px solid #3e3e42;
+  background: var(--theme-panelBackground);
+  border-bottom: 1px solid var(--theme-border);
   height: 35px;
   display: flex;
   align-items: center;
@@ -34,7 +71,7 @@ body {
 .toolbar-button {
   background: none;
   border: none;
-  color: #cccccc;
+  color: var(--theme-text);
   padding: 5px 10px;
   border-radius: 3px;
   cursor: pointer;
@@ -45,7 +82,7 @@ body {
 }
 
 .toolbar-button:hover {
-  background: #37373d;
+  background: var(--theme-hover);
 }
 
 /* 主工作区 */
@@ -58,12 +95,12 @@ body {
 /* 侧边栏标题 */
 .sidebar-header {
   padding: 10px;
-  background: #2d2d30;
-  border-bottom: 1px solid #3e3e42;
+  background: var(--theme-panelBackground);
+  border-bottom: 1px solid var(--theme-border);
   font-size: 11px;
   text-transform: uppercase;
   font-weight: 600;
-  color: #cccccc;
+  color: var(--theme-text);
 }
 
 /* 编辑器区域 */
@@ -75,8 +112,8 @@ body {
 
 /* 标签栏 */
 .tab-bar {
-  background: #2d2d30;
-  border-bottom: 1px solid #3e3e42;
+  background: var(--theme-panelBackground);
+  border-bottom: 1px solid var(--theme-border);
   display: flex;
   height: 35px;
   overflow-x: auto;
@@ -86,26 +123,27 @@ body {
   display: flex;
   align-items: center;
   padding: 0 12px;
-  background: #2d2d30;
-  border-right: 1px solid #3e3e42;
+  background: var(--theme-panelBackground);
+  border-right: 1px solid var(--theme-border);
   cursor: pointer;
   font-size: 13px;
   min-width: 120px;
   gap: 8px;
+  color: var(--theme-text);
 }
 
 .tab.active {
-  background: #1e1e1e;
+  background: var(--theme-background);
 }
 
 .tab:hover {
-  background: #37373d;
+  background: var(--theme-hover);
 }
 
 .tab-close {
   background: none;
   border: none;
-  color: #cccccc;
+  color: var(--theme-text);
   width: 16px;
   height: 16px;
   border-radius: 3px;
@@ -116,18 +154,18 @@ body {
 }
 
 .tab-close:hover {
-  background: #464647;
+  background: var(--theme-active);
 }
 
 /* 编辑器容器 */
 .editor-container {
   flex: 1;
-  background: #1e1e1e;
+  background: var(--theme-background);
 }
 
 /* 状态栏 */
 .status-bar {
-  background: #007acc;
+  background: var(--theme-accent);
   color: white;
   height: 22px;
   display: flex;
@@ -151,14 +189,15 @@ body {
   cursor: pointer;
   font-size: 13px;
   gap: 5px;
+  color: var(--theme-text);
 }
 
 .file-item:hover {
-  background: #37373d;
+  background: var(--theme-hover);
 }
 
 .file-item.selected {
-  background: #094771;
+  background: var(--theme-active);
 }
 
 .file-icon {
@@ -174,12 +213,12 @@ body {
   justify-content: center;
   height: 100%;
   text-align: center;
-  color: #969696;
+  color: var(--theme-secondaryText);
 }
 
 .welcome-screen h2 {
   margin-bottom: 10px;
-  color: #cccccc;
+  color: var(--theme-text);
 }
 
 /* 滚动条样式 */
@@ -189,14 +228,14 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #1e1e1e;
+  background: var(--theme-background);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #424242;
+  background: var(--theme-border);
   border-radius: 5px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #4f4f4f;
+  background: var(--theme-hover);
 }

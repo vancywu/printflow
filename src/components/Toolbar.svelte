@@ -245,8 +245,8 @@
   .menubar {
     display: flex;
     align-items: center;
-    background: #2d2d2d;
-    border-bottom: 1px solid #404040;
+    background: var(--theme-panelBackground);
+    border-bottom: 1px solid var(--theme-border);
     padding: 0;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
       sans-serif;
@@ -263,12 +263,12 @@
     padding: 8px 12px;
     cursor: pointer;
     transition: background-color 0.2s ease;
-    border-right: 1px solid #404040;
+    border-right: 1px solid var(--theme-border);
     margin-right: 8px;
   }
 
   .site-logo:hover {
-    background-color: #404040;
+    background-color: var(--theme-hover);
   }
 
   .logo-icon {
@@ -278,7 +278,7 @@
   }
 
   .logo-text {
-    color: #cccccc;
+    color: var(--theme-text);
     font-weight: 600;
     font-size: 13px;
     white-space: nowrap;
@@ -295,18 +295,18 @@
     align-items: center;
     gap: 4px;
     padding: 8px 12px;
-    color: #cccccc;
+    color: var(--theme-text);
     cursor: pointer;
     transition: background-color 0.2s ease;
   }
 
   .menu-title:hover {
-    background-color: #404040;
+    background-color: var(--theme-hover);
   }
 
   .menu-item:focus-within .menu-title,
   .menu-item .menu-title:focus {
-    background-color: #0078d4;
+    background-color: var(--theme-accent);
     color: white;
   }
 
@@ -322,8 +322,8 @@
     position: absolute;
     top: 100%;
     left: 0;
-    background: #2d2d2d;
-    border: 1px solid #404040;
+    background: var(--theme-panelBackground);
+    border: 1px solid var(--theme-border);
     border-radius: 4px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
     min-width: 180px;
@@ -336,13 +336,13 @@
     align-items: center;
     justify-content: space-between;
     padding: 8px 12px;
-    color: #cccccc;
+    color: var(--theme-text);
     cursor: pointer;
     transition: background-color 0.2s ease;
   }
 
   .menu-option:hover {
-    background-color: #404040;
+    background-color: var(--theme-hover);
   }
 
   .option-content {
@@ -357,7 +357,7 @@
 
   .shortcut {
     font-size: 11px;
-    color: #888;
+    color: var(--theme-secondaryText);
     font-family: monospace;
   }
 

@@ -1,10 +1,12 @@
 <script>
   import { writable } from 'svelte/store';
-  import { setContext } from 'svelte';
+  import { setContext, onMount } from 'svelte';
   import Toolbar from './components/Toolbar.svelte';
   import FunctionSidebar from './components/FunctionSidebar.svelte';
   import EditorArea from './components/EditorArea.svelte';
   import StatusBar from './components/StatusBar.svelte';
+  import { settings, loadSettings } from './settings/store.js';
+  import { applyTheme } from './settings/themes.js';
 
   // 全局状态管理
   const openFiles = writable([]);
@@ -60,6 +62,19 @@
   setContext('activeFile', activeFile);
   setContext('fileTree', fileTree);
   setContext('openSettings', openSettings);
+
+  // 组件挂载时初始化主题和设置
+  onMount(() => {
+    // 加载设置
+    loadSettings();
+
+    // 订阅设置变化，当主题设置改变时自动应用主题
+    settings.subscribe($settings => {
+      if ($settings.general && $settings.general.theme) {
+        applyTheme($settings.general.theme);
+      }
+    });
+  });
 
   function toggleSidebar() {
     sidebarVisible = !sidebarVisible;

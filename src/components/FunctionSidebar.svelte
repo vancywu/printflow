@@ -205,8 +205,8 @@
 
   .sidebar-icons {
     width: 40px;
-    background: #2c2c2c;
-    border-right: 1px solid #3e3e42;
+    background: var(--theme-secondaryBackground);
+    border-right: 1px solid var(--theme-border);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -229,7 +229,7 @@
     height: 40px;
     background: none;
     border: none;
-    color: #cccccc;
+    color: var(--theme-text);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -239,12 +239,12 @@
   }
 
   .sidebar-icon:hover {
-    background: #37373d;
+    background: var(--theme-hover);
   }
 
   .sidebar-icon.active {
-    background: #37373d;
-    color: #ffffff;
+    background: var(--theme-active);
+    color: var(--theme-text);
   }
 
   .sidebar-icon.active::before {
@@ -254,12 +254,12 @@
     top: 6px;
     bottom: 6px;
     width: 2px;
-    background: #007acc;
+    background: var(--theme-accent);
   }
 
   .sidebar-panel {
-    background: #252526;
-    border-right: 1px solid #3e3e42;
+    background: var(--theme-secondaryBackground);
+    border-right: 1px solid var(--theme-border);
     display: flex;
     flex-direction: column;
     position: relative;
@@ -268,32 +268,33 @@
 
   .panel-header {
     height: 30px;
-    background: #2d2d30;
-    border-bottom: 1px solid #3e3e42;
+    background: var(--theme-panelBackground);
+    border-bottom: 1px solid var(--theme-border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 10px;
+    padding: 0 0 0 10px;
   }
 
   .panel-title {
     font-size: 11px;
     text-transform: uppercase;
     font-weight: 600;
-    color: #cccccc;
+    color: var(--theme-text);
   }
 
   .panel-close {
     background: none;
     border: none;
-    color: #cccccc;
+    color: var(--theme-text);
     cursor: pointer;
     padding: 4px;
     border-radius: 3px;
+    margin: 0;
   }
 
   .panel-close:hover {
-    background: #37373d;
+    background: var(--theme-hover);
   }
 
   .panel-content {
@@ -317,10 +318,10 @@
 
   .resize-handle:hover,
   .resize-handle.resizing {
-    background: #007acc;
+    background: var(--theme-accent);
   }
 
   .resize-handle.resizing {
-    box-shadow: 0 0 0 1px #007acc;
+    box-shadow: 0 0 0 1px var(--theme-accent);
   }
 </style>
