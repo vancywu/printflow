@@ -1,3 +1,4 @@
+<!-- 编辑器区域组件 -->
 <script>
   import {
     X,
@@ -8,31 +9,20 @@
     FileEdit,
   } from 'lucide-svelte';
   import CodeEditor from './CodeEditor.svelte';
-  import SettingsPanel from '../Functions/SettingsPanel.svelte';
+  import SettingsPanel from '../../features/sidebar/panels/SettingsPanel.svelte';
   import { getContext } from 'svelte';
-
-  export let openFiles;
-  export let activeFile;
+  import {
+    openFiles,
+    activeFile,
+    fileActions,
+  } from '../../core/stores/index.js';
 
   function closeFile(file) {
-    openFiles.update(files => {
-      const newFiles = files.filter(f => f.id !== file.id);
-
-      // 如果关闭的是当前活动文件，切换到其他文件
-      if ($activeFile && $activeFile.id === file.id) {
-        if (newFiles.length > 0) {
-          activeFile.set(newFiles[newFiles.length - 1]);
-        } else {
-          activeFile.set(null);
-        }
-      }
-
-      return newFiles;
-    });
+    fileActions.closeFile(file);
   }
 
   function switchToFile(file) {
-    activeFile.set(file);
+    fileActions.switchToFile(file);
   }
 
   function getFileIcon(file) {

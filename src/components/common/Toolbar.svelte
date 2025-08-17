@@ -1,3 +1,4 @@
+<!-- 工具栏组件 -->
 <script>
   import {
     File,
@@ -13,9 +14,12 @@
   export let toggleSidebar;
 
   // 获取全局状态
-  const openFiles = getContext('openFiles');
-  const activeFile = getContext('activeFile');
-  const fileTree = getContext('fileTree');
+  import {
+    openFiles,
+    activeFile,
+    fileTree,
+    fileActions,
+  } from '../../core/stores/index.js';
 
   let fileCounter = 1;
 
@@ -89,18 +93,7 @@
 
   function newFile() {
     const fileName = `untitled-${fileCounter}.js`;
-    const newFile = {
-      id: `new-${Date.now()}`,
-      name: fileName,
-      type: 'file',
-      content: '',
-      isNew: true,
-    };
-
-    // 添加到已打开文件列表
-    openFiles.update(files => [...files, newFile]);
-    activeFile.set(newFile);
-
+    fileActions.createNewFile(fileName, '');
     fileCounter++;
   }
 
@@ -110,24 +103,7 @@
 
       // 如果是新文件，添加到文件树
       if ($activeFile.isNew) {
-        fileTree.update(tree => {
-          const newFileInTree = {
-            id: $activeFile.id,
-            name: $activeFile.name,
-            type: 'file',
-            content: $activeFile.content,
-          };
-          return [...tree, newFileInTree];
-        });
-
-        // 移除新文件标记
-        openFiles.update(files =>
-          files.map(file =>
-            file.id === $activeFile.id ? { ...file, isNew: false } : file,
-          ),
-        );
-
-        activeFile.update(file => ({ ...file, isNew: false }));
+        fileActions.saveFileToTree($activeFile);
       }
 
       // 这里可以添加实际保存到服务器的逻辑
@@ -388,3 +364,4 @@
     }
   }
 </style>
+

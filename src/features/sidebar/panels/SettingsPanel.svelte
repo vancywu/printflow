@@ -4,18 +4,7 @@
 <script>
   import { onMount } from 'svelte';
   import { Search, RotateCcw, Download, Upload } from 'lucide-svelte';
-  import {
-    settings,
-    saveSettings,
-    loadSettings,
-    resetSettings as resetAllSettings,
-    exportSettings as exportAllSettings,
-    importSettings,
-  } from '../settings/store.js';
-  import {
-    getAllSettingsCategories,
-    searchSettings as searchAllSettings,
-  } from '../settings/index.js';
+  import { settings, settingsActions } from '../../settings/settingsStore.js';
 
   // 响应式状态
   let activeCategory = 'general'; // 默认显示常见设置
@@ -23,7 +12,7 @@
   let currentSettings = {};
 
   // 获取所有设置分类
-  const categories = getAllSettingsCategories();
+  const categories = settingsActions.getSettingsCategories();
 
   // 搜索结果
   let searchResults = [];
@@ -35,7 +24,7 @@
 
   // 组件挂载时加载设置
   onMount(() => {
-    loadSettings();
+    settingsActions.loadSettings();
   });
 
   // 切换分类
@@ -46,27 +35,20 @@
 
   // 更新单个设置
   function updateSetting(categoryId, settingKey, value) {
-    const newSettings = {
-      ...currentSettings,
-      [categoryId]: {
-        ...currentSettings[categoryId],
-        [settingKey]: value,
-      },
-    };
-    saveSettings(newSettings);
+    settingsActions.updateSetting(categoryId, settingKey, value);
   }
 
   // 重置设置
   function handleResetSettings() {
     if (confirm('确定要重置所有设置到默认值吗？')) {
-      resetAllSettings();
+      settingsActions.resetSettings();
     }
   }
 
   // 导出设置
   async function handleExportSettings() {
     try {
-      const settingsJson = await exportAllSettings();
+      const settingsJson = await settingsActions.exportSettings();
       const dataBlob = new Blob([settingsJson], { type: 'application/json' });
       const url = URL.createObjectURL(dataBlob);
       const link = document.createElement('a');
@@ -93,7 +75,7 @@
           try {
             const result = e.target?.result;
             if (typeof result === 'string') {
-              if (importSettings(result)) {
+              if (settingsActions.importSettings(result)) {
                 alert('设置导入成功！');
               } else {
                 alert('导入失败：文件格式错误');
@@ -112,7 +94,7 @@
   // 搜索设置
   function handleSearch() {
     if (searchQuery.trim()) {
-      searchResults = searchAllSettings(searchQuery);
+      searchResults = settingsActions.searchSettings(searchQuery);
     } else {
       searchResults = [];
     }

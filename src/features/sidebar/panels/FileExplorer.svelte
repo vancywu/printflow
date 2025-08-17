@@ -15,10 +15,12 @@
   } from 'lucide-svelte';
 
   import { getContext } from 'svelte';
-
-  export let fileTree;
-  export let openFiles;
-  export let activeFile;
+  import {
+    fileTree,
+    openFiles,
+    activeFile,
+    fileActions,
+  } from '../../../core/stores/index.js';
 
   let expandedFolders = new Set(['src', 'public']);
 
@@ -34,14 +36,7 @@
 
   function openFile(file) {
     if (file.type === 'file') {
-      openFiles.update(files => {
-        const existingFile = files.find(f => f.id === file.id);
-        if (!existingFile) {
-          return [...files, file];
-        }
-        return files;
-      });
-      activeFile.set(file);
+      fileActions.openFile(file);
     }
   }
 

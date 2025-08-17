@@ -1,7 +1,7 @@
+<!-- 状态栏组件 -->
 <script>
   import { FileText } from 'lucide-svelte';
-
-  export let activeFile;
+  import { activeFile } from '../../core/stores/index.js';
 
   $: currentFile = $activeFile;
   $: fileType = currentFile
@@ -45,3 +45,4 @@
     gap: 15px;
   }
 </style>
+

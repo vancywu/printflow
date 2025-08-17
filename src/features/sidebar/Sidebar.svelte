@@ -1,3 +1,4 @@
+<!-- 侧边栏主组件 -->
 <script>
   import {
     FolderOpen,
@@ -9,49 +10,36 @@
     ChevronLeft,
     ChevronRight,
   } from 'lucide-svelte';
-  import FileExplorer from '../Functions/FileExplorer.svelte';
-  import SearchPanel from '../Functions/SearchPanel.svelte';
-  import GitPanel from '../Functions/GitPanel.svelte';
-  import DebugPanel from '../Functions/DebugPanel.svelte';
-  import ExtensionsPanel from '../Functions/ExtensionsPanel.svelte';
+  import FileExplorer from './panels/FileExplorer.svelte';
+  import SearchPanel from './panels/SearchPanel.svelte';
+  import GitPanel from './panels/GitPanel.svelte';
+  import DebugPanel from './panels/DebugPanel.svelte';
+  import ExtensionsPanel from './panels/ExtensionsPanel.svelte';
   import { getContext } from 'svelte';
+  import {
+    openFiles,
+    activeFile,
+    fileTree,
+    activeSidebarPanel,
+    sidebarWidth,
+    uiActions,
+    sidebarPanels,
+  } from '../../core/stores/index.js';
 
   export let sidebarVisible = true;
   export let toggleSidebar;
 
-  // 获取全局状态
-  const openFiles = getContext('openFiles');
-  const activeFile = getContext('activeFile');
-  const fileTree = getContext('fileTree');
+  // 获取设置相关的上下文
   const openSettings = getContext('openSettings');
 
-  // 侧边栏状态
-  let activePanel = 'explorer'; // 激活面板
-  let panelWidth = 200; // 面板宽度
-
-  // 侧边栏功能项配置
-  const sidebarItems = [
-    {
-      id: 'explorer',
-      icon: FolderOpen,
-      title: '资源管理器',
-      shortcut: 'Ctrl+Shift+E',
-    },
-    { id: 'search', icon: Search, title: '搜索', shortcut: 'Ctrl+Shift+F' },
-    {
-      id: 'git',
-      icon: GitBranch,
-      title: '源代码管理',
-      shortcut: 'Ctrl+Shift+G',
-    },
-    { id: 'debug', icon: Play, title: '运行和调试', shortcut: 'Ctrl+Shift+D' },
-    {
-      id: 'extensions',
-      icon: Package,
-      title: '扩展',
-      shortcut: 'Ctrl+Shift+X',
-    },
-  ];
+  // 图标映射
+  const iconMap = {
+    FolderOpen: FolderOpen,
+    Search: Search,
+    GitBranch: GitBranch,
+    Play: Play,
+    Package: Package,
+  };
 
   // 设置按钮单独配置
   const settingsItem = {
@@ -63,9 +51,11 @@
 
   // 响应式计算当前面板标题
   $: currentPanelTitle = (() => {
-    const mainItem = sidebarItems.find(item => item.id === activePanel);
+    const mainItem = sidebarPanels.find(
+      item => item.id === $activeSidebarPanel,
+    );
     if (mainItem) return mainItem.title;
-    if (activePanel === settingsItem.id) return settingsItem.title;
+    if ($activeSidebarPanel === settingsItem.id) return settingsItem.title;
     return '资源管理器'; // 默认标题
   })();
 
@@ -76,16 +66,7 @@
       return;
     }
 
-    if (activePanel === panelId && sidebarVisible) {
-      // 如果点击的是当前已激活的面板，则隐藏侧边栏
-      toggleSidebar();
-    } else {
-      // 切换到新面板
-      activePanel = panelId;
-      if (!sidebarVisible) {
-        toggleSidebar();
-      }
-    }
+    uiActions.switchSidebarPanel(panelId);
   }
 
   // 拖拽调整面板宽度
@@ -109,9 +90,7 @@
   function handleResize(e) {
     if (isResizing) {
       const newWidth = e.clientX - 40; // 减去图标栏宽度
-      if (newWidth >= 160 && newWidth <= 500) {
-        panelWidth = newWidth;
-      }
+      uiActions.setSidebarWidth(newWidth);
 
       // 防止默认行为
       e.preventDefault();
@@ -134,14 +113,14 @@
   <!-- 左侧图标栏 -->
   <div class="sidebar-icons">
     <div class="top-icons">
-      {#each sidebarItems as item}
+      {#each sidebarPanels as item}
         <button
           class="sidebar-icon"
-          class:active={activePanel === item.id && sidebarVisible}
+          class:active={$activeSidebarPanel === item.id && sidebarVisible}
           on:click={() => selectPanel(item.id)}
           title="{item.title} ({item.shortcut})"
         >
-          <svelte:component this={item.icon} size={20} />
+          <svelte:component this={iconMap[item.icon]} size={20} />
         </button>
       {/each}
     </div>
@@ -149,7 +128,7 @@
     <div class="bottom-icons">
       <button
         class="sidebar-icon"
-        class:active={activePanel === settingsItem.id && sidebarVisible}
+        class:active={$activeSidebarPanel === settingsItem.id && sidebarVisible}
         on:click={() => selectPanel(settingsItem.id)}
         title="{settingsItem.title} ({settingsItem.shortcut})"
       >
@@ -160,7 +139,7 @@
 
   <!-- 右侧内容面板 -->
   {#if sidebarVisible}
-    <div class="sidebar-panel" style="width: {panelWidth}px;">
+    <div class="sidebar-panel" style="width: {$sidebarWidth}px;">
       <!-- 面板头部 -->
       <div class="panel-header">
         <span class="panel-title">
@@ -173,15 +152,15 @@
 
       <!-- 面板内容 -->
       <div class="panel-content">
-        {#if activePanel === 'explorer'}
-          <FileExplorer {fileTree} {openFiles} {activeFile} />
-        {:else if activePanel === 'search'}
+        {#if $activeSidebarPanel === 'explorer'}
+          <FileExplorer />
+        {:else if $activeSidebarPanel === 'search'}
           <SearchPanel />
-        {:else if activePanel === 'git'}
+        {:else if $activeSidebarPanel === 'git'}
           <GitPanel />
-        {:else if activePanel === 'debug'}
+        {:else if $activeSidebarPanel === 'debug'}
           <DebugPanel />
-        {:else if activePanel === 'extensions'}
+        {:else if $activeSidebarPanel === 'extensions'}
           <ExtensionsPanel />
         {/if}
       </div>
@@ -325,3 +304,4 @@
     box-shadow: 0 0 0 1px var(--theme-accent);
   }
 </style>
+

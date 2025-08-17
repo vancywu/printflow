@@ -1,0 +1,20 @@
+// 状态管理入口文件
+// 统一导出所有 stores 和 actions
+
+// 文件相关
+export {
+  openFiles,
+  activeFile,
+  fileTree,
+  fileActions
+} from './files.js';
+
+// UI 相关
+export {
+  sidebarVisible,
+  activeSidebarPanel,
+  sidebarWidth,
+  uiActions,
+  sidebarPanels
+} from './ui.js';
+

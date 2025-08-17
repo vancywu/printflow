@@ -1,5 +1,5 @@
-import { editorCategory } from './categories/editor.js';
-import { generalCategory } from './categories/general.js';
+import { editorCategory } from './editor.js';
+import { generalCategory } from './general.js';
 
 // 所有设置分类
 export const settingsCategories = [

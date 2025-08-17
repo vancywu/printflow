@@ -1,8 +1,12 @@
+<!-- 从原文件移动过来 -->
 <script>
   import { onMount, onDestroy } from 'svelte';
   import loader from '@monaco-editor/loader';
-  import { settings, loadSettings } from '../settings/store.js';
-  import { getEditorThemeForTheme } from '../settings/themes.js';
+  import {
+    settings,
+    settingsActions,
+  } from '../../features/settings/settingsStore.js';
+  import { getEditorThemeForTheme } from '../../features/settings/themes/themes.js';
 
   export let file;
 
@@ -22,7 +26,7 @@
 
   onMount(async () => {
     // 加载设置
-    loadSettings();
+    settingsActions.loadSettings();
 
     // 配置 Monaco Editor
     loader.config({

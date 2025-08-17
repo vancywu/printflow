@@ -1,5 +1,5 @@
 // 常见设置分类配置
-import { getThemeOptions } from '../themes.js';
+import { getThemeOptions } from '../themes/themes.js';
 
 export const generalCategory = {
   id: 'general',

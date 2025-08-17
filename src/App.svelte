@@ -1,61 +1,24 @@
 <script>
-  import { writable } from 'svelte/store';
   import { setContext, onMount } from 'svelte';
-  import Toolbar from './components/Toolbar.svelte';
-  import FunctionSidebar from './components/FunctionSidebar.svelte';
-  import EditorArea from './components/EditorArea.svelte';
-  import StatusBar from './components/StatusBar.svelte';
-  import { settings, loadSettings } from './settings/store.js';
-  import { applyTheme } from './settings/themes.js';
+  import Toolbar from './components/common/Toolbar.svelte';
+  import Sidebar from './features/sidebar/Sidebar.svelte';
+  import EditorArea from './components/editor/EditorArea.svelte';
+  import StatusBar from './components/common/StatusBar.svelte';
 
-  // 全局状态管理
-  const openFiles = writable([]);
-  const activeFile = writable(null);
-  const fileTree = writable([
-    {
-      id: 'src',
-      name: 'src',
-      type: 'folder',
-      children: [
-        {
-          id: 'app.js',
-          name: 'App.js',
-          type: 'file',
-          content: '// 欢迎使用BlocklyIDE\nconsole.log("Hello World!");',
-        },
-        {
-          id: 'index.js',
-          name: 'index.js',
-          type: 'file',
-          content:
-            '// 主入口文件\nimport App from "./App.js";\n\nconst app = new App();\napp.start();',
-        },
-      ],
-    },
-    {
-      id: 'public',
-      name: 'public',
-      type: 'folder',
-      children: [
-        {
-          id: 'index.html',
-          name: 'index.html',
-          type: 'file',
-          content:
-            '<!DOCTYPE html>\n<html>\n<head>\n  <title>My App</title>\n</head>\n<body>\n  <div id="app"></div>\n</body>\n</html>',
-        },
-      ],
-    },
-    {
-      id: 'readme.md',
-      name: 'README.md',
-      type: 'file',
-      content: '# 我的项目\n\n欢迎使用这个项目！',
-    },
-  ]);
+  // 导入新的状态管理
+  import {
+    openFiles,
+    activeFile,
+    fileTree,
+    sidebarVisible,
+    uiActions,
+  } from './core/stores/index.js';
 
-  // IDE状态
-  let sidebarVisible = true;
+  import {
+    settings,
+    settingsActions,
+  } from './features/settings/settingsStore.js';
+  import { applyTheme } from './features/settings/themes/themes.js';
 
   // 设置上下文，使子组件可以访问这些stores
   setContext('openFiles', openFiles);
@@ -66,7 +29,7 @@
   // 组件挂载时初始化主题和设置
   onMount(() => {
     // 加载设置
-    loadSettings();
+    settingsActions.loadSettings();
 
     // 订阅设置变化，当主题设置改变时自动应用主题
     settings.subscribe($settings => {
@@ -77,7 +40,7 @@
   });
 
   function toggleSidebar() {
-    sidebarVisible = !sidebarVisible;
+    uiActions.toggleSidebar();
   }
 
   // 显示设置页面
@@ -110,12 +73,12 @@
   <Toolbar {toggleSidebar} />
 
   <div class="main-area">
-    <FunctionSidebar {sidebarVisible} {toggleSidebar} />
+    <Sidebar sidebarVisible={$sidebarVisible} {toggleSidebar} />
 
     <div class="editor-area">
-      <EditorArea {openFiles} {activeFile} />
+      <EditorArea />
     </div>
   </div>
 
-  <StatusBar {activeFile} />
+  <StatusBar />
 </div>
