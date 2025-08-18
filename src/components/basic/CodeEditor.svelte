@@ -14,6 +14,7 @@
   let editor;
   let monaco;
   let currentSettings = {};
+  let updateTimeout;
 
   // 订阅设置变化
   settings.subscribe(value => {
@@ -51,8 +52,16 @@
       // 监听内容变化
       editor.onDidChangeModelContent(() => {
         const value = editor.getValue();
-        // TODO: 更新文件内容 添加防抖逻辑
-        file.content = value;
+        // 更新文件内容并标记为已修改
+        if (file.content !== value) {
+          file.content = value;
+          // 使用防抖来避免频繁更新
+          clearTimeout(updateTimeout);
+          updateTimeout = setTimeout(async () => {
+            const { fileActions } = await import('../../core/stores/index.js');
+            fileActions.updateFileContent(file.id, value);
+          }, 300);
+        }
       });
 
       // 添加快捷键
@@ -244,9 +253,70 @@
     return languageMap[ext] || 'plaintext';
   }
 
-  function saveFile() {
+  async function saveFile() {
     console.log('保存文件:', file.name);
-    // TODO: 添加实际的保存逻辑
+
+    try {
+      // 动态导入相关stores
+      const { fileActions, hasProject } = await import(
+        '../../core/stores/index.js'
+      );
+
+      // 如果是项目文件，直接保存到本地
+      if (file.handle) {
+        const result = await fileActions.saveFileToLocal(file);
+        if (result.success) {
+          console.log('文件保存成功:', result.message);
+        } else {
+          alert('保存失败: ' + result.message);
+        }
+      }
+      // 如果是新文件，根据是否有项目决定保存方式
+      else if (file.isNew) {
+        // 检查是否有项目
+        let isProjectOpen = false;
+        hasProject.subscribe(value => {
+          isProjectOpen = value;
+        })();
+
+        if (isProjectOpen) {
+          const saveToProject = confirm(
+            '是否将文件保存到当前项目中？\n点击"确定"保存到项目，点击"取消"选择其他位置。',
+          );
+
+          if (saveToProject) {
+            fileActions.saveFileToTree(file);
+            console.log('文件已保存到项目');
+          } else {
+            const result = await fileActions.saveNewFile(file);
+            if (result.success) {
+              console.log('文件保存成功:', result.message);
+              // 更新当前文件引用
+              Object.assign(file, result.file);
+            } else {
+              alert('保存失败: ' + result.message);
+            }
+          }
+        } else {
+          const result = await fileActions.saveNewFile(file);
+          if (result.success) {
+            console.log('文件保存成功:', result.message);
+            // 更新当前文件引用
+            Object.assign(file, result.file);
+          } else {
+            alert('保存失败: ' + result.message);
+          }
+        }
+      }
+      // 其他情况保存到内存
+      else {
+        fileActions.saveFileToTree(file);
+        console.log('文件已保存到内存');
+      }
+    } catch (error) {
+      console.error('保存文件时发生错误:', error);
+      alert('保存文件时发生错误: ' + error.message);
+    }
   }
 </script>
 

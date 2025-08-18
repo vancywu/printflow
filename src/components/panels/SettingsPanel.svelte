@@ -2,7 +2,7 @@
 <script>
   import { onMount } from 'svelte';
   import { Search, RotateCcw, Download, Upload } from 'lucide-svelte';
-  import { settings, settingsActions } from '../../settings/settingsStore.js';
+  import { settings, settingsActions } from '../../features/settings/settingsStore.js';
 
   // 响应式状态
   let activeCategory = 'general'; // 默认显示常见设置

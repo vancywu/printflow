@@ -425,17 +425,20 @@
     height: 100%;
     display: flex;
     flex-direction: column;
+    min-width: 0; /* 防止 flex 子项超出容器 */
   }
 
   .search-section {
     padding: 12px;
     border-bottom: 1px solid var(--theme-border);
+    flex-shrink: 0; /* 防止搜索区域被压缩 */
   }
 
   .search-input-container {
     position: relative;
     display: flex;
     align-items: center;
+    width: 100%;
   }
 
   :global(.search-icon) {
@@ -443,6 +446,7 @@
     left: 8px;
     color: var(--theme-secondaryText);
     pointer-events: none;
+    z-index: 1;
   }
 
   .search-input {
@@ -453,6 +457,7 @@
     color: var(--theme-text);
     border-radius: 3px;
     font-size: 13px;
+    box-sizing: border-box; /* 确保 padding 不会导致溢出 */
   }
 
   .search-input:focus {
@@ -463,6 +468,8 @@
   .tabs {
     display: flex;
     border-bottom: 1px solid var(--theme-border);
+    flex-shrink: 0; /* 防止标签栏被压缩 */
+    overflow-x: auto; /* 在小屏幕上允许水平滚动 */
   }
 
   .tab-button {
@@ -474,6 +481,8 @@
     cursor: pointer;
     font-size: 13px;
     border-bottom: 2px solid transparent;
+    white-space: nowrap; /* 防止文本换行 */
+    min-width: fit-content; /* 确保按钮有最小宽度 */
   }
 
   .tab-button:hover {
@@ -489,6 +498,7 @@
     flex: 1;
     overflow-y: auto;
     padding: 8px;
+    min-height: 0; /* 允许在 flex 容器中正确滚动 */
   }
 
   .loading {
@@ -496,7 +506,7 @@
     align-items: center;
     justify-content: center;
     gap: 12px;
-    padding: 40px;
+    padding: 40px 20px;
     color: var(--theme-secondaryText);
   }
 
@@ -507,6 +517,7 @@
     border-top: 2px solid var(--theme-accent);
     border-radius: 50%;
     animation: spin 1s linear infinite;
+    flex-shrink: 0;
   }
 
   @keyframes spin {
@@ -524,6 +535,7 @@
     margin-bottom: 8px;
     background: var(--theme-secondaryBackground);
     transition: opacity 0.2s;
+    overflow: hidden; /* 防止内容溢出 */
   }
 
   .extension-item.disabled {
@@ -539,22 +551,29 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    gap: 8px;
+    min-height: 0;
   }
 
   .extension-info {
     display: flex;
     gap: 12px;
     flex: 1;
+    min-width: 0; /* 允许内容收缩 */
   }
 
   .extension-category {
     font-size: 20px;
     flex-shrink: 0;
+    display: flex;
+    align-items: flex-start;
+    padding-top: 2px;
   }
 
   .extension-details {
     flex: 1;
     min-width: 0;
+    overflow: hidden; /* 防止长文本溢出 */
   }
 
   .extension-name {
@@ -562,6 +581,9 @@
     color: var(--theme-text);
     font-size: 14px;
     font-weight: 600;
+    white-space: nowrap; /* 防止换行 */
+    overflow: hidden; /* 隐藏超出部分 */
+    text-overflow: ellipsis; /* 显示省略号 */
   }
 
   .extension-description {
@@ -569,30 +591,43 @@
     color: var(--theme-secondaryText);
     font-size: 13px;
     line-height: 1.4;
+    white-space: nowrap; /* 防止换行 */
+    overflow: hidden; /* 隐藏超出部分 */
+    text-overflow: ellipsis; /* 显示省略号 */
   }
 
   .extension-meta {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     font-size: 12px;
     color: var(--theme-secondaryText);
+    flex-wrap: nowrap; /* 不允许换行 */
+    overflow: hidden; /* 隐藏超出部分 */
   }
 
   .extension-author {
     color: #4ec9b0;
+    white-space: nowrap;
+  }
+
+  .extension-version {
+    white-space: nowrap;
   }
 
   .extension-stats {
     display: flex;
     align-items: center;
     gap: 4px;
+    white-space: nowrap;
   }
 
   .extension-actions {
     display: flex;
-    gap: 8px;
+    gap: 6px;
     flex-shrink: 0;
+    flex-wrap: nowrap; /* 不允许按钮换行 */
+    align-items: flex-start;
   }
 
   .action-button {
@@ -606,6 +641,8 @@
     display: flex;
     align-items: center;
     gap: 4px;
+    white-space: nowrap;
+    min-width: fit-content;
   }
 
   .action-button:hover:not(:disabled) {
@@ -622,6 +659,13 @@
     font-size: 11px;
   }
 
+  .action-button.toggle {
+    padding: 6px 8px;
+    height: 26px;
+    line-height: 1;
+    box-sizing: border-box;
+  }
+
   .action-button.toggle.enabled {
     background: #e74c3c;
   }
@@ -633,6 +677,8 @@
   .action-button.uninstall {
     background: #e74c3c;
     padding: 6px;
+    height: 26px;
+    box-sizing: border-box;
   }
 
   .action-button.uninstall:hover {
@@ -642,6 +688,8 @@
   .action-button.settings {
     background: #6c757d;
     padding: 6px;
+    height: 26px;
+    box-sizing: border-box;
   }
 
   .action-button.settings:hover {
@@ -710,5 +758,74 @@
     border-radius: 3px;
     font-size: 13px;
     color: var(--theme-text);
+    gap: 8px;
+  }
+
+  /* 响应式设计 - 针对较窄的面板 */
+  @media (max-width: 400px) {
+    .tab-button {
+      padding: 10px 6px;
+      font-size: 12px;
+    }
+
+    .search-section {
+      padding: 8px;
+    }
+
+    .extensions-list {
+      padding: 6px;
+    }
+
+    .extension-item {
+      margin-bottom: 6px;
+    }
+
+    .extension-header {
+      padding: 10px;
+    }
+
+    .extension-meta {
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .extension-actions {
+      gap: 4px;
+    }
+  }
+
+  /* 针对极窄的面板（如侧边栏收起状态） */
+  @media (max-width: 280px) {
+    .action-button {
+      padding: 4px 6px;
+      font-size: 11px;
+    }
+
+    .extension-name {
+      font-size: 13px;
+    }
+
+    .extension-description {
+      font-size: 12px;
+    }
+
+    .extension-meta {
+      gap: 4px;
+      font-size: 10px;
+    }
+
+    .extension-category {
+      font-size: 16px;
+    }
+
+    .tabs {
+      overflow-x: auto;
+    }
+
+    .tab-button {
+      padding: 8px 4px;
+      font-size: 11px;
+      min-width: 60px;
+    }
   }
 </style>

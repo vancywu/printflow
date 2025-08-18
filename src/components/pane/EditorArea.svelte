@@ -8,8 +8,8 @@
     Palette,
     FileEdit,
   } from 'lucide-svelte';
-  import CodeEditor from './CodeEditor.svelte';
-  import SettingsPanel from '../../features/sidebar/panels/SettingsPanel.svelte';
+  import CodeEditor from '../basic/CodeEditor.svelte';
+  import SettingsPanel from '../panels/SettingsPanel.svelte';
   import { getContext } from 'svelte';
   import {
     openFiles,

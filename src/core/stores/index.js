@@ -18,3 +18,17 @@ export {
   sidebarPanels
 } from './ui.js';
 
+// 项目相关
+export {
+  projectRoot,
+  projectPath,
+  projectTree,
+  isProjectOpen,
+  loadingDirectories,
+  projectActions,
+  hasProject,
+  currentProjectName,
+  getCurrentProjectRoot,
+  getCurrentProjectTree
+} from './project.js';
+

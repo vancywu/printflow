@@ -1,9 +1,9 @@
 <!-- 通用按钮组件 -->
-<script>
+<script lang="ts">
   export let variant = 'default'; // default, primary, secondary, danger
   export let size = 'medium'; // small, medium, large
   export let disabled = false;
-  export let type = 'button';
+  export let type: 'button' | 'submit' | 'reset' = 'button';
   export let onclick = null;
 
   $: variantClass = `btn-${variant}`;
@@ -102,4 +102,3 @@
     font-size: 14px;
   }
 </style>
-

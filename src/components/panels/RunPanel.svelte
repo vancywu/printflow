@@ -304,6 +304,14 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .action-button :global(svg) {
+    flex-shrink: 0;
   }
 
   .action-button:hover {
@@ -377,6 +385,14 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  .control-button :global(svg) {
+    flex-shrink: 0;
   }
 
   .control-button:hover:not(:disabled) {

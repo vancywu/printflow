@@ -1,9 +1,9 @@
 <script>
   import { setContext, onMount, onDestroy } from 'svelte';
-  import Toolbar from './components/common/Toolbar.svelte';
-  import Sidebar from './features/sidebar/Sidebar.svelte';
-  import EditorArea from './components/editor/EditorArea.svelte';
-  import StatusBar from './components/common/StatusBar.svelte';
+  import Toolbar from './components/pane/Toolbar.svelte';
+  import Sidebar from './components/pane/Sidebar.svelte';
+  import EditorArea from './components/pane/EditorArea.svelte';
+  import StatusBar from './components/pane/StatusBar.svelte';
 
   // 导入新的状态管理
   import {

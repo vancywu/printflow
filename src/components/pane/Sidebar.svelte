@@ -10,11 +10,11 @@
     ChevronLeft,
     ChevronRight,
   } from 'lucide-svelte';
-  import FileExplorer from './panels/FileExplorer.svelte';
-  import SearchPanel from './panels/SearchPanel.svelte';
-  import GitPanel from './panels/GitPanel.svelte';
-  import DebugPanel from './panels/DebugPanel.svelte';
-  import ExtensionsPanel from './panels/ExtensionsPanel.svelte';
+  import FileExplorer from '../panels/FileExplorer.svelte';
+  import SearchPanel from '../panels/SearchPanel.svelte';
+  import GitPanel from '../panels/GitPanel.svelte';
+  import DebugPanel from '../panels/RunPanel.svelte';
+  import ExtensionsPanel from '../panels/ExtensionsPanel.svelte';
   import { getContext } from 'svelte';
   import {
     openFiles,
@@ -304,4 +304,3 @@
     box-shadow: 0 0 0 1px var(--theme-accent);
   }
 </style>
-

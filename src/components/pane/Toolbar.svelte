@@ -8,6 +8,7 @@
     ChevronDown,
     Sidebar,
     Info,
+    FolderPlus,
   } from 'lucide-svelte';
   import { getContext, onMount } from 'svelte';
 
@@ -21,6 +22,8 @@
     activeFile,
     fileTree,
     fileActions,
+    projectActions,
+    hasProject,
   } from '../../core/stores/index.js';
 
   let fileCounter = 1;
@@ -40,6 +43,12 @@
       title: '文件',
       items: [
         { label: '新建文件', icon: Plus, action: newFile, shortcut: 'Ctrl+N' },
+        {
+          label: '新建文件夹',
+          icon: FolderPlus,
+          action: newFolder,
+          shortcut: 'Ctrl+Shift+N',
+        },
         { label: '保存', icon: Save, action: saveFile, shortcut: 'Ctrl+S' },
       ],
     },
@@ -111,17 +120,89 @@
     fileCounter++;
   }
 
-  function saveFile() {
+  async function newFolder() {
+    if (!$hasProject) {
+      alert('请先打开一个项目');
+      return;
+    }
+
+    const folderName = prompt('请输入文件夹名称:');
+    if (!folderName || !folderName.trim()) {
+      return;
+    }
+
+    // 验证文件夹名称
+    const trimmedName = folderName.trim();
+    if (!/^[a-zA-Z0-9_\-\u4e00-\u9fa5]+$/.test(trimmedName)) {
+      alert('文件夹名称只能包含字母、数字、下划线、连字符和中文字符');
+      return;
+    }
+
+    try {
+      const result = await projectActions.createFolder('', trimmedName);
+      if (result.success) {
+        alert(result.message);
+      } else {
+        alert('创建文件夹失败: ' + result.message);
+      }
+    } catch (error) {
+      console.error('创建文件夹时发生错误:', error);
+      alert('创建文件夹时发生错误: ' + error.message);
+    }
+  }
+
+  async function saveFile() {
     if ($activeFile) {
       console.log('保存文件:', $activeFile.name);
 
-      // 如果是新文件，添加到文件树
-      if ($activeFile.isNew) {
-        fileActions.saveFileToTree($activeFile);
-      }
+      try {
+        // 如果是项目文件，直接保存到本地
+        if ($activeFile.handle) {
+          const result = await fileActions.saveFileToLocal($activeFile);
+          if (result.success) {
+            alert('文件已保存到本地!');
+          } else {
+            alert('保存失败: ' + result.message);
+          }
+        }
+        // 如果是新文件且有打开的项目，提示是否保存到项目
+        else if ($activeFile.isNew && $hasProject) {
+          const saveToProject = confirm(
+            '是否将文件保存到当前项目中？\n点击"确定"保存到项目，点击"取消"选择其他位置。',
+          );
 
-      // 这里可以添加实际保存到服务器的逻辑
-      alert('文件已保存!');
+          if (saveToProject) {
+            // 保存到项目内存树
+            fileActions.saveFileToTree($activeFile);
+            alert('文件已保存到项目!');
+          } else {
+            // 选择保存位置
+            const result = await fileActions.saveNewFile($activeFile);
+            if (result.success) {
+              alert(result.message);
+            } else {
+              alert('保存失败: ' + result.message);
+            }
+          }
+        }
+        // 如果是新文件且没有项目，选择保存位置
+        else if ($activeFile.isNew) {
+          const result = await fileActions.saveNewFile($activeFile);
+          if (result.success) {
+            alert(result.message);
+          } else {
+            alert('保存失败: ' + result.message);
+          }
+        }
+        // 其他情况保存到内存
+        else {
+          fileActions.saveFileToTree($activeFile);
+          alert('文件已保存!');
+        }
+      } catch (error) {
+        console.error('保存文件时发生错误:', error);
+        alert('保存文件时发生错误: ' + error.message);
+      }
     } else {
       alert('没有文件需要保存');
     }
@@ -160,7 +241,11 @@
       switch (event.key) {
         case 'n':
           event.preventDefault();
-          newFile();
+          if (event.shiftKey) {
+            newFolder();
+          } else {
+            newFile();
+          }
           break;
         case 's':
           event.preventDefault();
