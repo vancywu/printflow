@@ -1,6 +1,4 @@
-<!--
-  设置面板
--->
+<!-- 设置面板 -->
 <script>
   import { onMount } from 'svelte';
   import { Search, RotateCcw, Download, Upload } from 'lucide-svelte';

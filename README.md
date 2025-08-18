@@ -50,7 +50,7 @@ src/
 │   └── 📁 utils/               # 工具函数 (预留)
 │
 ├── 📁 components/              # 通用 UI 组件
-│   ├── 📁 ui/                  # 基础 UI 组件
+│   ├── 📁 basic/               # 基础 UI 组件
 │   │   ├── Button.svelte       # 通用按钮组件
 │   │   └── Input.svelte        # 通用输入组件
 │   ├── 📁 editor/              # 编辑器相关组件
@@ -121,7 +121,7 @@ src/
 
 ### 添加新组件
 
-1. **基础组件**：放在 `src/components/ui/`
+1. **基础组件**：放在 `src/components/basic/`
 2. **业务组件**：放在对应的功能模块下
 3. **公共组件**：放在 `src/components/common/`
 
@@ -136,11 +136,3 @@ src/
 1. **CSS Variables**：使用 CSS 变量进行主题适配
 2. **模块化样式**：组件样式写在组件内部
 3. **全局样式**：公共样式放在 `src/assets/styles/`
-
-<div align="center">
-
-**[⬆ 回到顶部](#blocklyide)**
-
-好好看看吧 💗 好好看看吧
-
-</div>

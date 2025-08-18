@@ -9,9 +9,11 @@
     Sidebar,
     Info,
   } from 'lucide-svelte';
-  import { getContext } from 'svelte';
+  import { getContext, onMount } from 'svelte';
 
   export let toggleSidebar;
+  /** @type {((fn: () => void) => void) | null} */
+  export let onMenuClose = null; // 导出关闭菜单的回调函数
 
   // 获取全局状态
   import {
@@ -85,6 +87,18 @@
       help: false,
     };
   }
+
+  // 导出关闭菜单功能给父组件
+  export function closeMenus() {
+    closeAllMenus();
+  }
+
+  // 在组件挂载时通知父组件关闭菜单的函数
+  onMount(() => {
+    if (onMenuClose && typeof onMenuClose === 'function') {
+      onMenuClose(closeMenus);
+    }
+  });
 
   function executeAction(action) {
     action();
@@ -364,4 +378,3 @@
     }
   }
 </style>
-

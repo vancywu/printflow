@@ -1,4 +1,4 @@
-<!-- 从原文件移动过来 -->
+<!-- 代码编辑器组件 -->
 <script>
   import { onMount, onDestroy } from 'svelte';
   import loader from '@monaco-editor/loader';

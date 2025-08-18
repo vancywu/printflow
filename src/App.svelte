@@ -1,5 +1,5 @@
 <script>
-  import { setContext, onMount } from 'svelte';
+  import { setContext, onMount, onDestroy } from 'svelte';
   import Toolbar from './components/common/Toolbar.svelte';
   import Sidebar from './features/sidebar/Sidebar.svelte';
   import EditorArea from './components/editor/EditorArea.svelte';
@@ -26,6 +26,26 @@
   setContext('fileTree', fileTree);
   setContext('openSettings', openSettings);
 
+  // 用于存储工具栏关闭菜单的函数
+  let closeToolbarMenus = null;
+
+  // 全局点击事件处理函数，用于关闭菜单
+  function handleGlobalClick(event) {
+    // 检查点击是否在工具栏区域内
+    const toolbar = document.querySelector('.menubar');
+    if (toolbar && !toolbar.contains(event.target)) {
+      // 点击在工具栏外部，关闭菜单
+      if (closeToolbarMenus) {
+        closeToolbarMenus();
+      }
+    }
+  }
+
+  // 接收工具栏关闭菜单函数的回调
+  function handleMenuClose(closeMenuFn) {
+    closeToolbarMenus = closeMenuFn;
+  }
+
   // 组件挂载时初始化主题和设置
   onMount(() => {
     // 加载设置
@@ -37,6 +57,14 @@
         applyTheme($settings.general.theme);
       }
     });
+
+    // 添加全局点击事件监听器
+    document.addEventListener('click', handleGlobalClick);
+  });
+
+  // 组件销毁时清理事件监听器
+  onDestroy(() => {
+    document.removeEventListener('click', handleGlobalClick);
   });
 
   function toggleSidebar() {
@@ -70,7 +98,7 @@
 </script>
 
 <div class="ide-container">
-  <Toolbar {toggleSidebar} />
+  <Toolbar {toggleSidebar} onMenuClose={handleMenuClose} />
 
   <div class="main-area">
     <Sidebar sidebarVisible={$sidebarVisible} {toggleSidebar} />
