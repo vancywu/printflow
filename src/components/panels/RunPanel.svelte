@@ -314,12 +314,16 @@
     flex-shrink: 0;
   }
 
-  .action-button:hover {
+  .action-button.primary {
+    background: #0e639c;
+  }
+
+  .action-button:hover:not(:disabled) {
     background: #1177bb;
   }
 
-  .action-button.primary {
-    background: #0e639c;
+  .action-button.primary:hover:not(:disabled) {
+    background: #1177bb;
   }
 
   .debug-view {

@@ -482,21 +482,21 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 12px;
-    background: var(--theme-accent);
+    padding: 8px 16px;
+    background: #0e639c;
     color: white;
     border: none;
-    border-radius: 4px;
+    border-radius: 3px;
     cursor: pointer;
-    font-size: 12px;
-    font-weight: 500;
+    font-size: 13px;
+    font-weight: normal;
     transition: background-color 0.2s ease;
     width: 100%;
     justify-content: center;
   }
 
-  .open-project-btn:hover {
-    background: var(--theme-accentHover);
+  .open-project-btn:hover:not(:disabled) {
+    background: #1177bb;
   }
 
   .file-tree {
