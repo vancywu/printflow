@@ -89,10 +89,8 @@ BlocklyIDE/
 │   │
 │   ├── components/                 # UI 组件
 │   │   ├── basic/                  # 基础 UI 组件
-│   │   │   ├── Button.svelte       # 通用按钮组件
 │   │   │   ├── CodeEditor.svelte   # 代码编辑器组件
 │   │   │   ├── ContextMenu.svelte  # 上下文菜单
-│   │   │   └── Input.svelte        # 通用输入组件
 │   │   ├── pane/                   # 主要界面组件
 │   │   │   ├── EditorArea.svelte   # 编辑器区域
 │   │   │   ├── Sidebar.svelte      # 侧边栏容器
