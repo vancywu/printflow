@@ -80,14 +80,6 @@
     }
   }
 
-  // 打开项目
-  async function handleOpenProject() {
-    const result = await projectActions.openProject();
-    if (!result.success) {
-      await dialog.error(result.message);
-    }
-  }
-
   // 刷新项目
   async function handleRefreshProject() {
     const result = await projectActions.refreshProject();
@@ -350,10 +342,9 @@
         </button>
       </div>
     {:else}
-      <button class="open-project-btn" on:click={handleOpenProject}>
-        <FolderPlus size={16} />
-        <span>打开项目</span>
-      </button>
+      <div class="empty-placeholder">
+        <span class="empty-text">没有打开的项目</span>
+      </div>
     {/if}
   </div>
 
@@ -495,25 +486,18 @@
     color: var(--theme-text);
   }
 
-  .open-project-btn {
+  .empty-placeholder {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 8px 16px;
-    background: #0e639c;
-    color: white;
-    border: none;
-    border-radius: 3px;
-    cursor: pointer;
-    font-size: 13px;
-    font-weight: normal;
-    transition: background-color 0.2s ease;
-    width: 100%;
     justify-content: center;
+    padding: 8px 16px;
+    text-align: center;
   }
 
-  .open-project-btn:hover:not(:disabled) {
-    background: #1177bb;
+  .empty-text {
+    color: var(--theme-secondaryText);
+    font-size: 12px;
+    font-style: italic;
   }
 
   .file-tree {

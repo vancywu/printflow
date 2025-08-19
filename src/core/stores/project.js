@@ -7,6 +7,7 @@ import {
   createDirectory,
   createFile
 } from '../services/fileSystem.js';
+import { dialog } from './modal.js';
 
 // 项目状态
 export const projectRoot = writable(null); // 项目根目录句柄
@@ -19,6 +20,94 @@ export const loadingDirectories = writable(new Set()); // 正在加载的目录
 
 // 项目操作
 export const projectActions = {
+  /**
+   * 新建项目
+   */
+  async newProject() {
+    try {
+      if (!isFileSystemAccessSupported()) {
+        throw new Error('您的浏览器不支持文件系统访问API，请使用Chrome、Edge或其他支持的浏览器');
+      }
+
+      // 选择项目创建位置
+      const dirHandle = await openDirectoryPicker();
+
+      // 提示用户输入项目名称
+      const projectName = await dialog.prompt('请输入项目名称:', 'my-project', '新建项目', '项目名称');
+      if (!projectName || !projectName.trim()) {
+        throw new Error('项目名称不能为空');
+      }
+
+      // 验证项目名称
+      const trimmedName = projectName.trim();
+      if (!/^[a-zA-Z0-9_\-\u4e00-\u9fa5]+$/.test(trimmedName)) {
+        throw new Error('项目名称只能包含字母、数字、下划线、连字符和中文字符');
+      }
+
+      // 创建项目目录
+      const projectDirHandle = await createDirectory(dirHandle, trimmedName);
+
+      // 创建默认文件结构
+      await createFile(projectDirHandle, 'index.html', `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${trimmedName}</title>
+</head>
+<body>
+    <h1>欢迎来到 ${trimmedName}</h1>
+    <p>这是你的新项目！</p>
+</body>
+</html>`);
+
+      await createFile(projectDirHandle, 'main.js', `// ${trimmedName} 主文件
+console.log('欢迎来到 ${trimmedName}!');
+
+// 在这里编写你的代码
+`);
+
+      await createFile(projectDirHandle, 'style.css', `/* ${trimmedName} 样式文件 */
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background-color: #f5f5f5;
+}
+
+h1 {
+    color: #333;
+    text-align: center;
+}
+
+p {
+    color: #666;
+    text-align: center;
+    font-size: 16px;
+}
+`);
+
+      // 读取项目结构并设置为当前项目
+      const structure = await readDirectoryStructure(projectDirHandle);
+
+      projectRoot.set(projectDirHandle);
+      projectPath.set(projectDirHandle.name);
+      projectTree.set(structure);
+      isProjectOpen.set(true);
+
+      return {
+        success: true,
+        message: `项目 "${trimmedName}" 已成功创建并打开`
+      };
+    } catch (error) {
+      console.error('创建项目失败:', error);
+      return {
+        success: false,
+        message: error.message || '创建项目失败'
+      };
+    }
+  },
+
   /**
    * 打开项目目录
    */

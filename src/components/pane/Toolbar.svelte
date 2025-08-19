@@ -9,6 +9,7 @@
     Sidebar,
     Info,
     FolderPlus,
+    FolderOpen,
   } from 'lucide-svelte';
   import { getContext, onMount } from 'svelte';
 
@@ -43,6 +44,19 @@
       id: 'file',
       title: '文件',
       items: [
+        {
+          label: '新建项目',
+          icon: FolderPlus,
+          action: newProject,
+          shortcut: 'Ctrl+Shift+P',
+        },
+        {
+          label: '打开项目',
+          icon: FolderOpen,
+          action: openProject,
+          shortcut: 'Ctrl+Shift+O',
+        },
+        { label: '---', icon: null, action: null, shortcut: '' }, // 分隔线
         { label: '新建文件', icon: Plus, action: newFile, shortcut: 'Ctrl+N' },
         {
           label: '新建文件夹',
@@ -111,8 +125,28 @@
   });
 
   function executeAction(action) {
-    action();
+    if (action) {
+      action();
+    }
     closeAllMenus();
+  }
+
+  async function newProject() {
+    const result = await projectActions.newProject();
+    if (result.success) {
+      await dialog.success(result.message);
+    } else {
+      await dialog.error(result.message);
+    }
+  }
+
+  async function openProject() {
+    const result = await projectActions.openProject();
+    if (result.success) {
+      await dialog.success(result.message);
+    } else {
+      await dialog.error(result.message);
+    }
   }
 
   function newFile() {
@@ -265,6 +299,18 @@
             newFile();
           }
           break;
+        case 'p':
+          if (event.shiftKey) {
+            event.preventDefault();
+            newProject();
+          }
+          break;
+        case 'o':
+          if (event.shiftKey) {
+            event.preventDefault();
+            openProject();
+          }
+          break;
         case 's':
           event.preventDefault();
           saveFile();
@@ -313,20 +359,25 @@
         <!-- svelte-ignore a11y-no-static-element-interactions -->
         <div class="dropdown-menu" on:click|stopPropagation>
           {#each menu.items as item}
-            <!-- svelte-ignore a11y-click-events-have-key-events -->
-            <!-- svelte-ignore a11y-no-static-element-interactions -->
-            <div
-              class="menu-option"
-              on:click={() => executeAction(item.action)}
-            >
-              <div class="option-content">
-                <svelte:component this={item.icon} size={14} />
-                <span class="option-label">{item.label}</span>
+            {#if item.label === '---'}
+              <!-- 分隔线 -->
+              <div class="menu-separator"></div>
+            {:else}
+              <!-- svelte-ignore a11y-click-events-have-key-events -->
+              <!-- svelte-ignore a11y-no-static-element-interactions -->
+              <div
+                class="menu-option"
+                on:click={() => executeAction(item.action)}
+              >
+                <div class="option-content">
+                  <svelte:component this={item.icon} size={14} />
+                  <span class="option-label">{item.label}</span>
+                </div>
+                {#if item.shortcut}
+                  <span class="shortcut">{item.shortcut}</span>
+                {/if}
               </div>
-              {#if item.shortcut}
-                <span class="shortcut">{item.shortcut}</span>
-              {/if}
-            </div>
+            {/if}
           {/each}
         </div>
       {/if}
@@ -440,6 +491,12 @@
     background-color: var(--theme-hover);
   }
 
+  .menu-separator {
+    height: 1px;
+    background-color: var(--theme-border);
+    margin: 4px 8px;
+  }
+
   .option-content {
     display: flex;
     align-items: center;
@@ -453,7 +510,6 @@
   .shortcut {
     font-size: 11px;
     color: var(--theme-secondaryText);
-    font-family: monospace;
   }
 
   /* 响应式调整 */
