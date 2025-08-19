@@ -27,6 +27,7 @@
     hasProject,
     currentProjectName,
     loadingDirectories,
+    dialog,
   } from '../../core/stores/index.js';
   import { readFileContent } from '../../core/services/fileSystem.js';
   import { getCurrentProjectRoot } from '../../core/stores/project.js';
@@ -74,7 +75,7 @@
         fileActions.openFile(file);
       } catch (error) {
         console.error('打开文件失败:', error);
-        alert('打开文件失败: ' + error.message);
+        await dialog.error('打开文件失败: ' + error.message);
       }
     }
   }
@@ -83,7 +84,7 @@
   async function handleOpenProject() {
     const result = await projectActions.openProject();
     if (!result.success) {
-      alert(result.message);
+      await dialog.error(result.message);
     }
   }
 
@@ -91,7 +92,7 @@
   async function handleRefreshProject() {
     const result = await projectActions.refreshProject();
     if (!result.success) {
-      alert(result.message);
+      await dialog.error(result.message);
     }
   }
 
@@ -234,20 +235,28 @@
     const locationText = parentItem
       ? `在 "${parentItem.name}" 文件夹中`
       : '在项目根目录';
-    const fileName = prompt(`${locationText}请输入文件名:`);
-    if (!fileName || !fileName.trim()) {
-      return;
-    }
-
-    const trimmedName = fileName.trim();
-
-    // 验证文件名
-    if (!/^[a-zA-Z0-9_\-\.\u4e00-\u9fa5]+$/.test(trimmedName)) {
-      alert('文件名只能包含字母、数字、下划线、连字符、点号和中文字符');
-      return;
-    }
 
     try {
+      const fileName = await dialog.prompt(
+        `${locationText}请输入文件名:`,
+        '',
+        '创建文件',
+        '文件名',
+      );
+      if (!fileName || !fileName.trim()) {
+        return;
+      }
+
+      const trimmedName = fileName.trim();
+
+      // 验证文件名
+      if (!/^[a-zA-Z0-9_\-\.\u4e00-\u9fa5]+$/.test(trimmedName)) {
+        await dialog.warning(
+          '文件名只能包含字母、数字、下划线、连字符、点号和中文字符',
+        );
+        return;
+      }
+
       const parentPath = parentItem ? parentItem.path : '';
       const parentHandle = parentItem ? parentItem.handle : null;
       const result = await projectActions.createFile(
@@ -266,11 +275,11 @@
         }
         console.log(`文件 "${trimmedName}" 已在 ${locationText} 创建`);
       } else {
-        alert('创建文件失败: ' + result.message);
+        await dialog.error('创建文件失败: ' + result.message);
       }
     } catch (error) {
       console.error('创建文件时发生错误:', error);
-      alert('创建文件时发生错误: ' + error.message);
+      await dialog.error('创建文件时发生错误: ' + error.message);
     }
   }
 
@@ -279,18 +288,26 @@
     const locationText = parentItem
       ? `在 "${parentItem.name}" 文件夹中`
       : '在项目根目录';
-    const folderName = prompt(`${locationText}请输入文件夹名称:`);
-    if (!folderName || !folderName.trim()) {
-      return;
-    }
-
-    const trimmedName = folderName.trim();
-    if (!/^[a-zA-Z0-9_\-\u4e00-\u9fa5]+$/.test(trimmedName)) {
-      alert('文件夹名称只能包含字母、数字、下划线、连字符和中文字符');
-      return;
-    }
 
     try {
+      const folderName = await dialog.prompt(
+        `${locationText}请输入文件夹名称:`,
+        '',
+        '创建文件夹',
+        '文件夹名称',
+      );
+      if (!folderName || !folderName.trim()) {
+        return;
+      }
+
+      const trimmedName = folderName.trim();
+      if (!/^[a-zA-Z0-9_\-\u4e00-\u9fa5]+$/.test(trimmedName)) {
+        await dialog.warning(
+          '文件夹名称只能包含字母、数字、下划线、连字符和中文字符',
+        );
+        return;
+      }
+
       const parentPath = parentItem ? parentItem.path : '';
       const parentHandle = parentItem ? parentItem.handle : null;
       const result = await projectActions.createFolder(
@@ -308,11 +325,11 @@
         }
         console.log(`文件夹 "${trimmedName}" 已在 ${locationText} 创建`);
       } else {
-        alert('创建文件夹失败: ' + result.message);
+        await dialog.error('创建文件夹失败: ' + result.message);
       }
     } catch (error) {
       console.error('创建文件夹时发生错误:', error);
-      alert('创建文件夹时发生错误: ' + error.message);
+      await dialog.error('创建文件夹时发生错误: ' + error.message);
     }
   }
 </script>

@@ -2,7 +2,12 @@
 <script>
   import { onMount } from 'svelte';
   import { Search, RotateCcw, Download, Upload } from 'lucide-svelte';
-  import { settings, settingsActions } from '../../features/settings/settingsStore.js';
+  import {
+    settings,
+    settingsActions,
+  } from '../../features/settings/settingsStore.js';
+  import { dialog } from '../../core/stores/index.js';
+  import CustomSelect from '../basic/CustomSelect.svelte';
 
   // 响应式状态
   let activeCategory = 'general'; // 默认显示常见设置
@@ -37,9 +42,19 @@
   }
 
   // 重置设置
-  function handleResetSettings() {
-    if (confirm('确定要重置所有设置到默认值吗？')) {
-      settingsActions.resetSettings();
+  async function handleResetSettings() {
+    try {
+      const confirmed = await dialog.confirm(
+        '确定要重置所有设置到默认值吗？',
+        '重置设置',
+        '确定',
+        '取消',
+      );
+      if (confirmed) {
+        settingsActions.resetSettings();
+      }
+    } catch {
+      // 用户取消了操作
     }
   }
 
@@ -55,7 +70,7 @@
       link.click();
       URL.revokeObjectURL(url);
     } catch (error) {
-      alert('导出设置失败');
+      await dialog.error('导出设置失败');
     }
   }
 
@@ -69,18 +84,18 @@
       const file = event.target?.files?.[0];
       if (file) {
         const reader = new FileReader();
-        reader.onload = e => {
+        reader.onload = async e => {
           try {
             const result = e.target?.result;
             if (typeof result === 'string') {
               if (settingsActions.importSettings(result)) {
-                alert('设置导入成功！');
+                await dialog.success('设置导入成功！');
               } else {
-                alert('导入失败：文件格式错误');
+                await dialog.error('导入失败：文件格式错误');
               }
             }
           } catch (error) {
-            alert('导入失败：文件格式错误');
+            await dialog.error('导入失败：文件格式错误');
           }
         };
         reader.readAsText(file);
@@ -202,23 +217,19 @@
                     <span class="checkbox-mark"></span>
                   </label>
                 {:else if result.setting.type === 'select'}
-                  <select
+                  <CustomSelect
                     value={categorySettings[result.setting.key] !== undefined
                       ? categorySettings[result.setting.key]
                       : result.setting.default}
+                    options={result.setting.options}
+                    hint={result.setting.hint || ''}
                     on:change={e =>
                       updateSetting(
                         result.category.id,
                         result.setting.key,
-                        // @ts-ignore
-                        e.target.value,
+                        e.detail.value,
                       )}
-                    class="setting-control"
-                  >
-                    {#each result.setting.options as option}
-                      <option value={option.value}>{option.label}</option>
-                    {/each}
-                  </select>
+                  />
                 {:else if result.setting.type === 'number'}
                   <input
                     type="number"
@@ -295,23 +306,19 @@
                     <span class="checkbox-mark"></span>
                   </label>
                 {:else if setting.type === 'select'}
-                  <select
+                  <CustomSelect
                     value={categorySettings[setting.key] !== undefined
                       ? categorySettings[setting.key]
                       : setting.default}
+                    options={setting.options}
+                    hint={setting.hint || ''}
                     on:change={e =>
                       updateSetting(
                         activeCategory,
                         setting.key,
-                        // @ts-ignore
-                        e.target.value,
+                        e.detail.value,
                       )}
-                    class="setting-control"
-                  >
-                    {#each setting.options as option}
-                      <option value={option.value}>{option.label}</option>
-                    {/each}
-                  </select>
+                  />
                 {:else if setting.type === 'number'}
                   <input
                     type="number"
@@ -599,11 +606,6 @@
     text-align: right;
   }
 
-  select.setting-control {
-    min-width: 140px;
-    cursor: pointer;
-  }
-
   input[type='text'].setting-control {
     min-width: 200px;
   }
@@ -652,5 +654,16 @@
     border: solid white;
     border-width: 0 2px 2px 0;
     transform: rotate(45deg);
+  }
+
+  /* 隐藏数字输入控件的上增下减按钮 */
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
   }
 </style>

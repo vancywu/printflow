@@ -4,6 +4,7 @@
   import Sidebar from './components/pane/Sidebar.svelte';
   import EditorArea from './components/pane/EditorArea.svelte';
   import StatusBar from './components/pane/StatusBar.svelte';
+  import Modal from './components/basic/Modal.svelte';
 
   // 导入新的状态管理
   import {
@@ -12,6 +13,8 @@
     fileTree,
     sidebarVisible,
     uiActions,
+    modalState,
+    modalActions,
   } from './core/stores/index.js';
 
   import {
@@ -62,6 +65,19 @@
     document.addEventListener('click', handleGlobalClick);
   });
 
+  // 处理模态框事件
+  function handleModalConfirm(event) {
+    modalActions.handleConfirm(event.detail);
+  }
+
+  function handleModalCancel() {
+    modalActions.handleCancel();
+  }
+
+  function handleModalClose() {
+    modalActions.close();
+  }
+
   // 组件销毁时清理事件监听器
   onDestroy(() => {
     document.removeEventListener('click', handleGlobalClick);
@@ -110,3 +126,20 @@
 
   <StatusBar />
 </div>
+
+<!-- 模态对话框 -->
+<Modal
+  isOpen={$modalState.isOpen}
+  title={$modalState.title}
+  message={$modalState.message}
+  type={$modalState.type}
+  showCancel={$modalState.showCancel}
+  confirmText={$modalState.confirmText}
+  cancelText={$modalState.cancelText}
+  input={$modalState.input}
+  inputPlaceholder={$modalState.inputPlaceholder}
+  inputValue={$modalState.inputValue}
+  on:confirm={handleModalConfirm}
+  on:cancel={handleModalCancel}
+  on:close={handleModalClose}
+/>

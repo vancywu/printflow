@@ -7,6 +7,7 @@
     settingsActions,
   } from '../../features/settings/settingsStore.js';
   import { getEditorThemeForTheme } from '../../features/settings/themes/themes.js';
+  import { dialog } from '../../core/stores/index.js';
 
   export let file;
 
@@ -268,7 +269,7 @@
         if (result.success) {
           console.log('文件保存成功:', result.message);
         } else {
-          alert('保存失败: ' + result.message);
+          await dialog.error('保存失败: ' + result.message);
         }
       }
       // 如果是新文件，根据是否有项目决定保存方式
@@ -280,22 +281,29 @@
         })();
 
         if (isProjectOpen) {
-          const saveToProject = confirm(
-            '是否将文件保存到当前项目中？\n点击"确定"保存到项目，点击"取消"选择其他位置。',
-          );
+          try {
+            const saveToProject = await dialog.confirm(
+              '是否将文件保存到当前项目中？\n点击"确定"保存到项目，点击"取消"选择其他位置。',
+              '保存文件',
+              '保存到项目',
+              '选择位置',
+            );
 
-          if (saveToProject) {
-            fileActions.saveFileToTree(file);
-            console.log('文件已保存到项目');
-          } else {
-            const result = await fileActions.saveNewFile(file);
-            if (result.success) {
-              console.log('文件保存成功:', result.message);
-              // 更新当前文件引用
-              Object.assign(file, result.file);
+            if (saveToProject) {
+              fileActions.saveFileToTree(file);
+              console.log('文件已保存到项目');
             } else {
-              alert('保存失败: ' + result.message);
+              const result = await fileActions.saveNewFile(file);
+              if (result.success) {
+                console.log('文件保存成功:', result.message);
+                // 更新当前文件引用
+                Object.assign(file, result.file);
+              } else {
+                await dialog.error('保存失败: ' + result.message);
+              }
             }
+          } catch {
+            // 用户取消了操作
           }
         } else {
           const result = await fileActions.saveNewFile(file);
@@ -304,7 +312,7 @@
             // 更新当前文件引用
             Object.assign(file, result.file);
           } else {
-            alert('保存失败: ' + result.message);
+            await dialog.error('保存失败: ' + result.message);
           }
         }
       }
@@ -315,7 +323,7 @@
       }
     } catch (error) {
       console.error('保存文件时发生错误:', error);
-      alert('保存文件时发生错误: ' + error.message);
+      await dialog.error('保存文件时发生错误: ' + error.message);
     }
   }
 </script>

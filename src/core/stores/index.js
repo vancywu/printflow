@@ -32,3 +32,10 @@ export {
   getCurrentProjectTree
 } from './project.js';
 
+// 模态框相关
+export {
+  modalState,
+  modalActions,
+  dialog
+} from './modal.js';
+

@@ -30,10 +30,10 @@ export const editorCategory = {
       type: 'select',
       default: 'on',
       options: [
-        { value: 'on', label: '显示' },
-        { value: 'off', label: '隐藏' },
-        { value: 'relative', label: '相对行号' },
-        { value: 'interval', label: '间隔显示' }
+        { value: 'on', label: '显示', description: '显示绝对行号' },
+        { value: 'off', label: '隐藏', description: '不显示行号' },
+        { value: 'relative', label: '相对行号', description: '显示相对于当前行的行号' },
+        { value: 'interval', label: '间隔显示', description: '每隔固定行数显示行号' }
       ]
     },
     {
@@ -43,10 +43,10 @@ export const editorCategory = {
       type: 'select',
       default: 'on',
       options: [
-        { value: 'off', label: '关闭' },
-        { value: 'on', label: '开启' },
-        { value: 'wordWrapColumn', label: '在列处换行' },
-        { value: 'bounded', label: '在视口和列处换行' }
+        { value: 'off', label: '关闭', description: '不自动换行，显示水平滚动条' },
+        { value: 'on', label: '开启', description: '在视口边界自动换行' },
+        { value: 'wordWrapColumn', label: '在列处换行', description: '在指定列数处换行' },
+        { value: 'bounded', label: '在视口和列处换行', description: '在视口和列数的最小值处换行' }
       ]
     },
     {
@@ -80,11 +80,11 @@ export const editorCategory = {
       type: 'select',
       default: 'selection',
       options: [
-        { value: 'none', label: '不显示' },
-        { value: 'boundary', label: '边界' },
-        { value: 'selection', label: '选择时显示' },
-        { value: 'trailing', label: '尾随空格' },
-        { value: 'all', label: '全部显示' }
+        { value: 'none', label: '不显示', description: '不显示任何空白字符' },
+        { value: 'boundary', label: '边界', description: '仅在单词边界显示空白字符' },
+        { value: 'selection', label: '选择时显示', description: '仅在选择文本时显示空白字符' },
+        { value: 'trailing', label: '尾随空格', description: '仅显示行尾的空白字符' },
+        { value: 'all', label: '全部显示', description: '显示所有空白字符' }
       ]
     },
     {
@@ -94,11 +94,11 @@ export const editorCategory = {
       type: 'select',
       default: 'smooth',
       options: [
-        { value: 'blink', label: '闪烁' },
-        { value: 'smooth', label: '平滑' },
-        { value: 'phase', label: '渐变' },
-        { value: 'expand', label: '展开' },
-        { value: 'solid', label: '实体' }
+        { value: 'blink', label: '闪烁', description: '光标快速闪烁' },
+        { value: 'smooth', label: '平滑', description: '光标平滑渐变' },
+        { value: 'phase', label: '渐变', description: '光标渐进式淡入淡出' },
+        { value: 'expand', label: '展开', description: '光标扩展动画' },
+        { value: 'solid', label: '实体', description: '光标保持实体，不闪烁' }
       ]
     },
     {
@@ -164,10 +164,10 @@ export const editorCategory = {
       type: 'select',
       default: 'languageDefined',
       options: [
-        { value: 'always', label: '总是' },
-        { value: 'languageDefined', label: '根据语言' },
-        { value: 'beforeWhitespace', label: '空白字符前' },
-        { value: 'never', label: '从不' }
+        { value: 'always', label: '总是', description: '在任何情况下都自动闭合括号' },
+        { value: 'languageDefined', label: '根据语言', description: '根据编程语言的设置决定' },
+        { value: 'beforeWhitespace', label: '空白字符前', description: '仅在空白字符前自动闭合' },
+        { value: 'never', label: '从不', description: '从不自动闭合括号' }
       ]
     },
     {

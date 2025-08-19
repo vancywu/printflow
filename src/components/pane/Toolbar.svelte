@@ -24,6 +24,7 @@
     fileActions,
     projectActions,
     hasProject,
+    dialog,
   } from '../../core/stores/index.js';
 
   let fileCounter = 1;
@@ -122,32 +123,39 @@
 
   async function newFolder() {
     if (!$hasProject) {
-      alert('请先打开一个项目');
-      return;
-    }
-
-    const folderName = prompt('请输入文件夹名称:');
-    if (!folderName || !folderName.trim()) {
-      return;
-    }
-
-    // 验证文件夹名称
-    const trimmedName = folderName.trim();
-    if (!/^[a-zA-Z0-9_\-\u4e00-\u9fa5]+$/.test(trimmedName)) {
-      alert('文件夹名称只能包含字母、数字、下划线、连字符和中文字符');
+      await dialog.warning('请先打开一个项目');
       return;
     }
 
     try {
+      const folderName = await dialog.prompt(
+        '请输入文件夹名称:',
+        '',
+        '新建文件夹',
+        '文件夹名称',
+      );
+      if (!folderName || !folderName.trim()) {
+        return;
+      }
+
+      // 验证文件夹名称
+      const trimmedName = folderName.trim();
+      if (!/^[a-zA-Z0-9_\-\u4e00-\u9fa5]+$/.test(trimmedName)) {
+        await dialog.warning(
+          '文件夹名称只能包含字母、数字、下划线、连字符和中文字符',
+        );
+        return;
+      }
+
       const result = await projectActions.createFolder('', trimmedName);
       if (result.success) {
-        alert(result.message);
+        await dialog.success(result.message);
       } else {
-        alert('创建文件夹失败: ' + result.message);
+        await dialog.error('创建文件夹失败: ' + result.message);
       }
     } catch (error) {
       console.error('创建文件夹时发生错误:', error);
-      alert('创建文件夹时发生错误: ' + error.message);
+      await dialog.error('创建文件夹时发生错误: ' + error.message);
     }
   }
 
@@ -160,55 +168,62 @@
         if ($activeFile.handle) {
           const result = await fileActions.saveFileToLocal($activeFile);
           if (result.success) {
-            alert('文件已保存到本地!');
+            await dialog.success('文件已保存到本地!');
           } else {
-            alert('保存失败: ' + result.message);
+            await dialog.error('保存失败: ' + result.message);
           }
         }
         // 如果是新文件且有打开的项目，提示是否保存到项目
         else if ($activeFile.isNew && $hasProject) {
-          const saveToProject = confirm(
-            '是否将文件保存到当前项目中？\n点击"确定"保存到项目，点击"取消"选择其他位置。',
-          );
+          try {
+            const saveToProject = await dialog.confirm(
+              '是否将文件保存到当前项目中？\n点击"确定"保存到项目，点击"取消"选择其他位置。',
+              '保存文件',
+              '保存到项目',
+              '选择位置',
+            );
 
-          if (saveToProject) {
-            // 保存到项目内存树
-            fileActions.saveFileToTree($activeFile);
-            alert('文件已保存到项目!');
-          } else {
-            // 选择保存位置
-            const result = await fileActions.saveNewFile($activeFile);
-            if (result.success) {
-              alert(result.message);
+            if (saveToProject) {
+              // 保存到项目内存树
+              fileActions.saveFileToTree($activeFile);
+              await dialog.success('文件已保存到项目!');
             } else {
-              alert('保存失败: ' + result.message);
+              // 选择保存位置
+              const result = await fileActions.saveNewFile($activeFile);
+              if (result.success) {
+                await dialog.success(result.message);
+              } else {
+                await dialog.error('保存失败: ' + result.message);
+              }
             }
+          } catch {
+            // 用户取消了操作
           }
         }
         // 如果是新文件且没有项目，选择保存位置
         else if ($activeFile.isNew) {
           const result = await fileActions.saveNewFile($activeFile);
           if (result.success) {
-            alert(result.message);
+            await dialog.success(result.message);
           } else {
-            alert('保存失败: ' + result.message);
+            await dialog.error('保存失败: ' + result.message);
           }
         }
         // 其他情况保存到内存
         else {
           fileActions.saveFileToTree($activeFile);
-          alert('文件已保存!');
+          await dialog.success('文件已保存!');
         }
       } catch (error) {
         console.error('保存文件时发生错误:', error);
-        alert('保存文件时发生错误: ' + error.message);
+        await dialog.error('保存文件时发生错误: ' + error.message);
       }
     } else {
-      alert('没有文件需要保存');
+      await dialog.warning('没有文件需要保存');
     }
   }
 
-  function runCode() {
+  async function runCode() {
     if ($activeFile) {
       console.log('运行代码:', $activeFile.content);
 
@@ -218,21 +233,24 @@
           // 注意：在实际应用中不建议使用eval，这里仅作演示
           const result = eval($activeFile.content);
           console.log('执行结果:', result);
-          alert('代码执行完成，请查看控制台输出');
+          await dialog.success('代码执行完成，请查看控制台输出');
         } catch (error) {
           console.error('代码执行错误:', error);
-          alert('代码执行出错: ' + error.message);
+          await dialog.error('代码执行出错: ' + error.message);
         }
       } else {
-        alert('当前只支持运行 JavaScript 文件');
+        await dialog.warning('当前只支持运行 JavaScript 文件');
       }
     } else {
-      alert('请先选择一个文件');
+      await dialog.warning('请先选择一个文件');
     }
   }
 
-  function showAbout() {
-    alert('BlocklyIDE v1.0\n一个基于Svelte的轻量级代码编辑器');
+  async function showAbout() {
+    await dialog.alert(
+      'BlocklyIDE v1.0\n一个基于Svelte的轻量级代码编辑器',
+      '关于',
+    );
   }
 
   // 键盘快捷键处理
@@ -401,7 +419,8 @@
     border: 1px solid var(--theme-border);
     border-radius: 4px;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    min-width: 180px;
+    min-width: 240px;
+    white-space: nowrap;
     padding: 4px 0;
     z-index: 1001;
   }
@@ -410,10 +429,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 12px;
+    padding: 8px 16px;
     color: var(--theme-text);
     cursor: pointer;
     transition: background-color 0.2s ease;
+    gap: 24px;
   }
 
   .menu-option:hover {
@@ -455,7 +475,7 @@
     }
 
     .dropdown-menu {
-      min-width: 150px;
+      min-width: 200px;
     }
 
     .shortcut {

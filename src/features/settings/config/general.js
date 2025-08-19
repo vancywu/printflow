@@ -46,11 +46,8 @@ export const generalCategory = {
       type: 'select',
       default: 'zh-CN',
       options: [
-        { value: 'zh-CN', label: '中文（简体）' },
-        { value: 'zh-TW', label: '中文（繁体）' },
-        { value: 'en-US', label: 'English' },
-        { value: 'ja-JP', label: '日本語' },
-        { value: 'ko-KR', label: '한국어' }
+        { value: 'zh-CN', label: '中文', description: '简体中文界面' },
+        { value: 'en-US', label: 'English', description: 'English interface' },
       ]
     },
     {
