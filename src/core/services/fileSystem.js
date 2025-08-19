@@ -4,10 +4,81 @@
  */
 
 /**
+ * 检查安全上下文状态
+ * @returns {boolean} 是否在安全上下文中运行（HTTPS或localhost）
+ */
+export function isSecureContext() {
+  return window.isSecureContext;
+}
+
+/**
  * 检查浏览器是否支持File System Access API
+ * 不依赖于安全上下文，而是基于浏览器类型和版本
+ * @returns {boolean} 是否支持API
  */
 export function isFileSystemAccessSupported() {
-  return 'showDirectoryPicker' in window && typeof window.showDirectoryPicker === 'function';
+  // 在安全上下文中，直接检查API是否存在
+  if (window.isSecureContext) {
+    return 'showDirectoryPicker' in window && typeof window.showDirectoryPicker === 'function';
+  }
+
+  // 在非安全上下文中，通过浏览器特征判断是否支持
+  // File System Access API 主要在基于 Chromium 的浏览器中支持
+  const userAgent = navigator.userAgent.toLowerCase();
+
+  // 检查是否为支持的浏览器
+  const isChrome = userAgent.includes('chrome') && !userAgent.includes('edg');
+  const isEdge = userAgent.includes('edg');
+  const isOpera = userAgent.includes('opr') || userAgent.includes('opera');
+
+  // 基于 Chromium 的浏览器通常支持 File System Access API
+  if (isChrome || isEdge || isOpera) {
+    // 进一步检查版本号（Chrome 86+ 支持）
+    const chromeMatch = userAgent.match(/chrome\/(\d+)/);
+    if (chromeMatch) {
+      const version = parseInt(chromeMatch[1]);
+      return version >= 86;
+    }
+    return true;
+  }
+
+  // Firefox 和 Safari 目前不支持
+  return false;
+}
+
+/**
+ * 获取File System Access API的详细支持状态
+ * @returns {Object} 包含详细状态信息的对象
+ */
+export function getFileSystemAccessStatus() {
+  const hasAPI = isFileSystemAccessSupported();
+  const isSecure = isSecureContext();
+
+  return {
+    supported: hasAPI && isSecure,
+    hasAPI: hasAPI,
+    isSecureContext: isSecure,
+    message: getStatusMessage(hasAPI, isSecure)
+  };
+}
+
+/**
+ * 获取状态描述消息
+ * @param {boolean} hasAPI - 是否有API支持
+ * @param {boolean} isSecure - 是否在安全上下文中
+ * @returns {string} 状态描述
+ */
+function getStatusMessage(hasAPI, isSecure) {
+  if (!hasAPI && !isSecure) {
+    return '浏览器不支持 File System Access API，且未在安全上下文中运行';
+  }
+  if (!hasAPI) {
+    return '浏览器不支持 File System Access API，请使用支持此功能的现代浏览器';
+  }
+  if (!isSecure) {
+    return 'File System Access API 需要在安全上下文中运行，请使用 HTTPS 或 localhost';
+  }
+  return 'File System Access API 可用';
 }
 
 /**
@@ -15,8 +86,9 @@ export function isFileSystemAccessSupported() {
  * @returns {Promise<FileSystemDirectoryHandle>}
  */
 export async function openDirectoryPicker() {
-  if (!isFileSystemAccessSupported()) {
-    throw new Error('File System Access API 不受支持');
+  const status = getFileSystemAccessStatus();
+  if (!status.supported) {
+    throw new Error(status.message);
   }
 
   try {
@@ -40,8 +112,9 @@ export async function openDirectoryPicker() {
  * @returns {Promise<FileSystemFileHandle>}
  */
 export async function showSaveFilePicker(suggestedName = 'untitled.txt', options = {}) {
-  if (!('showSaveFilePicker' in window)) {
-    throw new Error('File System Access API 不受支持');
+  const status = getFileSystemAccessStatus();
+  if (!status.supported) {
+    throw new Error(status.message);
   }
 
   try {

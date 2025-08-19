@@ -424,7 +424,7 @@
       <div class="empty-content">
         <Folder size={48} color="#666" />
         <p>没有打开的项目</p>
-        <p class="empty-hint">点击上方按钮打开一个项目文件夹</p>
+        <p class="empty-hint">请打开或新建项目</p>
       </div>
     </div>
   {/if}

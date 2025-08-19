@@ -4,6 +4,7 @@ import {
   readDirectoryStructure,
   loadDirectoryChildren,
   isFileSystemAccessSupported,
+  getFileSystemAccessStatus,
   createDirectory,
   createFile
 } from '../services/fileSystem.js';
@@ -25,8 +26,9 @@ export const projectActions = {
    */
   async newProject() {
     try {
-      if (!isFileSystemAccessSupported()) {
-        throw new Error('您的浏览器不支持文件系统访问API，请使用Chrome、Edge或其他支持的浏览器');
+      const status = getFileSystemAccessStatus();
+      if (!status.supported) {
+        throw new Error(status.message);
       }
 
       // 选择项目创建位置
@@ -113,8 +115,9 @@ p {
    */
   async openProject() {
     try {
-      if (!isFileSystemAccessSupported()) {
-        throw new Error('您的浏览器不支持文件系统访问API，请使用Chrome、Edge或其他支持的浏览器');
+      const status = getFileSystemAccessStatus();
+      if (!status.supported) {
+        throw new Error(status.message);
       }
 
       const dirHandle = await openDirectoryPicker();
