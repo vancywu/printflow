@@ -7,7 +7,11 @@
     settingsActions,
   } from '../../features/settings/settingsStore.js';
   import { getEditorThemeForTheme } from '../../features/settings/themes/themes.js';
-  import { dialog } from '../../core/stores/index.js';
+  import {
+    dialog,
+    currentLanguage,
+    getLanguageFromFileName,
+  } from '../../core/stores/index.js';
 
   export let file;
 
@@ -23,6 +27,14 @@
     // 如果编辑器已初始化，应用新设置
     if (editor && monaco) {
       applyEditorSettings();
+    }
+  });
+
+  // 订阅语言变化
+  currentLanguage.subscribe(language => {
+    // 如果编辑器已初始化且有活动文件，更新语言模式
+    if (editor && monaco && file) {
+      updateEditorLanguage(language);
     }
   });
 
@@ -46,7 +58,7 @@
       // 创建编辑器实例
       editor = monaco.editor.create(editorContainer, {
         value: file.content || '',
-        language: getLanguageFromFileName(file.name),
+        language: $currentLanguage,
         ...editorConfig,
       });
 
@@ -200,6 +212,30 @@
     editor.updateOptions(config);
   }
 
+  // 更新编辑器语言
+  function updateEditorLanguage(language) {
+    if (!editor || !monaco || !file) return;
+
+    try {
+      const currentModel = editor.getModel();
+      if (currentModel) {
+        // 创建新的模型并设置语言
+        const newModel = monaco.editor.createModel(
+          currentModel.getValue(),
+          language,
+        );
+
+        // 设置新模型
+        editor.setModel(newModel);
+
+        // 销毁旧模型
+        currentModel.dispose();
+      }
+    } catch (error) {
+      console.error('更新编辑器语言失败:', error);
+    }
+  }
+
   onDestroy(() => {
     if (editor) {
       editor.dispose();
@@ -211,47 +247,11 @@
     const currentValue = editor.getValue();
     if (currentValue !== file.content) {
       editor.setValue(file.content || '');
+      // 使用当前语言设置而不是从文件名推断
       editor.setModel(
-        monaco.editor.createModel(
-          file.content || '',
-          getLanguageFromFileName(file.name),
-        ),
+        monaco.editor.createModel(file.content || '', $currentLanguage),
       );
     }
-  }
-
-  function getLanguageFromFileName(fileName) {
-    const ext = fileName.split('.').pop().toLowerCase();
-    const languageMap = {
-      js: 'javascript',
-      jsx: 'javascript',
-      ts: 'typescript',
-      tsx: 'typescript',
-      html: 'html',
-      htm: 'html',
-      css: 'css',
-      scss: 'scss',
-      sass: 'scss',
-      less: 'less',
-      json: 'json',
-      xml: 'xml',
-      md: 'markdown',
-      py: 'python',
-      java: 'java',
-      cpp: 'cpp',
-      c: 'c',
-      cs: 'csharp',
-      php: 'php',
-      rb: 'ruby',
-      go: 'go',
-      rs: 'rust',
-      sql: 'sql',
-      sh: 'shell',
-      yml: 'yaml',
-      yaml: 'yaml',
-    };
-
-    return languageMap[ext] || 'plaintext';
   }
 
   async function saveFile() {

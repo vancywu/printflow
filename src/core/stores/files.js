@@ -223,5 +223,62 @@ export const fileActions = {
       console.error('保存新文件失败:', error);
       return { success: false, message: error.message || '保存新文件失败' };
     }
+  },
+
+  // 更新已打开文件的信息（用于重命名后同步）
+  updateOpenFileInfo: (oldPath, newName, newPath, newHandle) => {
+    openFiles.update(files =>
+      files.map(file => {
+        // 通过路径匹配找到需要更新的文件
+        if (file.path === oldPath || file.id === oldPath) {
+          return {
+            ...file,
+            name: newName,
+            path: newPath,
+            id: newPath, // 更新文件ID为新路径
+            handle: newHandle || file.handle
+          };
+        }
+        return file;
+      })
+    );
+
+    activeFile.update(current => {
+      // 如果当前活动文件是被重命名的文件，同步更新
+      if (current && (current.path === oldPath || current.id === oldPath)) {
+        return {
+          ...current,
+          name: newName,
+          path: newPath,
+          id: newPath, // 更新文件ID为新路径
+          handle: newHandle || current.handle
+        };
+      }
+      return current;
+    });
+  },
+
+  // 关闭指定路径下的所有文件（用于删除文件夹时）
+  closeFilesInPath: (folderPath) => {
+    openFiles.update(files => {
+      const remainingFiles = files.filter(file => {
+        // 检查文件是否在被删除的文件夹内
+        const filePath = file.path || file.id;
+        return !filePath.startsWith(folderPath + '/') && filePath !== folderPath;
+      });
+
+      // 如果当前活动文件被关闭，切换到其他文件
+      activeFile.update(current => {
+        if (current) {
+          const currentPath = current.path || current.id;
+          if (currentPath.startsWith(folderPath + '/') || currentPath === folderPath) {
+            return remainingFiles.length > 0 ? remainingFiles[remainingFiles.length - 1] : null;
+          }
+        }
+        return current;
+      });
+
+      return remainingFiles;
+    });
   }
 };

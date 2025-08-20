@@ -324,3 +324,172 @@ export async function directoryExists(dirHandle, dirName) {
     return false;
   }
 }
+
+/**
+ * 检查文件或目录是否存在
+ * @param {FileSystemDirectoryHandle} dirHandle - 父目录句柄
+ * @param {string} itemName - 项目名称
+ * @returns {Promise<boolean>}
+ */
+export async function itemExists(dirHandle, itemName) {
+  try {
+    // 尝试获取文件句柄
+    await dirHandle.getFileHandle(itemName);
+    return true;
+  } catch (fileError) {
+    try {
+      // 尝试获取目录句柄
+      await dirHandle.getDirectoryHandle(itemName);
+      return true;
+    } catch (dirError) {
+      return false;
+    }
+  }
+}
+
+/**
+ * 生成唯一的文件/目录名称
+ * @param {FileSystemDirectoryHandle} targetDir - 目标目录句柄
+ * @param {string} baseName - 基础名称
+ * @param {boolean} isFile - 是否为文件
+ * @returns {Promise<string>} 唯一的名称
+ */
+export async function generateUniqueName(targetDir, baseName, isFile = false) {
+  let name = baseName;
+  let counter = 1;
+
+  // 检查基础名称是否已存在
+  if (!(await itemExists(targetDir, name))) {
+    return name;
+  }
+
+  // 如果是文件，分离文件名和扩展名
+  if (isFile) {
+    const lastDotIndex = baseName.lastIndexOf('.');
+    let nameWithoutExt = baseName;
+    let extension = '';
+
+    if (lastDotIndex > 0) {
+      nameWithoutExt = baseName.substring(0, lastDotIndex);
+      extension = baseName.substring(lastDotIndex);
+    }
+
+    // 尝试生成唯一名称
+    while (await itemExists(targetDir, name)) {
+      name = `${nameWithoutExt} (${counter})${extension}`;
+      counter++;
+
+      // 防止无限循环，最多尝试1000次
+      if (counter > 1000) {
+        const timestamp = Date.now();
+        name = `${nameWithoutExt}_${timestamp}${extension}`;
+        break;
+      }
+    }
+  } else {
+    // 对于文件夹
+    while (await itemExists(targetDir, name)) {
+      name = `${baseName} (${counter})`;
+      counter++;
+
+      // 防止无限循环，最多尝试1000次
+      if (counter > 1000) {
+        const timestamp = Date.now();
+        name = `${baseName}_${timestamp}`;
+        break;
+      }
+    }
+  }
+
+  return name;
+}
+
+/**
+ * 重命名文件或目录
+ * @param {FileSystemDirectoryHandle} parentHandle - 父目录句柄
+ * @param {string} oldName - 旧名称
+ * @param {string} newName - 新名称
+ * @param {FileSystemHandle} itemHandle - 要重命名的项目句柄
+ * @returns {Promise<FileSystemHandle>}
+ */
+export async function renameItem(parentHandle, oldName, newName, itemHandle) {
+  try {
+    if (itemHandle.kind === 'file') {
+      // 重命名文件：读取内容 -> 创建新文件 -> 删除旧文件
+      const fileHandle = /** @type {FileSystemFileHandle} */ (itemHandle);
+      const content = await readFileContent(fileHandle);
+      const newFileHandle = await createFile(parentHandle, newName, content);
+      await deleteItem(parentHandle, oldName);
+      return newFileHandle;
+    } else if (itemHandle.kind === 'directory') {
+      // 重命名目录：创建新目录 -> 复制内容 -> 删除旧目录
+      const dirHandle = /** @type {FileSystemDirectoryHandle} */ (itemHandle);
+      const newDirHandle = await createDirectory(parentHandle, newName);
+      await copyDirectoryContents(dirHandle, newDirHandle);
+      await deleteItem(parentHandle, oldName);
+      return newDirHandle;
+    }
+    throw new Error('不支持的项目类型');
+  } catch (error) {
+    console.error('重命名失败:', error);
+    throw error;
+  }
+}
+
+/**
+ * 复制文件或目录
+ * @param {FileSystemHandle} sourceHandle - 源句柄
+ * @param {FileSystemDirectoryHandle} targetParentHandle - 目标父目录句柄
+ * @param {string} newName - 新名称
+ * @returns {Promise<FileSystemHandle>}
+ */
+export async function copyItem(sourceHandle, targetParentHandle, newName) {
+  try {
+    if (sourceHandle.kind === 'file') {
+      // 复制文件
+      const fileHandle = /** @type {FileSystemFileHandle} */ (sourceHandle);
+      const content = await readFileContent(fileHandle);
+      return await createFile(targetParentHandle, newName, content);
+    } else if (sourceHandle.kind === 'directory') {
+      // 复制目录
+      const dirHandle = /** @type {FileSystemDirectoryHandle} */ (sourceHandle);
+      const newDirHandle = await createDirectory(targetParentHandle, newName);
+      await copyDirectoryContents(dirHandle, newDirHandle);
+      return newDirHandle;
+    }
+    throw new Error('不支持的项目类型');
+  } catch (error) {
+    console.error('复制失败:', error);
+    throw error;
+  }
+}
+
+/**
+ * 递归复制目录内容
+ * @param {FileSystemDirectoryHandle} sourceDir - 源目录句柄
+ * @param {FileSystemDirectoryHandle} targetDir - 目标目录句柄
+ * @returns {Promise<void>}
+ */
+async function copyDirectoryContents(sourceDir, targetDir) {
+  try {
+    for await (const [name, handle] of sourceDir.entries()) {
+      // 跳过隐藏文件和系统文件
+      if (name.startsWith('.') || name.startsWith('$')) {
+        continue;
+      }
+
+      if (handle.kind === 'file') {
+        const fileHandle = /** @type {FileSystemFileHandle} */ (handle);
+        const content = await readFileContent(fileHandle);
+        await createFile(targetDir, name, content);
+      } else if (handle.kind === 'directory') {
+        const dirHandle = /** @type {FileSystemDirectoryHandle} */ (handle);
+        const newSubDir = await createDirectory(targetDir, name);
+        await copyDirectoryContents(dirHandle, newSubDir);
+      }
+    }
+  } catch (error) {
+    console.error('复制目录内容失败:', error);
+    throw error;
+  }
+}

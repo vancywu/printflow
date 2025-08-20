@@ -39,3 +39,12 @@ export {
   dialog
 } from './modal.js';
 
+// 语言相关
+export {
+  currentLanguage,
+  supportedLanguages,
+  getLanguageFromFileName,
+  getLanguageInfo,
+  languageActions
+} from './language.js';
+

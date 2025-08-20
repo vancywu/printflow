@@ -6,7 +6,11 @@ import {
   isFileSystemAccessSupported,
   getFileSystemAccessStatus,
   createDirectory,
-  createFile
+  createFile,
+  renameItem,
+  copyItem,
+  generateUniqueName,
+  deleteItem
 } from '../services/fileSystem.js';
 import { dialog } from './modal.js';
 
@@ -48,46 +52,6 @@ export const projectActions = {
 
       // 创建项目目录
       const projectDirHandle = await createDirectory(dirHandle, trimmedName);
-
-      // 创建默认文件结构
-      await createFile(projectDirHandle, 'index.html', `<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${trimmedName}</title>
-</head>
-<body>
-    <h1>欢迎来到 ${trimmedName}</h1>
-    <p>这是你的新项目！</p>
-</body>
-</html>`);
-
-      await createFile(projectDirHandle, 'main.js', `// ${trimmedName} 主文件
-console.log('欢迎来到 ${trimmedName}!');
-
-// 在这里编写你的代码
-`);
-
-      await createFile(projectDirHandle, 'style.css', `/* ${trimmedName} 样式文件 */
-body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 20px;
-    background-color: #f5f5f5;
-}
-
-h1 {
-    color: #333;
-    text-align: center;
-}
-
-p {
-    color: #666;
-    text-align: center;
-    font-size: 16px;
-}
-`);
 
       // 读取项目结构并设置为当前项目
       const structure = await readDirectoryStructure(projectDirHandle);
@@ -309,6 +273,161 @@ p {
       return {
         success: false,
         message: error.message || '创建文件失败'
+      };
+    }
+  },
+
+  /**
+   * 重命名文件或文件夹
+   * @param {string} itemPath - 项目路径
+   * @param {string} newName - 新名称
+   * @param {FileSystemHandle} itemHandle - 项目句柄
+   */
+  async renameItem(itemPath, newName, itemHandle) {
+    try {
+      const root = get(projectRoot);
+      if (!root) {
+        throw new Error('没有打开的项目');
+      }
+
+      // 获取父目录信息
+      const parentPath = itemPath.includes('/')
+        ? itemPath.substring(0, itemPath.lastIndexOf('/'))
+        : '';
+      const oldName = itemPath.includes('/')
+        ? itemPath.substring(itemPath.lastIndexOf('/') + 1)
+        : itemPath;
+
+      // 获取父目录句柄
+      let parentHandle = root;
+      if (parentPath) {
+        const parentItem = projectActions.findFileInTree(parentPath);
+        if (!parentItem || parentItem.type !== 'folder') {
+          throw new Error('找不到父目录');
+        }
+        parentHandle = parentItem.handle;
+      }
+
+      // 执行重命名
+      const newHandle = await renameItem(parentHandle, oldName, newName, itemHandle);
+
+      // 刷新项目树
+      await projectActions.refreshProject();
+
+      // 计算新路径
+      const newPath = parentPath ? `${parentPath}/${newName}` : newName;
+
+      return {
+        success: true,
+        message: `"${oldName}" 已重命名为 "${newName}"`,
+        oldPath: itemPath,
+        newName: newName,
+        newPath: newPath,
+        newHandle: newHandle
+      };
+    } catch (error) {
+      console.error('重命名失败:', error);
+      return {
+        success: false,
+        message: error.message || '重命名失败'
+      };
+    }
+  },
+
+  /**
+   * 复制文件或文件夹
+   * @param {string} sourcePath - 源路径
+   * @param {string} targetPath - 目标目录路径（空字符串表示根目录）
+   * @param {string} newName - 新名称
+   * @param {FileSystemHandle} sourceHandle - 源句柄
+   * @param {FileSystemDirectoryHandle} targetHandle - 目标目录句柄
+   */
+  async copyItem(sourcePath, targetPath, newName, sourceHandle, targetHandle = null) {
+    try {
+      const root = get(projectRoot);
+      if (!root) {
+        throw new Error('没有打开的项目');
+      }
+
+      // 获取目标父目录句柄
+      let targetParentHandle = targetHandle || root;
+      if (!targetHandle && targetPath) {
+        const targetItem = projectActions.findFileInTree(targetPath);
+        if (!targetItem || targetItem.type !== 'folder') {
+          throw new Error('找不到目标目录');
+        }
+        targetParentHandle = targetItem.handle;
+      }
+
+      // 生成唯一名称，避免冲突
+      const isFile = sourceHandle.kind === 'file';
+      const uniqueName = await generateUniqueName(targetParentHandle, newName, isFile);
+
+      // 执行复制
+      await copyItem(sourceHandle, targetParentHandle, uniqueName);
+
+      // 刷新项目树
+      await projectActions.refreshProject();
+
+      return {
+        success: true,
+        message: `"${sourceHandle.name}" 已复制为 "${uniqueName}"`,
+        finalName: uniqueName
+      };
+    } catch (error) {
+      console.error('复制失败:', error);
+      return {
+        success: false,
+        message: error.message || '复制失败'
+      };
+    }
+  },
+
+  /**
+   * 删除文件或文件夹
+   * @param {string} itemPath - 项目路径
+   * @param {FileSystemHandle} itemHandle - 项目句柄
+   */
+  async deleteItem(itemPath, itemHandle) {
+    try {
+      const root = get(projectRoot);
+      if (!root) {
+        throw new Error('没有打开的项目');
+      }
+
+      // 获取父目录信息
+      const parentPath = itemPath.includes('/')
+        ? itemPath.substring(0, itemPath.lastIndexOf('/'))
+        : '';
+      const itemName = itemPath.includes('/')
+        ? itemPath.substring(itemPath.lastIndexOf('/') + 1)
+        : itemPath;
+
+      // 获取父目录句柄
+      let parentHandle = root;
+      if (parentPath) {
+        const parentItem = projectActions.findFileInTree(parentPath);
+        if (!parentItem || parentItem.type !== 'folder') {
+          throw new Error('找不到父目录');
+        }
+        parentHandle = parentItem.handle;
+      }
+
+      // 执行删除
+      await deleteItem(parentHandle, itemName);
+
+      // 刷新项目树
+      await projectActions.refreshProject();
+
+      return {
+        success: true,
+        message: `"${itemName}" 已删除`
+      };
+    } catch (error) {
+      console.error('删除失败:', error);
+      return {
+        success: false,
+        message: error.message || '删除失败'
       };
     }
   }

@@ -14,6 +14,10 @@
     RefreshCw,
     Loader2,
     Plus,
+    Copy,
+    Clipboard,
+    Edit,
+    Trash2,
   } from 'lucide-svelte';
 
   import { getContext } from 'svelte';
@@ -40,6 +44,9 @@
   let contextMenuX = 0;
   let contextMenuY = 0;
   let contextMenuTarget = null;
+
+  // 剪贴板状态
+  let clipboardItem = null; // 存储复制的文件/文件夹信息
 
   // 切换文件夹展开状态
   async function toggleFolder(item) {
@@ -129,14 +136,10 @@
   function handleRightClick(event, item) {
     event.preventDefault();
 
-    // 如果是文件，不显示右键菜单
-    if (item && item.type === 'file') {
-      console.log('右键点击文件，不显示菜单:', item.name);
-      return;
-    }
-
     // 记录右键菜单触发信息
-    if (item && item.type === 'folder') {
+    if (item && item.type === 'file') {
+      console.log('右键点击文件:', item.name);
+    } else if (item && item.type === 'folder') {
       console.log('右键点击文件夹:', item.name);
     } else {
       console.log('右键点击空白区域');
@@ -153,42 +156,96 @@
     const items = [];
 
     if (item) {
-      // 只有文件夹才显示新建菜单项
       if (item.type === 'folder') {
+        // 文件夹右键菜单
         items.push(
           {
-            label: `在 "${item.name}" 中新建文件`,
+            label: `新建文件`,
             icon: Plus,
             action: 'create-file',
             data: item,
           },
           {
-            label: `在 "${item.name}" 中新建文件夹`,
+            label: `新建文件夹`,
             icon: FolderPlus,
             action: 'create-folder',
             data: item,
           },
+          { separator: true },
+          {
+            label: '复制',
+            icon: Copy,
+            action: 'copy',
+            data: item,
+          },
+          {
+            label: '粘贴',
+            icon: Clipboard,
+            action: 'paste',
+            data: item,
+            disabled: !clipboardItem,
+          },
+          {
+            label: '重命名',
+            icon: Edit,
+            action: 'rename',
+            data: item,
+          },
+          { separator: true },
+          {
+            label: '删除',
+            icon: Trash2,
+            action: 'delete',
+            data: item,
+          },
         );
-      }
-      // 文件不显示右键菜单
-      else {
-        return [];
+      } else if (item.type === 'file') {
+        // 文件右键菜单
+        items.push(
+          {
+            label: '复制',
+            icon: Copy,
+            action: 'copy',
+            data: item,
+          },
+          {
+            label: '重命名',
+            icon: Edit,
+            action: 'rename',
+            data: item,
+          },
+          { separator: true },
+          {
+            label: '删除',
+            icon: Trash2,
+            action: 'delete',
+            data: item,
+          },
+        );
       }
     } else {
       // 空白区域菜单项（项目根目录）
       if ($hasProject) {
         items.push(
           {
-            label: '在根目录新建文件',
+            label: '新建文件',
             icon: Plus,
             action: 'create-file-root',
             data: null,
           },
           {
-            label: '在根目录新建文件夹',
+            label: '新建文件夹',
             icon: FolderPlus,
             action: 'create-folder-root',
             data: null,
+          },
+          { separator: true },
+          {
+            label: '粘贴',
+            icon: Clipboard,
+            action: 'paste-root',
+            data: null,
+            disabled: !clipboardItem,
           },
         );
       }
@@ -218,6 +275,26 @@
       case 'create-folder-root':
         // 在项目根目录创建文件夹
         await createFolderInFolder(null);
+        break;
+      case 'copy':
+        // 复制文件或文件夹
+        copyItem(data);
+        break;
+      case 'paste':
+        // 粘贴到指定文件夹
+        await pasteToDirectory(data);
+        break;
+      case 'paste-root':
+        // 粘贴到项目根目录
+        await pasteToDirectory(null);
+        break;
+      case 'rename':
+        // 重命名文件或文件夹
+        await renameItem(data);
+        break;
+      case 'delete':
+        // 删除文件或文件夹
+        await deleteItem(data);
         break;
     }
   }
@@ -322,6 +399,163 @@
     } catch (error) {
       console.error('创建文件夹时发生错误:', error);
       await dialog.error('创建文件夹时发生错误: ' + error.message);
+    }
+  }
+
+  // 复制文件或文件夹
+  function copyItem(item) {
+    clipboardItem = {
+      ...item,
+      copyTime: Date.now(), // 记录复制时间
+    };
+    console.log(`已复制 ${item.type}: "${item.name}"`);
+  }
+
+  // 重命名文件或文件夹
+  async function renameItem(item) {
+    const isFile = item.type === 'file';
+    const itemType = isFile ? '文件' : '文件夹';
+
+    try {
+      const newName = await dialog.prompt(
+        `请输入新的${itemType}名称:`,
+        item.name,
+        `重命名${itemType}`,
+        `${itemType}名称`,
+      );
+
+      if (!newName || !newName.trim() || newName.trim() === item.name) {
+        return;
+      }
+
+      const trimmedName = newName.trim();
+
+      // 验证名称格式
+      const namePattern = isFile
+        ? /^[a-zA-Z0-9_\-\.\u4e00-\u9fa5]+$/
+        : /^[a-zA-Z0-9_\-\u4e00-\u9fa5]+$/;
+
+      if (!namePattern.test(trimmedName)) {
+        const errorMsg = isFile
+          ? '文件名只能包含字母、数字、下划线、连字符、点号和中文字符'
+          : '文件夹名称只能包含字母、数字、下划线、连字符和中文字符';
+        await dialog.warning(errorMsg);
+        return;
+      }
+
+      // 调用项目操作重命名
+      const result = await projectActions.renameItem(
+        item.path,
+        trimmedName,
+        item.handle,
+      );
+
+      if (result.success) {
+        console.log(`${itemType} "${item.name}" 已重命名为 "${trimmedName}"`);
+
+        // 如果是文件，需要同步更新已打开的文件信息
+        if (isFile && result.oldPath && result.newPath) {
+          fileActions.updateOpenFileInfo(
+            result.oldPath,
+            result.newName,
+            result.newPath,
+            result.newHandle,
+          );
+        }
+      } else {
+        await dialog.error(`重命名${itemType}失败: ` + result.message);
+      }
+    } catch (error) {
+      console.error(`重命名${itemType}时发生错误:`, error);
+      await dialog.error(`重命名${itemType}时发生错误: ` + error.message);
+    }
+  }
+
+  // 粘贴到指定目录
+  async function pasteToDirectory(targetItem) {
+    if (!clipboardItem) {
+      await dialog.warning('剪贴板为空，没有可粘贴的内容');
+      return;
+    }
+
+    const targetPath = targetItem ? targetItem.path : '';
+    const targetHandle = targetItem ? targetItem.handle : null;
+    const locationText = targetItem
+      ? `"${targetItem.name}" 文件夹中`
+      : '项目根目录';
+
+    try {
+      // 使用底层的copyItem方法处理冲突
+      const newName = clipboardItem.name;
+
+      const result = await projectActions.copyItem(
+        clipboardItem.path,
+        targetPath,
+        newName,
+        clipboardItem.handle,
+        targetHandle,
+      );
+
+      if (result.success) {
+        // 如果粘贴到文件夹中，展开该文件夹
+        if (targetItem) {
+          const itemId = targetItem.path || targetItem.id;
+          expandedFolders.add(itemId);
+          expandedFolders = expandedFolders;
+        }
+
+        const itemType = clipboardItem.type === 'file' ? '文件' : '文件夹';
+        const finalName = result.finalName || newName;
+        console.log(
+          `${itemType} "${clipboardItem.name}" 已粘贴到${locationText}，新名称: "${finalName}"`,
+        );
+      } else {
+        await dialog.error('粘贴失败: ' + result.message);
+      }
+    } catch (error) {
+      console.error('粘贴时发生错误:', error);
+      await dialog.error('粘贴时发生错误: ' + error.message);
+    }
+  }
+
+  // 删除文件或文件夹
+  async function deleteItem(item) {
+    const isFile = item.type === 'file';
+    const itemType = isFile ? '文件' : '文件夹';
+
+    try {
+      // 显示确认对话框
+      const confirmed = await dialog.confirm(
+        `确定要删除${itemType} "${item.name}" 吗？`,
+        `删除${itemType}`,
+        '删除',
+        '取消',
+      );
+
+      if (!confirmed) {
+        return;
+      }
+
+      // 调用项目操作删除
+      const result = await projectActions.deleteItem(item.path, item.handle);
+
+      if (result.success) {
+        console.log(`${itemType} "${item.name}" 已删除`);
+
+        // 关闭相关的已打开文件
+        if (isFile) {
+          // 如果是文件，关闭该文件
+          fileActions.closeFile({ id: item.path, path: item.path });
+        } else {
+          // 如果是文件夹，关闭该文件夹内的所有文件
+          fileActions.closeFilesInPath(item.path);
+        }
+      } else {
+        await dialog.error(`删除${itemType}失败: ` + result.message);
+      }
+    } catch (error) {
+      console.error(`删除${itemType}时发生错误:`, error);
+      await dialog.error(`删除${itemType}时发生错误: ` + error.message);
     }
   }
 </script>
