@@ -14,6 +14,126 @@ import {
 } from '../services/fileSystem.js';
 import { dialog } from './modal.js';
 
+// 持久化相关常量
+const PROJECT_STORAGE_KEY = 'blockly-ide-last-project';
+
+// 项目持久化服务
+const projectPersistence = {
+  /**
+   * 保存项目信息到 IndexedDB
+   * @param {FileSystemDirectoryHandle} handle - 项目目录句柄
+   * @param {string} projectName - 项目名称
+   */
+  async saveProject(handle, projectName) {
+    try {
+      if (!handle || !handle.name) return;
+
+      // 保存项目信息到 localStorage（基本信息）
+      const projectInfo = {
+        name: projectName || handle.name,
+        timestamp: Date.now(),
+        hasHandle: true
+      };
+      localStorage.setItem(PROJECT_STORAGE_KEY, JSON.stringify(projectInfo));
+
+      // 保存 handle 到 IndexedDB
+      if ('indexedDB' in window) {
+        const db = await openProjectDB();
+        const transaction = db.transaction(['projectHandles'], 'readwrite');
+        const store = transaction.objectStore('projectHandles');
+        await store.put(handle, 'lastProject');
+        db.close();
+      }
+    } catch (error) {
+      console.warn('保存项目信息失败:', error);
+    }
+  },
+
+  /**
+   * 从存储中恢复项目
+   */
+  async restoreProject() {
+    try {
+      // 从 localStorage 获取项目基本信息
+      const projectInfoStr = localStorage.getItem(PROJECT_STORAGE_KEY);
+      if (!projectInfoStr) return null;
+
+      const projectInfo = JSON.parse(projectInfoStr);
+
+      // 尝试从 IndexedDB 恢复 handle
+      if (projectInfo.hasHandle && 'indexedDB' in window) {
+        try {
+          const db = await openProjectDB();
+          const transaction = db.transaction(['projectHandles'], 'readonly');
+          const store = transaction.objectStore('projectHandles');
+          const handle = await store.get('lastProject');
+          db.close();
+
+          if (handle) {
+            // 验证 handle 是否仍然有效
+            await handle.queryPermission();
+            return {
+              handle,
+              name: projectInfo.name,
+              restored: true
+            };
+          }
+        } catch (error) {
+          console.warn('从 IndexedDB 恢复项目句柄失败:', error);
+        }
+      }
+
+      // 如果无法恢复 handle，返回项目信息供用户选择
+      return {
+        name: projectInfo.name,
+        timestamp: projectInfo.timestamp,
+        needsReopen: true
+      };
+    } catch (error) {
+      console.warn('恢复项目信息失败:', error);
+      return null;
+    }
+  },
+
+  /**
+   * 清除保存的项目信息
+   */
+  async clearProject() {
+    try {
+      localStorage.removeItem(PROJECT_STORAGE_KEY);
+
+      if ('indexedDB' in window) {
+        const db = await openProjectDB();
+        const transaction = db.transaction(['projectHandles'], 'readwrite');
+        const store = transaction.objectStore('projectHandles');
+        await store.delete('lastProject');
+        db.close();
+      }
+    } catch (error) {
+      console.warn('清除项目信息失败:', error);
+    }
+  }
+};
+
+/**
+ * 打开项目数据库
+ */
+function openProjectDB() {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('BlocklyIDE-Projects', 1);
+
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => resolve(request.result);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains('projectHandles')) {
+        db.createObjectStore('projectHandles');
+      }
+    };
+  });
+}
+
 // 项目状态
 export const projectRoot = writable(null); // 项目根目录句柄
 export const projectPath = writable(''); // 项目路径
@@ -61,6 +181,9 @@ export const projectActions = {
       projectTree.set(structure);
       isProjectOpen.set(true);
 
+      // 保存项目信息到持久化存储
+      await projectPersistence.saveProject(projectDirHandle, trimmedName);
+
       return {
         success: true,
         message: `项目 "${trimmedName}" 已成功创建并打开`
@@ -92,6 +215,9 @@ export const projectActions = {
       projectTree.set(structure);
       isProjectOpen.set(true);
 
+      // 保存项目信息到持久化存储
+      await projectPersistence.saveProject(dirHandle, dirHandle.name);
+
       return {
         success: true,
         message: `项目 "${dirHandle.name}" 已成功打开`
@@ -108,12 +234,123 @@ export const projectActions = {
   /**
    * 关闭当前项目
    */
-  closeProject() {
+  async closeProject() {
     projectRoot.set(null);
     projectPath.set('');
     projectTree.set([]);
     isProjectOpen.set(false);
     loadingDirectories.set(new Set());
+
+    // 清除持久化存储
+    await projectPersistence.clearProject();
+
+    return {
+      success: true,
+      message: '项目已关闭'
+    };
+  },
+
+  /**
+   * 恢复上次打开的项目
+   */
+  async restoreLastProject() {
+    try {
+      const restoredProject = await projectPersistence.restoreProject();
+      if (!restoredProject) {
+        return { success: false, message: '没有找到上次打开的项目' };
+      }
+
+      // 如果能直接恢复handle
+      if (restoredProject.handle && restoredProject.restored) {
+        try {
+          // 验证权限
+          const permission = await restoredProject.handle.queryPermission();
+          if (permission !== 'granted') {
+            const requestPermission = await restoredProject.handle.requestPermission();
+            if (requestPermission !== 'granted') {
+              throw new Error('用户拒绝了访问权限');
+            }
+          }
+
+          // 读取项目结构
+          const structure = await readDirectoryStructure(restoredProject.handle);
+
+          projectRoot.set(restoredProject.handle);
+          projectPath.set(restoredProject.name);
+          projectTree.set(structure);
+          isProjectOpen.set(true);
+
+          return {
+            success: true,
+            message: `项目 "${restoredProject.name}" 已自动恢复`,
+            restored: true
+          };
+        } catch (error) {
+          console.warn('自动恢复项目失败，需要用户重新选择:', error);
+          // 清除无效的持久化信息
+          await projectPersistence.clearProject();
+        }
+      }
+
+      // 如果无法直接恢复，提示用户重新打开
+      if (restoredProject.needsReopen) {
+        return {
+          success: false,
+          message: `检测到上次打开的项目 "${restoredProject.name}"`,
+          needsReopen: true,
+          projectName: restoredProject.name
+        };
+      }
+
+      return { success: false, message: '无法恢复上次打开的项目' };
+    } catch (error) {
+      console.error('恢复项目失败:', error);
+      return {
+        success: false,
+        message: error.message || '恢复项目失败'
+      };
+    }
+  },
+
+  /**
+   * 恢复指定项目（用于重新选择目录）
+   * @param {string} expectedProjectName - 期望的项目名称
+   */
+  async restoreProjectBySelection(expectedProjectName) {
+    try {
+      const status = getFileSystemAccessStatus();
+      if (!status.supported) {
+        throw new Error(status.message);
+      }
+
+      const dirHandle = await openDirectoryPicker();
+      const structure = await readDirectoryStructure(dirHandle);
+
+      projectRoot.set(dirHandle);
+      projectPath.set(dirHandle.name);
+      projectTree.set(structure);
+      isProjectOpen.set(true);
+
+      // 保存项目信息到持久化存储
+      await projectPersistence.saveProject(dirHandle, dirHandle.name);
+
+      // 检查是否是期望的项目
+      const isExpectedProject = dirHandle.name === expectedProjectName;
+
+      return {
+        success: true,
+        message: isExpectedProject
+          ? `项目 "${dirHandle.name}" 已成功恢复！`
+          : `项目 "${dirHandle.name}" 已打开（注意：这可能不是之前的项目 "${expectedProjectName}"）`,
+        isExpectedProject
+      };
+    } catch (error) {
+      console.error('通过选择恢复项目失败:', error);
+      return {
+        success: false,
+        message: error.message || '恢复项目失败'
+      };
+    }
   },
 
   /**

@@ -10,6 +10,7 @@
     Info,
     FolderPlus,
     FolderOpen,
+    FolderX,
   } from 'lucide-svelte';
   import { getContext, onMount } from 'svelte';
 
@@ -55,6 +56,12 @@
           icon: FolderOpen,
           action: openProject,
           shortcut: 'Ctrl+Shift+O',
+        },
+        {
+          label: '关闭项目',
+          icon: FolderX,
+          action: closeProject,
+          shortcut: 'Ctrl+Shift+W',
         },
         { label: '---', icon: null, action: null, shortcut: '' }, // 分隔线
         { label: '新建文件', icon: Plus, action: newFile, shortcut: 'Ctrl+N' },
@@ -280,6 +287,34 @@
     }
   }
 
+  async function closeProject() {
+    if (!$hasProject) {
+      await dialog.warning('当前没有打开的项目');
+      return;
+    }
+
+    try {
+      const confirmClose = await dialog.confirm(
+        '确定要关闭当前项目吗？',
+        '关闭项目',
+        '确定',
+        '取消',
+      );
+
+      if (confirmClose) {
+        const result = await projectActions.closeProject();
+        if (result.success) {
+          await dialog.success(result.message);
+        } else {
+          await dialog.error('关闭项目失败: ' + result.message);
+        }
+      }
+    } catch (error) {
+      console.error('关闭项目时发生错误:', error);
+      await dialog.error('关闭项目时发生错误: ' + error.message);
+    }
+  }
+
   async function showAbout() {
     await dialog.alert(
       'BlocklyIDE v1.0\n一个基于Svelte的轻量级代码编辑器',
@@ -309,6 +344,12 @@
           if (event.shiftKey) {
             event.preventDefault();
             openProject();
+          }
+          break;
+        case 'w':
+          if (event.shiftKey) {
+            event.preventDefault();
+            closeProject();
           }
           break;
         case 's':

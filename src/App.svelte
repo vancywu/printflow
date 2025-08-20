@@ -15,6 +15,8 @@
     uiActions,
     modalState,
     modalActions,
+    projectActions,
+    dialog,
   } from './core/stores/index.js';
 
   import {
@@ -50,7 +52,7 @@
   }
 
   // 组件挂载时初始化主题和设置
-  onMount(() => {
+  onMount(async () => {
     // 加载设置
     settingsActions.loadSettings();
 
@@ -63,6 +65,46 @@
 
     // 添加全局点击事件监听器
     document.addEventListener('click', handleGlobalClick);
+
+    // 尝试恢复上次打开的项目
+    try {
+      const result = await projectActions.restoreLastProject();
+      if (result.success && result.restored) {
+        console.log('项目已自动恢复:', result.message);
+      } else if (result.needsReopen) {
+        // 提示用户重新打开项目
+        const shouldReopen = await dialog.confirm(
+          result.message +
+            '\n\n由于安全限制，需要重新选择项目目录。\n确认后将打开文件选择器，请选择相同的项目目录。',
+          '恢复项目',
+          '重新选择',
+          '跳过',
+        );
+
+        if (shouldReopen) {
+          // 立即打开项目选择器
+          try {
+            const openResult = await projectActions.restoreProjectBySelection(
+              result.projectName,
+            );
+            if (openResult.success) {
+              if (openResult.isExpectedProject) {
+                await dialog.success(openResult.message);
+              } else {
+                await dialog.warning(openResult.message);
+              }
+            } else {
+              await dialog.error('重新打开项目失败: ' + openResult.message);
+            }
+          } catch (error) {
+            // 用户取消了文件选择器或其他错误
+            console.log('用户取消了项目恢复或发生错误:', error);
+          }
+        }
+      }
+    } catch (error) {
+      console.warn('自动恢复项目时出错:', error);
+    }
   });
 
   // 处理模态框事件
