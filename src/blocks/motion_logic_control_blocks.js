@@ -290,7 +290,19 @@ Blockly.Blocks['onMarkStop1_define'] = {
     this.setHelpUrl("");
   }
 };
-
+// 定义isReachedPosition块
+Blockly.Blocks['isReachedPosition_define'] = {
+  init: function () {
+    this.appendDummyInput()
+      .appendField("判断轴动计划和行程是否已到位");
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(230);
+    this.setTooltip("定义内部工具函数");
+    this.setHelpUrl("");
+  }
+};
 /** 
  * Python 代码生成器
  */
@@ -719,5 +731,20 @@ Blockly.Python.forBlock['onMarkStop0_define'] = function(block) {
 Blockly.Python.forBlock['onMarkStop1_define'] = function(block) {
   var code = 'self.log.info("onMarkStop leave------------")\n' +
         'return True\n';
+  return code;
+};
+
+Blockly.Python.forBlock['isReachedPosition_define'] = function (block) {
+  var code = `
+def isReachedPosition(self, distance, travel):
+    # 判断轴动计划和行程是否已到位
+    # distance: 轴动距离
+    # travel:   计划行程
+    EPSILON = 5 #轴位置精度容差,单位(mm)
+    #轴动距离-计划行程<=位置容差,已到位
+    isReached = (math.fabs(distance - travel) <= EPSILON)
+    self.log.info("    is reached position: %s = |%f - %f| <= %f" % (isReached, distance, travel, EPSILON))
+    return isReached
+`
   return code;
 };
