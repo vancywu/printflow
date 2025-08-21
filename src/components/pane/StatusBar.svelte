@@ -39,8 +39,6 @@
   <div class="status-right">
     {#if currentFile}
       <span>{lineCount} 行</span>
-      <span>UTF-8</span>
-      <span>LF</span>
       <LanguageSelector
         value={$currentLanguage}
         on:change={handleLanguageChange}

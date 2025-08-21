@@ -6,48 +6,7 @@ export const openFiles = writable([]);
 export const activeFile = writable(null);
 
 // 文件树状态
-export const fileTree = writable([
-  {
-    id: 'src',
-    name: 'src',
-    type: 'folder',
-    children: [
-      {
-        id: 'app.js',
-        name: 'App.js',
-        type: 'file',
-        content: '// 欢迎使用BlocklyIDE\nconsole.log("Hello World!");',
-      },
-      {
-        id: 'index.js',
-        name: 'index.js',
-        type: 'file',
-        content:
-          '// 主入口文件\nimport App from "./App.js";\n\nconst app = new App();\napp.start();',
-      },
-    ],
-  },
-  {
-    id: 'public',
-    name: 'public',
-    type: 'folder',
-    children: [
-      {
-        id: 'index.html',
-        name: 'index.html',
-        type: 'file',
-        content:
-          '<!DOCTYPE html>\n<html>\n<head>\n  <title>My App</title>\n</head>\n<body>\n  <div id="app"></div>\n</body>\n</html>',
-      },
-    ],
-  },
-  {
-    id: 'readme.md',
-    name: 'README.md',
-    type: 'file',
-    content: '# 我的项目\n\n欢迎使用这个项目！',
-  },
-]);
+export const fileTree = writable([]);
 
 // 文件操作相关的 actions
 export const fileActions = {

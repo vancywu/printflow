@@ -222,7 +222,6 @@
                       ? categorySettings[result.setting.key]
                       : result.setting.default}
                     options={result.setting.options}
-                    hint={result.setting.hint || ''}
                     on:change={e =>
                       updateSetting(
                         result.category.id,
@@ -311,7 +310,6 @@
                       ? categorySettings[setting.key]
                       : setting.default}
                     options={setting.options}
-                    hint={setting.hint || ''}
                     on:change={e =>
                       updateSetting(
                         activeCategory,
