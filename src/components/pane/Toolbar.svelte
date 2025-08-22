@@ -311,7 +311,7 @@
       }
     } catch (error) {
       console.error('关闭项目时发生错误:', error);
-      await dialog.error('关闭项目时发生错误: ' + error.message);
+      await dialog.error('关闭项目时发生错误: ' + (error?.message || '用户取消或未知错误'));
     }
   }
 

@@ -70,13 +70,26 @@ const projectPersistence = {
           db.close();
 
           if (handle) {
-            // 验证 handle 是否仍然有效
-            await handle.queryPermission();
-            return {
-              handle,
-              name: projectInfo.name,
-              restored: true
-            };
+            // 验证 handle 是否是有效的 FileSystemDirectoryHandle
+            if (handle && typeof handle.queryPermission === 'function') {
+              try {
+                // 验证 handle 是否仍然有效
+                await handle.queryPermission();
+                return {
+                  handle,
+                  name: projectInfo.name,
+                  restored: true
+                };
+              } catch (permissionError) {
+                console.warn('项目句柄权限验证失败:', permissionError);
+                // 权限问题，清除无效的句柄
+                await projectPersistence.clearProject();
+              }
+            } else {
+              console.warn('从 IndexedDB 恢复的句柄无效，可能是序列化问题');
+              // 清除无效的句柄
+              await projectPersistence.clearProject();
+            }
           }
         } catch (error) {
           console.warn('从 IndexedDB 恢复项目句柄失败:', error);

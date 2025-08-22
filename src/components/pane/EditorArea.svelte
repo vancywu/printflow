@@ -88,8 +88,7 @@
 {:else}
   <div class="welcome-screen">
     <h2>欢迎使用 BlocklyIDE</h2>
-    <p>从左侧文件资源管理器中选择一个文件开始编辑</p>
-    <p>或者点击工具栏中的"新建"按钮创建新文件</p>
+    <p>Welcome to BlocklyIDE, a lightweight code editor based on Svelte.</p>
   </div>
 {/if}
 
