@@ -10,12 +10,67 @@
   } from 'lucide-svelte';
   import CodeEditor from '../basic/CodeEditor.svelte';
   import SettingsPanel from '../panels/SettingsPanel.svelte';
+  import BlocklyWorkspace from '../basic/BlocklyWorkspace.svelte';
   import { getContext } from 'svelte';
   import {
     openFiles,
     activeFile,
     fileActions,
   } from '../../core/stores/index.js';
+  import { currentLanguage } from '../../core/stores/language.js';
+  import { onDestroy } from 'svelte';
+
+  let blocklyRef;
+  let pendingInitTimer;
+
+  function requestBlocksFromIframe() {
+    blocklyRef?.sendMessage({ type: 'get-blocks' });
+  }
+
+  function loadBlocksToIframe(blocks) {
+    blocklyRef?.sendMessage({ type: 'load-blocks', data: { blocks } });
+  }
+
+  function handleBlocklyReady() {
+    if ($activeFile && $currentLanguage === 'blockly') {
+      try {
+        const maybeBlocks = $activeFile?.content
+          ? JSON.parse($activeFile.content)
+          : null;
+        if (maybeBlocks) {
+          loadBlocksToIframe(maybeBlocks);
+        }
+      } catch {}
+    }
+  }
+
+  function handleWindowMessage(event) {
+    const { type, data } = event.data || {};
+    if (
+      type === 'blocks-data' &&
+      $activeFile &&
+      $currentLanguage === 'blockly'
+    ) {
+      try {
+        const serialized = JSON.stringify(data.blocks);
+        fileActions.updateFileContent($activeFile.id, serialized);
+      } catch {}
+    }
+  }
+
+  // 监听 window 的消息
+  if (typeof window !== 'undefined') {
+    window.addEventListener('message', handleWindowMessage);
+  }
+
+  onDestroy(() => {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('message', handleWindowMessage);
+    }
+    if (pendingInitTimer) {
+      clearTimeout(pendingInitTimer);
+    }
+  });
 
   function closeFile(file) {
     fileActions.closeFile(file);
@@ -80,6 +135,11 @@
     {#if $activeFile}
       {#if $activeFile.type === 'settings'}
         <SettingsPanel />
+      {:else if $currentLanguage === 'blockly'}
+        <BlocklyWorkspace
+          bind:this={blocklyRef}
+          on:ready={handleBlocklyReady}
+        />
       {:else}
         <CodeEditor file={$activeFile} />
       {/if}

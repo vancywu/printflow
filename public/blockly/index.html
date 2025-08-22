@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    #blocklyDiv {
+      height: 100vh;
+      width: 100vw;
+    }
+
+    :focus {
+      outline: none !important;
+    }
+
+    *:focus {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+
+    button::-moz-focus-inner {
+      border: 0;
+    }
+  </style>
+  </style>
+  <script src="/node_modules/blockly/blockly_compressed.js"></script>
+  <script src="/node_modules/blockly/blocks_compressed.js"></script>
+  <script src="/node_modules/blockly/msg/zh-hans.js"></script>
+  <script src="/node_modules/blockly/python_compressed.js"></script>
+</head>
+
+<body>
+  <div id="blocklyDiv"></div>
+
+  <xml id="toolbox">
+    <category name="基础">
+      <category name="逻辑" colour="210">
+        <block type="controls_if"></block>
+        <block type="controls_if">
+          <mutation else="1"></mutation>
+        </block>
+        <block type="controls_if">
+          <mutation elseif="1" else="1"></mutation>
+        </block>
+        <block type="logic_compare"></block>
+        <block type="logic_operation"></block>
+        <block type="logic_negate"></block>
+        <block type="logic_boolean"></block>
+        <block type="logic_null"></block>
+        <block type="logic_ternary"></block>
+      </category>
+    </category>
+  </xml>
+
+  <script>
+    let workspace;
+
+    function initWorkspace() {
+      workspace = Blockly.inject(document.getElementById('blocklyDiv'), {
+        toolbox: document.getElementById('toolbox'),
+        media: '/node_modules/blockly/media/',
+        grid: { spacing: 20, length: 3, colour: '#ccc', snap: true },
+        zoom: { controls: true, wheel: true, startScale: 1.0, maxScale: 3, minScale: 0.3, scaleSpeed: 1.2 },
+        trashcan: true
+      });
+
+      // 变更通知父页面
+      workspace.addChangeListener((event) => {
+        if (event.type !== Blockly.Events.FINISHED_LOADING) {
+          window.parent.postMessage({ type: 'blockly-change' }, '*');
+        }
+      });
+
+      // 首次准备好
+      window.parent.postMessage({ type: 'blockly-ready' }, '*');
+    }
+
+    // 接收父页面的指令
+    window.addEventListener('message', (event) => {
+      const { type, data } = event.data || {};
+      if (type === 'load-blocks' && workspace && data?.blocks) {
+        try {
+          workspace.clear();
+          Blockly.serialization.workspaces.load(data.blocks, workspace);
+        } catch (e) {
+          console.error('加载 blocks 失败:', e);
+        }
+      }
+      if (type === 'get-blocks' && workspace) {
+        const blocksData = Blockly.serialization.workspaces.save(workspace);
+        window.parent.postMessage({ type: 'blocks-data', data: { blocks: blocksData } }, '*');
+      }
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initWorkspace);
+    } else {
+      initWorkspace();
+    }
+  </script>
+</body>
+
+</html>
