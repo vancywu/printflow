@@ -75,7 +75,7 @@
         // 提示用户重新打开项目
         const shouldReopen = await dialog.confirm(
           result.message +
-            '\n\n由于安全限制，需要重新选择项目目录。\n确认后将打开文件选择器，请选择相同的项目目录。',
+            '\n\n由于安全限制，需要重新选择项目目录。\n确认后将打开文件选择器。',
           '恢复项目',
           '重新选择',
           '跳过',
@@ -89,16 +89,16 @@
             );
             if (openResult.success) {
               if (openResult.isExpectedProject) {
-                await dialog.success(openResult.message);
+                console.log('项目已恢复:', openResult.message);
               } else {
-                await dialog.warning(openResult.message);
+                console.log('项目已恢复:', openResult.message);
               }
             } else {
               await dialog.error('重新打开项目失败: ' + openResult.message);
             }
           } catch (error) {
-            // 用户取消了文件选择器或其他错误
-            console.log('用户取消了项目恢复或发生错误:', error);
+            // 发生错误
+            console.log('发生错误:', error);
           }
         }
       }

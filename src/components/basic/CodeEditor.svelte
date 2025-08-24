@@ -11,6 +11,7 @@
     dialog,
     currentLanguage,
     getLanguageFromFileName,
+    sidebarWidth,
   } from '../../core/stores/index.js';
 
   export let file;
@@ -35,6 +36,16 @@
     // 如果编辑器已初始化且有活动文件，更新语言模式
     if (editor && monaco && file) {
       updateEditorLanguage(language);
+    }
+  });
+
+  // 订阅侧边栏宽度变化，触发编辑器重新布局
+  sidebarWidth.subscribe(() => {
+    if (editor) {
+      // 使用微任务延迟，确保DOM已更新
+      setTimeout(() => {
+        editor.layout();
+      }, 50);
     }
   });
 

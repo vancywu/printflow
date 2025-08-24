@@ -199,7 +199,7 @@
   async function newProject() {
     const result = await projectActions.newProject();
     if (result.success) {
-      await dialog.success(result.message);
+      console.log(result.message);
     } else {
       await dialog.error(result.message);
     }
@@ -208,7 +208,7 @@
   async function openProject() {
     const result = await projectActions.openProject();
     if (result.success) {
-      await dialog.success(result.message);
+      console.log(result.message);
     } else {
       await dialog.error(result.message);
     }
@@ -248,7 +248,7 @@
 
       const result = await projectActions.createFolder('', trimmedName);
       if (result.success) {
-        await dialog.success(result.message);
+        console.log(result.message);
       } else {
         await dialog.error('创建文件夹失败: ' + result.message);
       }
@@ -319,7 +319,7 @@
         if ($activeFile.handle) {
           const result = await fileActions.saveFileToLocal($activeFile);
           if (result.success) {
-            await dialog.success('文件已保存到本地!');
+            console.log('文件已保存到本地!');
           } else {
             await dialog.error('保存失败: ' + result.message);
           }
@@ -337,12 +337,12 @@
             if (saveToProject) {
               // 保存到项目内存树
               fileActions.saveFileToTree($activeFile);
-              await dialog.success('文件已保存到项目!');
+              console.log('文件已保存到项目!');
             } else {
               // 选择保存位置
               const result = await fileActions.saveNewFile($activeFile);
               if (result.success) {
-                await dialog.success(result.message);
+                console.log(result.message);
               } else {
                 await dialog.error('保存失败: ' + result.message);
               }
@@ -355,7 +355,7 @@
         else if ($activeFile.isNew) {
           const result = await fileActions.saveNewFile($activeFile);
           if (result.success) {
-            await dialog.success(result.message);
+            console.log(result.message);
           } else {
             await dialog.error('保存失败: ' + result.message);
           }
@@ -363,7 +363,7 @@
         // 其他情况保存到内存
         else {
           fileActions.saveFileToTree($activeFile);
-          await dialog.success('文件已保存!');
+          console.log('文件已保存!');
         }
       } catch (error) {
         console.error('保存文件时发生错误:', error);
@@ -384,7 +384,6 @@
           // 注意：在实际应用中不建议使用eval，这里仅作演示
           const result = eval($activeFile.content);
           console.log('执行结果:', result);
-          await dialog.success('代码执行完成，请查看控制台输出');
         } catch (error) {
           console.error('代码执行错误:', error);
           await dialog.error('代码执行出错: ' + error.message);
@@ -414,7 +413,7 @@
       if (confirmClose) {
         const result = await projectActions.closeProject();
         if (result.success) {
-          await dialog.success(result.message);
+          console.log(result.message);
         } else {
           await dialog.error('关闭项目失败: ' + result.message);
         }

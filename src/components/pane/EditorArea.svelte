@@ -23,19 +23,82 @@
   let blocklyRef;
   let pendingInitTimer;
   let blocklyReady = false;
+  let lastLoadedFileId = null; // 跟踪最后加载的文件ID
+
+  // 加载状态管理
+  let isLoading = false;
+  let loadingText = '加载中...';
+  let editorReady = false;
+  let currentEditorType = null;
+
+  // 工作暂存机制 - 存储未保存的工作区内容
+  const workspaceTemporaryStorage = new Map(); // fileId -> {content, timestamp}
+  let isLoadingFromTemp = false; // 标记是否正在从暂存加载，避免递归暂存
 
   // 检查是否是 .bly 文件
   function isBlyFile(fileName) {
     return fileName && fileName.toLowerCase().endsWith('.bly');
   }
 
+  // 获取当前编辑器类型
+  function getCurrentEditorType() {
+    if (!$activeFile) return null;
+    if ($activeFile.type === 'settings') return 'settings';
+    if ($currentLanguage === 'blockly') return 'blockly';
+    return 'code';
+  }
+
+  // 设置加载状态
+  function setLoadingState(type, text = '加载中...') {
+    const newType = getCurrentEditorType();
+    if (newType !== currentEditorType) {
+      isLoading = true;
+      loadingText = text;
+      editorReady = false;
+      currentEditorType = newType;
+
+      // 自动在延迟后设置为准备状态（防止无限加载）
+      setTimeout(() => {
+        if (currentEditorType === newType) {
+          setEditorReady();
+        }
+      }, 3000);
+    }
+  }
+
+  // 设置编辑器准备完成
+  function setEditorReady() {
+    editorReady = true;
+    isLoading = false;
+  }
+
   // 尝试加载数据到 Blockly 工作区
-  function tryLoadDataToBlockly() {
+  function tryLoadDataToBlockly(forceReload = false) {
     if (!blocklyReady || !$activeFile || $currentLanguage !== 'blockly') {
       return;
     }
 
+    // 检查是否需要重新加载（文件切换或强制重新加载）
+    const needsReload = forceReload || lastLoadedFileId !== $activeFile.id;
+
+    if (!needsReload) {
+      return; // 如果是同一个文件且不是强制重新加载，跳过
+    }
+
+    isLoadingFromTemp = true; // 设置标记，避免在加载过程中触发暂存
+
     try {
+      // 首先检查是否有暂存的工作区内容
+      const tempData = workspaceTemporaryStorage.get($activeFile.id);
+      if (tempData && tempData.content) {
+        console.log('从暂存加载工作区内容:', $activeFile.name);
+        loadBlocksToIframe(tempData.content);
+        lastLoadedFileId = $activeFile.id;
+        isLoadingFromTemp = false;
+        return;
+      }
+
+      // 如果没有暂存内容，从文件内容加载
       const content = $activeFile?.content;
       if (content) {
         const parsedContent = JSON.parse(content);
@@ -47,13 +110,21 @@
         ) {
           if (parsedContent.workspace) {
             loadBlocksToIframe(parsedContent.workspace);
+            lastLoadedFileId = $activeFile.id; // 更新最后加载的文件ID
           }
         } else {
           loadBlocksToIframe(parsedContent);
+          lastLoadedFileId = $activeFile.id; // 更新最后加载的文件ID
         }
+      } else {
+        // 空文件，清空工作区
+        loadBlocksToIframe({});
+        lastLoadedFileId = $activeFile.id;
       }
     } catch (error) {
       console.error('解析 Blockly 文件内容失败:', error);
+    } finally {
+      isLoadingFromTemp = false; // 无论如何都要重置标记
     }
   }
 
@@ -63,8 +134,32 @@
     setTimeout(() => tryLoadDataToBlockly(), 100);
   }
 
+  // 专门监听活动文件变化，确保文件切换时重新加载
+  $: if ($activeFile) {
+    // 重置文件跟踪，确保下次 tryLoadDataToBlockly 会重新加载
+    if (
+      lastLoadedFileId !== $activeFile.id &&
+      $currentLanguage === 'blockly' &&
+      blocklyReady
+    ) {
+      setTimeout(() => tryLoadDataToBlockly(true), 150); // 强制重新加载
+    }
+  }
+
+  // 当语言切换时，重置文件跟踪状态
+  $: if ($currentLanguage !== 'blockly') {
+    lastLoadedFileId = null;
+  }
+
   function requestBlocksFromIframe() {
     blocklyRef?.sendMessage({ type: 'get-blocks' });
+  }
+
+  // 强制刷新当前Blockly工作区内容
+  export function refreshBlocklyWorkspace() {
+    if ($activeFile && $currentLanguage === 'blockly' && blocklyReady) {
+      tryLoadDataToBlockly(true);
+    }
   }
 
   function loadBlocksToIframe(blocks) {
@@ -83,14 +178,52 @@
   function handleBlocklyReady() {
     blocklyReady = true;
 
-    // 延迟确保Blockly完全初始化
+    // 延迟确保Blockly完全初始化，并强制重新加载
     setTimeout(() => {
-      tryLoadDataToBlockly();
-    }, 200);
+      tryLoadDataToBlockly(true); // 强制重新加载，因为工作区刚刚初始化
+      // Blockly 准备完成，设置编辑器准备状态
+      if (getCurrentEditorType() === 'blockly') {
+        setEditorReady();
+      }
+    }, 100);
   }
 
   function handleWindowMessage(event) {
     const { type, data } = event.data || {};
+
+    // 处理Blockly工作区变化事件，进行工作暂存
+    if (
+      type === 'blockly-change' &&
+      $activeFile &&
+      $currentLanguage === 'blockly' &&
+      !isLoadingFromTemp
+    ) {
+      // 延迟请求当前工作区内容进行暂存
+      setTimeout(() => {
+        if (blocklyRef && $activeFile) {
+          blocklyRef.sendMessage({ type: 'get-blocks-for-temp' });
+        }
+      }, 300); // 延迟300ms，避免频繁触发
+    }
+
+    // 处理获取到的blocks数据用于暂存
+    if (
+      type === 'blocks-data-temp' &&
+      $activeFile &&
+      $currentLanguage === 'blockly'
+    ) {
+      try {
+        // 暂存当前工作区内容
+        workspaceTemporaryStorage.set($activeFile.id, {
+          content: data.blocks,
+          timestamp: Date.now(),
+        });
+        console.log('暂存工作区内容:', $activeFile.name);
+      } catch (error) {
+        console.error('暂存工作区内容失败:', error);
+      }
+    }
+
     if (
       type === 'blocks-data' &&
       $activeFile &&
@@ -143,6 +276,10 @@
         }
 
         fileActions.updateFileContent($activeFile.id, contentToSave);
+
+        // 文件内容更新后，清除对应的暂存内容
+        workspaceTemporaryStorage.delete($activeFile.id);
+        console.log('文件已保存，清除暂存内容:', $activeFile.name);
       } catch (error) {
         console.error('更新 Blockly 文件内容失败:', error);
       }
@@ -162,11 +299,53 @@
       clearTimeout(pendingInitTimer);
     }
     blocklyReady = false;
+    lastLoadedFileId = null; // 重置文件跟踪
+    workspaceTemporaryStorage.clear(); // 清理所有暂存数据
   });
 
   // 当语言切换时重置Blockly准备状态
   $: if ($currentLanguage !== 'blockly') {
     blocklyReady = false;
+  }
+
+  // 监听编辑器类型变化，设置加载状态
+  $: if ($activeFile) {
+    const newEditorType = getCurrentEditorType();
+    if (newEditorType !== currentEditorType) {
+      switch (newEditorType) {
+        case 'settings':
+          setLoadingState('settings', '正在加载设置面板...');
+          // 设置面板加载较快，短延迟后设置为准备状态
+          setTimeout(() => {
+            if (getCurrentEditorType() === 'settings') {
+              setEditorReady();
+            }
+          }, 100);
+          break;
+        case 'blockly':
+          setLoadingState('blockly', '正在加载 Blockly 工作区...');
+          // Blockly的准备状态由 handleBlocklyReady 处理
+          break;
+        case 'code':
+          setLoadingState('code', '正在加载代码编辑器...');
+          // 代码编辑器加载较快，短延迟后设置为准备状态
+          setTimeout(() => {
+            if (getCurrentEditorType() === 'code') {
+              setEditorReady();
+            }
+          }, 100);
+          break;
+        default:
+          setEditorReady();
+      }
+    }
+  }
+
+  // 当没有活动文件时，清除加载状态
+  $: if (!$activeFile) {
+    isLoading = false;
+    editorReady = false;
+    currentEditorType = null;
   }
 
   function closeFile(file) {
@@ -232,16 +411,29 @@
 
   <div class="editor-container">
     {#if $activeFile}
-      {#if $activeFile.type === 'settings'}
-        <SettingsPanel />
-      {:else if $currentLanguage === 'blockly'}
-        <BlocklyWorkspace
-          bind:this={blocklyRef}
-          on:ready={handleBlocklyReady}
-        />
-      {:else}
-        <CodeEditor file={$activeFile} />
+      <!-- 加载动画覆盖层 -->
+      {#if isLoading && !editorReady}
+        <div class="loading-overlay">
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+            <div class="loading-text">{loadingText}</div>
+          </div>
+        </div>
       {/if}
+
+      <!-- 编辑器内容 -->
+      <div class="editor-content" class:loading={isLoading && !editorReady}>
+        {#if $activeFile.type === 'settings'}
+          <SettingsPanel />
+        {:else if $currentLanguage === 'blockly'}
+          <BlocklyWorkspace
+            bind:this={blocklyRef}
+            on:ready={handleBlocklyReady}
+          />
+        {:else}
+          <CodeEditor file={$activeFile} />
+        {/if}
+      </div>
     {/if}
   </div>
 {:else}
@@ -302,6 +494,63 @@
   .editor-container {
     flex: 1;
     overflow: hidden;
+    position: relative;
+  }
+
+  .editor-content {
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.1s ease-in-out;
+  }
+
+  .editor-content.loading {
+    opacity: 0.5;
+  }
+
+  .loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(var(--theme-background-rgb, 30, 30, 30), 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(2px);
+  }
+
+  .loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--theme-border);
+    border-top: 3px solid var(--theme-accent, #007acc);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  .loading-text {
+    color: rgb(176, 176, 176);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
   }
 
   .welcome-screen {

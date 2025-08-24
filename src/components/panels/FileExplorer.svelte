@@ -307,7 +307,7 @@
 
     try {
       const fileName = await dialog.prompt(
-        `${locationText}请输入文件名:`,
+        `请输入文件名:`,
         '',
         '创建文件',
         '文件名',

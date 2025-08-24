@@ -65,6 +65,12 @@ window.addEventListener('message', (event) => {
     window.parent.postMessage({ type: 'blocks-data', data: { blocks: blocksData } }, '*');
   }
 
+  // 获取blocks数据用于暂存
+  if (type === 'get-blocks-for-temp' && workspace) {
+    const blocksData = Blockly.serialization.workspaces.save(workspace);
+    window.parent.postMessage({ type: 'blocks-data-temp', data: { blocks: blocksData } }, '*');
+  }
+
   // 导出为.bly文件
   if (type === 'export-bly' && workspace) {
     try {

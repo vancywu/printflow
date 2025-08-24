@@ -15,7 +15,7 @@
   import GitPanel from '../panels/GitPanel.svelte';
   import DebugPanel from '../panels/RunPanel.svelte';
   import ExtensionsPanel from '../panels/ExtensionsPanel.svelte';
-  import { getContext } from 'svelte';
+  import { getContext, onDestroy } from 'svelte';
   import {
     openFiles,
     activeFile,
@@ -71,6 +71,7 @@
 
   // 拖拽调整面板宽度
   let isResizing = false;
+  let dragOverlay;
 
   function startResize(e) {
     isResizing = true;
@@ -78,6 +79,20 @@
     // 防止文本选择和默认拖拽行为
     document.body.style.userSelect = 'none';
     document.body.style.cursor = 'col-resize';
+
+    // 创建拖拽遮罩层，防止iframe捕获鼠标事件
+    dragOverlay = document.createElement('div');
+    dragOverlay.style.cssText = `
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9999;
+      cursor: col-resize;
+      background: transparent;
+    `;
+    document.body.appendChild(dragOverlay);
 
     document.addEventListener('mousemove', handleResize);
     document.addEventListener('mouseup', stopResize);
@@ -104,9 +119,22 @@
     document.body.style.userSelect = '';
     document.body.style.cursor = '';
 
+    // 移除拖拽遮罩层
+    if (dragOverlay && dragOverlay.parentNode) {
+      dragOverlay.parentNode.removeChild(dragOverlay);
+      dragOverlay = null;
+    }
+
     document.removeEventListener('mousemove', handleResize);
     document.removeEventListener('mouseup', stopResize);
   }
+
+  // 组件销毁时清理拖拽状态
+  onDestroy(() => {
+    if (isResizing) {
+      stopResize();
+    }
+  });
 </script>
 
 <div class="function-sidebar">
