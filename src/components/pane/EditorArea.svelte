@@ -22,26 +22,71 @@
 
   let blocklyRef;
   let pendingInitTimer;
+  let blocklyReady = false;
+
+  // 检查是否是 .bly 文件
+  function isBlyFile(fileName) {
+    return fileName && fileName.toLowerCase().endsWith('.bly');
+  }
+
+  // 尝试加载数据到 Blockly 工作区
+  function tryLoadDataToBlockly() {
+    if (!blocklyReady || !$activeFile || $currentLanguage !== 'blockly') {
+      return;
+    }
+
+    try {
+      const content = $activeFile?.content;
+      if (content) {
+        const parsedContent = JSON.parse(content);
+
+        // 检查是否是 .bly 文件格式
+        if (
+          isBlyFile($activeFile.name) &&
+          parsedContent.type === 'blockly-workspace'
+        ) {
+          if (parsedContent.workspace) {
+            loadBlocksToIframe(parsedContent.workspace);
+          }
+        } else {
+          loadBlocksToIframe(parsedContent);
+        }
+      }
+    } catch (error) {
+      console.error('解析 Blockly 文件内容失败:', error);
+    }
+  }
+
+  // 响应式加载：当文件或语言变化时尝试加载
+  $: if ($activeFile && $currentLanguage === 'blockly' && blocklyReady) {
+    // 使用微任务延迟，确保状态更新完成
+    setTimeout(() => tryLoadDataToBlockly(), 100);
+  }
 
   function requestBlocksFromIframe() {
     blocklyRef?.sendMessage({ type: 'get-blocks' });
   }
 
   function loadBlocksToIframe(blocks) {
-    blocklyRef?.sendMessage({ type: 'load-blocks', data: { blocks } });
+    if (!blocklyRef) {
+      console.error('Blockly引用不存在，无法发送数据');
+      return;
+    }
+
+    try {
+      blocklyRef.sendMessage({ type: 'load-blocks', data: { blocks } });
+    } catch (error) {
+      console.error('发送数据到iframe失败:', error);
+    }
   }
 
   function handleBlocklyReady() {
-    if ($activeFile && $currentLanguage === 'blockly') {
-      try {
-        const maybeBlocks = $activeFile?.content
-          ? JSON.parse($activeFile.content)
-          : null;
-        if (maybeBlocks) {
-          loadBlocksToIframe(maybeBlocks);
-        }
-      } catch {}
-    }
+    blocklyReady = true;
+
+    // 延迟确保Blockly完全初始化
+    setTimeout(() => {
+      tryLoadDataToBlockly();
+    }, 200);
   }
 
   function handleWindowMessage(event) {
@@ -52,9 +97,55 @@
       $currentLanguage === 'blockly'
     ) {
       try {
-        const serialized = JSON.stringify(data.blocks);
-        fileActions.updateFileContent($activeFile.id, serialized);
-      } catch {}
+        let contentToSave;
+
+        // 检查是否是 .bly 文件
+        if (isBlyFile($activeFile.name)) {
+          // 构建完整的 .bly 文件结构
+          let existingMetadata = {};
+
+          // 尝试从现有内容中提取元数据
+          try {
+            const existingContent = JSON.parse($activeFile.content || '{}');
+            if (existingContent.metadata) {
+              existingMetadata = existingContent.metadata;
+              // 更新修改时间
+              existingMetadata.modifiedAt = new Date().toISOString();
+            }
+          } catch {
+            // 如果解析失败，使用默认元数据
+          }
+
+          // 如果没有现有元数据，创建默认元数据
+          if (!existingMetadata.name) {
+            existingMetadata = {
+              name: $activeFile.name.replace('.bly', '') || '未命名项目',
+              description: '',
+              createdAt: new Date().toISOString(),
+              modifiedAt: new Date().toISOString(),
+              author: '',
+              tags: [],
+              blocklyVersion: 'unknown',
+            };
+          }
+
+          const blyData = {
+            version: '1.0',
+            type: 'blockly-workspace',
+            metadata: existingMetadata,
+            workspace: data.blocks,
+          };
+
+          contentToSave = JSON.stringify(blyData, null, 2);
+        } else {
+          // 普通的 Blockly 数据格式
+          contentToSave = JSON.stringify(data.blocks);
+        }
+
+        fileActions.updateFileContent($activeFile.id, contentToSave);
+      } catch (error) {
+        console.error('更新 Blockly 文件内容失败:', error);
+      }
     }
   }
 
@@ -70,7 +161,13 @@
     if (pendingInitTimer) {
       clearTimeout(pendingInitTimer);
     }
+    blocklyReady = false;
   });
+
+  // 当语言切换时重置Blockly准备状态
+  $: if ($currentLanguage !== 'blockly') {
+    blocklyReady = false;
+  }
 
   function closeFile(file) {
     fileActions.closeFile(file);
@@ -96,6 +193,8 @@
         return Palette;
       case 'md':
         return FileEdit;
+      case 'bly':
+        return Globe;
       default:
         return FileText;
     }

@@ -12,7 +12,7 @@
     FolderOpen,
     FolderX,
   } from 'lucide-svelte';
-  import { getContext, onMount } from 'svelte';
+  import { getContext, onMount, onDestroy } from 'svelte';
 
   export let toggleSidebar;
   /** @type {((fn: () => void) => void) | null} */
@@ -27,9 +27,60 @@
     projectActions,
     hasProject,
     dialog,
+    currentLanguage,
   } from '../../core/stores/index.js';
 
   let fileCounter = 1;
+
+  // .bly 文件保存相关状态
+  let isSavingBlyFile = false;
+  let savePromiseResolve = null;
+
+  // 检查是否是 .bly 文件
+  function isBlyFile(fileName) {
+    return fileName && fileName.toLowerCase().endsWith('.bly');
+  }
+
+  // 监听来自 Blockly iframe 的消息
+  if (typeof window !== 'undefined') {
+    window.addEventListener('message', handleBlocklyMessage);
+  }
+
+  function handleBlocklyMessage(event) {
+    const { type, data } = event.data || {};
+
+    // 处理保存时的 blocks-data 响应
+    if (type === 'blocks-data' && isSavingBlyFile && savePromiseResolve) {
+      isSavingBlyFile = false;
+      savePromiseResolve(data.blocks);
+      savePromiseResolve = null;
+    }
+  }
+
+  // 从 Blockly iframe 获取工作区数据
+  function getBlocklyWorkspaceData() {
+    return new Promise(resolve => {
+      isSavingBlyFile = true;
+      savePromiseResolve = resolve;
+
+      // 向所有 iframe 发送获取数据的消息
+      const iframes = document.querySelectorAll('iframe');
+      iframes.forEach(iframe => {
+        if (iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: 'get-blocks' }, '*');
+        }
+      });
+
+      // 设置超时，避免永久等待
+      setTimeout(() => {
+        if (isSavingBlyFile) {
+          isSavingBlyFile = false;
+          savePromiseResolve = null;
+          resolve(null);
+        }
+      }, 5000);
+    });
+  }
 
   // 菜单状态管理
   let openMenus = {
@@ -131,6 +182,13 @@
     }
   });
 
+  // 组件销毁时清理事件监听器
+  onDestroy(() => {
+    if (typeof window !== 'undefined') {
+      window.removeEventListener('message', handleBlocklyMessage);
+    }
+  });
+
   function executeAction(action) {
     if (action) {
       action();
@@ -205,6 +263,58 @@
       console.log('保存文件:', $activeFile.name);
 
       try {
+        // 特殊处理 .bly 文件：需要先从 Blockly iframe 获取最新数据
+        if (isBlyFile($activeFile.name) && $currentLanguage === 'blockly') {
+          console.log('正在从 Blockly 工作区获取最新数据...');
+
+          const workspaceData = await getBlocklyWorkspaceData();
+          if (workspaceData) {
+            // 构建 .bly 文件内容
+            let existingMetadata = {};
+
+            // 尝试从现有内容中提取元数据
+            try {
+              const existingContent = JSON.parse($activeFile.content || '{}');
+              if (existingContent.metadata) {
+                existingMetadata = existingContent.metadata;
+                // 更新修改时间
+                existingMetadata.modifiedAt = new Date().toISOString();
+              }
+            } catch {
+              // 如果解析失败，使用默认元数据
+            }
+
+            // 如果没有现有元数据，创建默认元数据
+            if (!existingMetadata.name) {
+              existingMetadata = {
+                name: $activeFile.name.replace('.bly', '') || '未命名项目',
+                description: '',
+                createdAt: new Date().toISOString(),
+                modifiedAt: new Date().toISOString(),
+                author: '',
+                tags: [],
+                blocklyVersion: 'unknown',
+              };
+            }
+
+            const blyData = {
+              version: '1.0',
+              type: 'blockly-workspace',
+              metadata: existingMetadata,
+              workspace: workspaceData,
+            };
+
+            // 更新文件内容
+            const updatedContent = JSON.stringify(blyData, null, 2);
+            fileActions.updateFileContent($activeFile.id, updatedContent);
+
+            console.log('Blockly 工作区数据已更新到文件');
+          } else {
+            console.warn('无法获取 Blockly 工作区数据，将保存当前文件内容');
+          }
+        }
+
+        // 继续正常的保存流程
         // 如果是项目文件，直接保存到本地
         if ($activeFile.handle) {
           const result = await fileActions.saveFileToLocal($activeFile);
@@ -311,7 +421,9 @@
       }
     } catch (error) {
       console.error('关闭项目时发生错误:', error);
-      await dialog.error('关闭项目时发生错误: ' + (error?.message || '用户取消或未知错误'));
+      await dialog.error(
+        '关闭项目时发生错误: ' + (error?.message || '用户取消或未知错误'),
+      );
     }
   }
 

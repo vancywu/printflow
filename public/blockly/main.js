@@ -42,17 +42,106 @@ async function initWorkspace() {
 // 接收父页面的指令
 window.addEventListener('message', (event) => {
   const { type, data } = event.data || {};
+
+  // 加载blocks数据
   if (type === 'load-blocks' && workspace && data?.blocks) {
     try {
+      // 清除当前工作区
       workspace.clear();
+
+      // 加载新的blocks数据
       Blockly.serialization.workspaces.load(data.blocks, workspace);
+
+      // 清理和更新工作区布局
+      workspace.cleanUp();
     } catch (e) {
       console.error('加载 blocks 失败:', e);
     }
   }
+
+  // 获取blocks数据
   if (type === 'get-blocks' && workspace) {
     const blocksData = Blockly.serialization.workspaces.save(workspace);
     window.parent.postMessage({ type: 'blocks-data', data: { blocks: blocksData } }, '*');
+  }
+
+  // 导出为.bly文件
+  if (type === 'export-bly' && workspace) {
+    try {
+      const metadata = data?.metadata || {};
+      const filename = data?.filename || 'blockly-project.bly';
+      const blyData = exportWorkspaceToBlyFile(workspace, metadata, filename);
+      window.parent.postMessage({
+        type: 'bly-exported',
+        data: { success: true, metadata: blyData.metadata }
+      }, '*');
+    } catch (error) {
+      window.parent.postMessage({
+        type: 'bly-exported',
+        data: { success: false, error: error.message }
+      }, '*');
+    }
+  }
+
+  // 加载.bly项目数据
+  if (type === 'load-bly-data' && workspace && data?.blyData) {
+    try {
+      if (validateBlyFile(data.blyData)) {
+        workspace.clear();
+        Blockly.serialization.workspaces.load(data.blyData.workspace, workspace);
+        workspace.cleanUp();
+        window.parent.postMessage({
+          type: 'bly-loaded',
+          data: {
+            success: true,
+            metadata: data.blyData.metadata,
+            version: data.blyData.version
+          }
+        }, '*');
+      } else {
+        throw new Error('无效的.bly文件格式');
+      }
+    } catch (error) {
+      window.parent.postMessage({
+        type: 'bly-loaded',
+        data: { success: false, error: error.message }
+      }, '*');
+    }
+  }
+
+  // 保存.bly项目到本地存储
+  if (type === 'save-bly-project' && workspace) {
+    try {
+      const key = data?.key || 'default-bly-project';
+      const metadata = data?.metadata || {};
+      const blyData = saveBlyProject(workspace, key, metadata);
+      window.parent.postMessage({
+        type: 'bly-project-saved',
+        data: { success: true, metadata: blyData.metadata }
+      }, '*');
+    } catch (error) {
+      window.parent.postMessage({
+        type: 'bly-project-saved',
+        data: { success: false, error: error.message }
+      }, '*');
+    }
+  }
+
+  // 从本地存储加载.bly项目
+  if (type === 'load-bly-project' && workspace) {
+    try {
+      const key = data?.key || 'default-bly-project';
+      const projectData = loadBlyProject(workspace, key);
+      window.parent.postMessage({
+        type: 'bly-project-loaded',
+        data: projectData || { success: false, error: '未找到保存的项目' }
+      }, '*');
+    } catch (error) {
+      window.parent.postMessage({
+        type: 'bly-project-loaded',
+        data: { success: false, error: error.message }
+      }, '*');
+    }
   }
 });
 

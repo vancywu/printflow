@@ -7,6 +7,7 @@ const CleanCSS = require('clean-css');
 
 const root = path.resolve(process.cwd(), 'dist', 'blockly');
 const libsDir = path.join(root, 'libs');
+const mediaDir = path.join(root, 'media');
 
 async function processFile(filePath) {
   if (filePath.endsWith('.js')) {
@@ -43,16 +44,21 @@ function isInLibs(p) {
   return !rel.startsWith('..') && !path.isAbsolute(rel);
 }
 
+function isInMedia(p) {
+  const rel = path.relative(mediaDir, p);
+  return !rel.startsWith('..') && !path.isAbsolute(rel);
+}
+
 async function walk(dir) {
   for (const name of fs.readdirSync(dir)) {
     const p = path.join(dir, name);
     const stat = fs.statSync(p);
     if (stat.isDirectory()) {
-      // 跳过 dist/blockly/libs 
-      if (isInLibs(p)) continue;
+      // 跳过 libs media
+      if (isInLibs(p) || isInMedia(p)) continue;
       await walk(p);
     } else {
-      if (isInLibs(p)) continue;
+      if (isInLibs(p) || isInMedia(p)) continue;
       await processFile(p);
     }
   }
