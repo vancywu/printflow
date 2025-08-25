@@ -1,0 +1,502 @@
+/**
+ * 编辑器管理器 - 管理所有编辑器实例的创建、销毁和切换
+ */
+
+import { writable } from 'svelte/store';
+
+class EditorManager {
+  constructor() {
+    // 存储所有编辑器实例的映射 fileId -> editorInstance
+    this.editors = new Map();
+
+    // 存储编辑器容器元素的映射 fileId -> containerElement
+    this.containers = new Map();
+
+    // 当前活动的编辑器ID
+    this.activeEditorId = writable(null);
+
+    // 编辑器类型枚举
+    this.EDITOR_TYPES = {
+      CODE: 'code',
+      BLOCKLY: 'blockly',
+      SETTINGS: 'settings'
+    };
+  }
+
+  /**
+   * 获取文件的编辑器类型
+   */
+  getEditorType(file, currentLanguage) {
+    if (!file) return null;
+    if (file.type === 'settings') return this.EDITOR_TYPES.SETTINGS;
+    if (currentLanguage === 'blockly') return this.EDITOR_TYPES.BLOCKLY;
+    return this.EDITOR_TYPES.CODE;
+  }
+
+  /**
+   * 检查是否是.bly文件
+   */
+  isBlyFile(fileName) {
+    return fileName && fileName.toLowerCase().endsWith('.bly');
+  }
+
+  /**
+   * 创建或获取编辑器实例
+   */
+  async getOrCreateEditor(file, currentLanguage, parentContainer) {
+    const editorType = this.getEditorType(file, currentLanguage);
+    const editorKey = `${file.id}_${editorType}`;
+
+    // 如果编辑器已存在，直接返回
+    if (this.editors.has(editorKey)) {
+      return {
+        instance: this.editors.get(editorKey),
+        container: this.containers.get(editorKey),
+        type: editorType,
+        isNew: false
+      };
+    }
+
+    // 创建新的编辑器容器
+    const container = document.createElement('div');
+    container.className = 'editor-instance';
+    container.style.cssText = `
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+    `;
+
+    parentContainer.appendChild(container);
+
+    let editorInstance = null;
+
+    try {
+      // 根据类型创建不同的编辑器实例
+      switch (editorType) {
+        case this.EDITOR_TYPES.CODE:
+          editorInstance = await this.createCodeEditor(container, file, currentLanguage);
+          break;
+        case this.EDITOR_TYPES.BLOCKLY:
+          editorInstance = await this.createBlocklyEditor(container, file);
+          break;
+        case this.EDITOR_TYPES.SETTINGS:
+          editorInstance = await this.createSettingsEditor(container);
+          break;
+        default:
+          throw new Error(`未知的编辑器类型: ${editorType}`);
+      }
+
+      // 存储编辑器实例和容器
+      this.editors.set(editorKey, editorInstance);
+      this.containers.set(editorKey, container);
+
+      console.log(`创建编辑器实例: ${file.name} (${editorType})`);
+
+      return {
+        instance: editorInstance,
+        container: container,
+        type: editorType,
+        isNew: true
+      };
+    } catch (error) {
+      console.error('创建编辑器失败:', error);
+      parentContainer.removeChild(container);
+      throw error;
+    }
+  }
+
+  /**
+   * 创建代码编辑器实例
+   */
+  async createCodeEditor(container, file, currentLanguage) {
+    // 动态导入Monaco Editor相关代码
+    const { default: loader } = await import('@monaco-editor/loader');
+    const { getEditorConfig } = await import('../services/editorConfig.js');
+
+    // 配置Monaco Editor
+    loader.config({
+      paths: {
+        vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs',
+      },
+    });
+
+    const monaco = await loader.init();
+    const editorConfig = getEditorConfig();
+
+    // 创建编辑器实例
+    const editor = monaco.editor.create(container, {
+      value: file.content || '',
+      language: currentLanguage,
+      ...editorConfig,
+    });
+
+    // 监听内容变化
+    let updateTimeout;
+    let isUpdatingFromExternal = false; // 防止循环更新的标记
+
+    editor.onDidChangeModelContent((event) => {
+      // 如果是外部更新导致的变化，忽略
+      if (isUpdatingFromExternal) {
+        return;
+      }
+
+      const value = editor.getValue();
+      if (file.content !== value) {
+        file.content = value;
+        // 使用防抖来避免频繁更新
+        clearTimeout(updateTimeout);
+        updateTimeout = setTimeout(async () => {
+          const { fileActions } = await import('../stores/index.js');
+          fileActions.updateFileContent(file.id, value);
+        }, 300);
+      }
+    });
+
+    // 返回编辑器实例包装对象
+    return {
+      type: this.EDITOR_TYPES.CODE,
+      instance: editor,
+      monaco: monaco,
+      file: file,
+
+      // 获取内容
+      getContent: () => editor.getValue(),
+
+      // 设置内容（防止循环更新）
+      setContent: (content) => {
+        isUpdatingFromExternal = true;
+        editor.setValue(content || '');
+        // 短暂延迟后重置标记
+        setTimeout(() => {
+          isUpdatingFromExternal = false;
+        }, 100);
+      },
+
+      // 更新语言
+      updateLanguage: (language) => {
+        isUpdatingFromExternal = true;
+        const currentModel = editor.getModel();
+        if (currentModel) {
+          const newModel = monaco.editor.createModel(
+            currentModel.getValue(),
+            language
+          );
+          editor.setModel(newModel);
+          currentModel.dispose();
+        }
+        // 短暂延迟后重置标记
+        setTimeout(() => {
+          isUpdatingFromExternal = false;
+        }, 100);
+      },
+
+      // 应用设置
+      applySettings: (settings) => {
+        const config = getEditorConfig(settings);
+        editor.updateOptions(config);
+      },
+
+      // 布局调整
+      layout: () => editor.layout(),
+
+      // 销毁
+      dispose: () => {
+        clearTimeout(updateTimeout);
+        editor.dispose();
+      }
+    };
+  }
+
+  /**
+   * 创建Blockly编辑器实例
+   */
+  async createBlocklyEditor(container, file) {
+    // 在初始化期间确保容器具有可测量尺寸（避免 0x0 导致的文字上移/布局错位）
+    const prevDisplay = container.style.display;
+    const prevVisibility = container.style.visibility;
+    container.style.display = 'block';
+    container.style.visibility = 'hidden';
+
+    // 创建iframe容器
+    const iframe = document.createElement('iframe');
+    iframe.src = '/blockly/index.html';
+    iframe.style.cssText = `
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: white;
+      display: block;
+    `;
+
+    container.appendChild(iframe);
+
+    // 等待iframe加载完成
+    await new Promise((resolve, reject) => {
+      iframe.onload = resolve;
+      iframe.onerror = reject;
+
+      // 设置超时
+      setTimeout(() => reject(new Error('Blockly iframe加载超时')), 10000);
+    });
+
+    // 等待Blockly初始化完成
+    await new Promise((resolve) => {
+      const handleMessage = (event) => {
+        if (event.source === iframe.contentWindow &&
+          event.data?.type === 'blockly-ready') {
+          window.removeEventListener('message', handleMessage);
+          // 延迟解析以确保Blockly完全渲染
+          setTimeout(resolve, 200);
+        }
+      };
+      window.addEventListener('message', handleMessage);
+    });
+
+    // 加载文件内容到工作区
+    await this.loadBlocklyContent(iframe, file);
+
+    // 还原容器的可见性与显示属性（避免一直保持 hidden 而显示为空白）
+    try {
+      container.style.visibility = prevVisibility || 'visible';
+      container.style.display = prevDisplay || '';
+    } catch { }
+
+    // 返回Blockly编辑器实例包装对象
+    return {
+      type: this.EDITOR_TYPES.BLOCKLY,
+      instance: iframe,
+      file: file,
+
+      // 获取工作区数据
+      getWorkspaceData: () => {
+        return new Promise((resolve) => {
+          const handleMessage = (event) => {
+            if (event.source === iframe.contentWindow &&
+              event.data?.type === 'blocks-data') {
+              window.removeEventListener('message', handleMessage);
+              resolve(event.data.data.blocks);
+            }
+          };
+          window.addEventListener('message', handleMessage);
+
+          // 请求工作区数据
+          iframe.contentWindow.postMessage({ type: 'get-blocks' }, '*');
+
+          // 设置超时
+          setTimeout(() => {
+            window.removeEventListener('message', handleMessage);
+            resolve(null);
+          }, 5000);
+        });
+      },
+
+      // 加载工作区数据
+      loadWorkspaceData: (data) => {
+        iframe.contentWindow.postMessage({
+          type: 'load-blocks',
+          data: { blocks: data }
+        }, '*');
+      },
+
+      // 清空工作区
+      clearWorkspace: () => {
+        iframe.contentWindow.postMessage({
+          type: 'load-blocks',
+          data: { blocks: {} }
+        }, '*');
+      },
+
+      // 触发布局更新
+      layout: () => {
+        // 向iframe发送重新布局的消息
+        iframe.contentWindow.postMessage({
+          type: 'resize-workspace'
+        }, '*');
+      },
+
+      // 销毁
+      dispose: () => {
+        container.removeChild(iframe);
+      }
+    };
+  }
+
+  /**
+   * 创建设置编辑器实例
+   */
+  async createSettingsEditor(container) {
+    // 设置编辑器是一个特殊的Svelte组件，这里只是占位
+    // 实际实现会在EditorArea中处理
+    return {
+      type: this.EDITOR_TYPES.SETTINGS,
+      instance: null,
+
+      dispose: () => {
+        // 设置面板不需要特殊销毁逻辑
+      }
+    };
+  }
+
+  /**
+   * 加载Blockly文件内容
+   */
+  async loadBlocklyContent(iframe, file) {
+    if (!file.content) {
+      // 空文件，加载空工作区
+      iframe.contentWindow.postMessage({
+        type: 'load-blocks',
+        data: { blocks: {} }
+      }, '*');
+      return;
+    }
+
+    try {
+      const parsedContent = JSON.parse(file.content);
+      let workspaceData;
+
+      // 检查是否是.bly文件格式
+      if (this.isBlyFile(file.name) &&
+        parsedContent.type === 'blockly-workspace') {
+        workspaceData = parsedContent.workspace || {};
+      } else {
+        workspaceData = parsedContent;
+      }
+
+      // 加载到工作区
+      iframe.contentWindow.postMessage({
+        type: 'load-blocks',
+        data: { blocks: workspaceData }
+      }, '*');
+    } catch (error) {
+      console.error('解析Blockly文件内容失败:', error);
+      // 加载空工作区
+      iframe.contentWindow.postMessage({
+        type: 'load-blocks',
+        data: { blocks: {} }
+      }, '*');
+    }
+  }
+
+  /**
+   * 切换到指定的编辑器
+   */
+  switchToEditor(file, currentLanguage) {
+    const editorType = this.getEditorType(file, currentLanguage);
+    const editorKey = `${file.id}_${editorType}`;
+
+    // 隐藏所有编辑器
+    this.containers.forEach((container) => {
+      container.style.display = 'none';
+    });
+
+    // 显示目标编辑器
+    const targetContainer = this.containers.get(editorKey);
+    if (targetContainer) {
+      targetContainer.style.display = 'block';
+
+      // 触发布局更新
+      const editor = this.editors.get(editorKey);
+      if (editor && editor.layout) {
+        setTimeout(() => editor.layout(), 50);
+      }
+    }
+
+    // 更新活动编辑器ID
+    this.activeEditorId.set(editorKey);
+  }
+
+  /**
+   * 获取指定文件的编辑器实例
+   */
+  getEditor(file, currentLanguage) {
+    const editorType = this.getEditorType(file, currentLanguage);
+    const editorKey = `${file.id}_${editorType}`;
+    return this.editors.get(editorKey);
+  }
+
+  /**
+   * 销毁指定文件的编辑器
+   */
+  destroyEditor(file, currentLanguage) {
+    const editorType = this.getEditorType(file, currentLanguage);
+    const editorKey = `${file.id}_${editorType}`;
+
+    const editor = this.editors.get(editorKey);
+    const container = this.containers.get(editorKey);
+
+    if (editor) {
+      editor.dispose();
+      this.editors.delete(editorKey);
+    }
+
+    if (container && container.parentNode) {
+      container.parentNode.removeChild(container);
+      this.containers.delete(editorKey);
+    }
+
+    console.log(`销毁编辑器实例: ${file.name} (${editorType})`);
+  }
+
+  /**
+   * 销毁所有编辑器实例
+   */
+  destroyAllEditors() {
+    this.editors.forEach((editor) => {
+      if (editor.dispose) {
+        editor.dispose();
+      }
+    });
+
+    this.containers.forEach((container) => {
+      if (container.parentNode) {
+        container.parentNode.removeChild(container);
+      }
+    });
+
+    this.editors.clear();
+    this.containers.clear();
+    this.activeEditorId.set(null);
+
+    console.log('销毁所有编辑器实例');
+  }
+
+  /**
+   * 清理关闭文件的编辑器
+   */
+  cleanupClosedFiles(openFileIds) {
+    const keysToDelete = [];
+
+    this.editors.forEach((editor, key) => {
+      const fileId = key.split('_')[0];
+      if (!openFileIds.includes(fileId)) {
+        keysToDelete.push(key);
+      }
+    });
+
+    keysToDelete.forEach(key => {
+      const editor = this.editors.get(key);
+      const container = this.containers.get(key);
+
+      if (editor && editor.dispose) {
+        editor.dispose();
+      }
+
+      if (container && container.parentNode) {
+        container.parentNode.removeChild(container);
+      }
+
+      this.editors.delete(key);
+      this.containers.delete(key);
+    });
+
+    if (keysToDelete.length > 0) {
+      console.log(`清理了 ${keysToDelete.length} 个已关闭文件的编辑器`);
+    }
+  }
+}
+
+// 创建全局编辑器管理器实例
+export const editorManager = new EditorManager();

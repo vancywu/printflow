@@ -32,54 +32,12 @@
 
   let fileCounter = 1;
 
-  // .bly 文件保存相关状态
-  let isSavingBlyFile = false;
-  let savePromiseResolve = null;
+  // 编辑器管理器
+  import { editorManager } from '../../core/services/editorManager.js';
 
   // 检查是否是 .bly 文件
   function isBlyFile(fileName) {
     return fileName && fileName.toLowerCase().endsWith('.bly');
-  }
-
-  // 监听来自 Blockly iframe 的消息
-  if (typeof window !== 'undefined') {
-    window.addEventListener('message', handleBlocklyMessage);
-  }
-
-  function handleBlocklyMessage(event) {
-    const { type, data } = event.data || {};
-
-    // 处理保存时的 blocks-data 响应
-    if (type === 'blocks-data' && isSavingBlyFile && savePromiseResolve) {
-      isSavingBlyFile = false;
-      savePromiseResolve(data.blocks);
-      savePromiseResolve = null;
-    }
-  }
-
-  // 从 Blockly iframe 获取工作区数据
-  function getBlocklyWorkspaceData() {
-    return new Promise(resolve => {
-      isSavingBlyFile = true;
-      savePromiseResolve = resolve;
-
-      // 向所有 iframe 发送获取数据的消息
-      const iframes = document.querySelectorAll('iframe');
-      iframes.forEach(iframe => {
-        if (iframe.contentWindow) {
-          iframe.contentWindow.postMessage({ type: 'get-blocks' }, '*');
-        }
-      });
-
-      // 设置超时，避免永久等待
-      setTimeout(() => {
-        if (isSavingBlyFile) {
-          isSavingBlyFile = false;
-          savePromiseResolve = null;
-          resolve(null);
-        }
-      }, 5000);
-    });
   }
 
   // 菜单状态管理
@@ -182,13 +140,6 @@
     }
   });
 
-  // 组件销毁时清理事件监听器
-  onDestroy(() => {
-    if (typeof window !== 'undefined') {
-      window.removeEventListener('message', handleBlocklyMessage);
-    }
-  });
-
   function executeAction(action) {
     if (action) {
       action();
@@ -259,118 +210,170 @@
   }
 
   async function saveFile() {
-    if ($activeFile) {
-      console.log('保存文件:', $activeFile.name);
+    if (!$activeFile) {
+      await dialog.warning('没有文件需要保存');
+      return;
+    }
 
+    console.log('保存文件:', $activeFile.name);
+
+    try {
+      // 获取当前活动的编辑器实例
+      const currentEditor = editorManager.getEditor(
+        $activeFile,
+        $currentLanguage,
+      );
+
+      // 根据编辑器类型获取最新内容
+      let updatedContent = $activeFile.content;
+
+      if (currentEditor) {
+        switch (currentEditor.type) {
+          case editorManager.EDITOR_TYPES.CODE:
+            // 代码编辑器：直接获取内容
+            updatedContent = currentEditor.getContent();
+            break;
+
+          case editorManager.EDITOR_TYPES.BLOCKLY:
+            // Blockly编辑器：获取工作区数据并格式化
+            const workspaceData = await currentEditor.getWorkspaceData();
+            if (workspaceData) {
+              updatedContent = await formatBlocklyContent(
+                $activeFile.name,
+                workspaceData,
+                $activeFile.content,
+              );
+            }
+            break;
+
+          case editorManager.EDITOR_TYPES.SETTINGS:
+            // 设置面板不需要保存
+            console.log('设置面板不需要保存操作');
+            return;
+
+          default:
+            console.warn('未知的编辑器类型，使用现有文件内容');
+        }
+      }
+
+      // 更新文件内容到store
+      if (updatedContent !== $activeFile.content) {
+        fileActions.updateFileContent($activeFile.id, updatedContent);
+      }
+
+      // 执行实际的文件保存操作
+      await performFileSave($activeFile);
+    } catch (error) {
+      console.error('保存文件时发生错误:', error);
+      await dialog.error('保存文件时发生错误: ' + error.message);
+    }
+  }
+
+  /**
+   * 格式化Blockly内容为适当的文件格式
+   */
+  async function formatBlocklyContent(
+    fileName,
+    workspaceData,
+    existingContent,
+  ) {
+    // 检查是否是.bly文件
+    if (isBlyFile(fileName)) {
+      // 构建.bly文件格式
+      let existingMetadata = {};
+
+      // 尝试从现有内容中提取元数据
       try {
-        // 特殊处理 .bly 文件：需要先从 Blockly iframe 获取最新数据
-        if (isBlyFile($activeFile.name) && $currentLanguage === 'blockly') {
-          console.log('正在从 Blockly 工作区获取最新数据...');
-
-          const workspaceData = await getBlocklyWorkspaceData();
-          if (workspaceData) {
-            // 构建 .bly 文件内容
-            let existingMetadata = {};
-
-            // 尝试从现有内容中提取元数据
-            try {
-              const existingContent = JSON.parse($activeFile.content || '{}');
-              if (existingContent.metadata) {
-                existingMetadata = existingContent.metadata;
-                // 更新修改时间
-                existingMetadata.modifiedAt = new Date().toISOString();
-              }
-            } catch {
-              // 如果解析失败，使用默认元数据
-            }
-
-            // 如果没有现有元数据，创建默认元数据
-            if (!existingMetadata.name) {
-              existingMetadata = {
-                name: $activeFile.name.replace('.bly', '') || '未命名项目',
-                description: '',
-                createdAt: new Date().toISOString(),
-                modifiedAt: new Date().toISOString(),
-                author: '',
-                tags: [],
-                blocklyVersion: 'unknown',
-              };
-            }
-
-            const blyData = {
-              version: '1.0',
-              type: 'blockly-workspace',
-              metadata: existingMetadata,
-              workspace: workspaceData,
-            };
-
-            // 更新文件内容
-            const updatedContent = JSON.stringify(blyData, null, 2);
-            fileActions.updateFileContent($activeFile.id, updatedContent);
-
-            console.log('Blockly 工作区数据已更新到文件');
-          } else {
-            console.warn('无法获取 Blockly 工作区数据，将保存当前文件内容');
-          }
+        const existingContentParsed = JSON.parse(existingContent || '{}');
+        if (existingContentParsed.metadata) {
+          existingMetadata = existingContentParsed.metadata;
+          // 更新修改时间
+          existingMetadata.modifiedAt = new Date().toISOString();
         }
+      } catch {
+        // 如果解析失败，使用默认元数据
+      }
 
-        // 继续正常的保存流程
-        // 如果是项目文件，直接保存到本地
-        if ($activeFile.handle) {
-          const result = await fileActions.saveFileToLocal($activeFile);
-          if (result.success) {
-            console.log('文件已保存到本地!');
-          } else {
-            await dialog.error('保存失败: ' + result.message);
-          }
-        }
-        // 如果是新文件且有打开的项目，提示是否保存到项目
-        else if ($activeFile.isNew && $hasProject) {
-          try {
-            const saveToProject = await dialog.confirm(
-              '是否将文件保存到当前项目中？\n点击"确定"保存到项目，点击"取消"选择其他位置。',
-              '保存文件',
-              '保存到项目',
-              '选择位置',
-            );
+      // 如果没有现有元数据，创建默认元数据
+      if (!existingMetadata.name) {
+        existingMetadata = {
+          name: fileName.replace('.bly', '') || '未命名项目',
+          description: '',
+          createdAt: new Date().toISOString(),
+          modifiedAt: new Date().toISOString(),
+          author: '',
+          tags: [],
+          blocklyVersion: 'unknown',
+        };
+      }
 
-            if (saveToProject) {
-              // 保存到项目内存树
-              fileActions.saveFileToTree($activeFile);
-              console.log('文件已保存到项目!');
-            } else {
-              // 选择保存位置
-              const result = await fileActions.saveNewFile($activeFile);
-              if (result.success) {
-                console.log(result.message);
-              } else {
-                await dialog.error('保存失败: ' + result.message);
-              }
-            }
-          } catch {
-            // 用户取消了操作
-          }
-        }
-        // 如果是新文件且没有项目，选择保存位置
-        else if ($activeFile.isNew) {
-          const result = await fileActions.saveNewFile($activeFile);
+      const blyData = {
+        version: '1.0',
+        type: 'blockly-workspace',
+        metadata: existingMetadata,
+        workspace: workspaceData,
+      };
+
+      return JSON.stringify(blyData, null, 2);
+    } else {
+      // 普通的Blockly JSON格式
+      return JSON.stringify(workspaceData, null, 2);
+    }
+  }
+
+  /**
+   * 执行文件保存操作
+   */
+  async function performFileSave(file) {
+    // 如果是项目文件，直接保存到本地
+    if (file.handle) {
+      const result = await fileActions.saveFileToLocal(file);
+      if (result.success) {
+        console.log('文件已保存到本地!');
+      } else {
+        await dialog.error('保存失败: ' + result.message);
+      }
+    }
+    // 如果是新文件且有打开的项目，提示是否保存到项目
+    else if (file.isNew && $hasProject) {
+      try {
+        const saveToProject = await dialog.confirm(
+          '是否将文件保存到当前项目中？\n点击"确定"保存到项目，点击"取消"选择其他位置。',
+          '保存文件',
+          '保存到项目',
+          '选择位置',
+        );
+
+        if (saveToProject) {
+          // 保存到项目内存树
+          fileActions.saveFileToTree(file);
+          console.log('文件已保存到项目!');
+        } else {
+          // 选择保存位置
+          const result = await fileActions.saveNewFile(file);
           if (result.success) {
             console.log(result.message);
           } else {
             await dialog.error('保存失败: ' + result.message);
           }
         }
-        // 其他情况保存到内存
-        else {
-          fileActions.saveFileToTree($activeFile);
-          console.log('文件已保存!');
-        }
-      } catch (error) {
-        console.error('保存文件时发生错误:', error);
-        await dialog.error('保存文件时发生错误: ' + error.message);
+      } catch {
+        // 用户取消了操作
       }
-    } else {
-      await dialog.warning('没有文件需要保存');
+    }
+    // 如果是新文件且没有项目，选择保存位置
+    else if (file.isNew) {
+      const result = await fileActions.saveNewFile(file);
+      if (result.success) {
+        console.log(result.message);
+      } else {
+        await dialog.error('保存失败: ' + result.message);
+      }
+    }
+    // 其他情况保存到内存
+    else {
+      fileActions.saveFileToTree(file);
+      console.log('文件已保存!');
     }
   }
 

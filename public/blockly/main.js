@@ -35,6 +35,9 @@ async function initWorkspace() {
     }
   });
 
+  // 注入完成后，立即进行一次尺寸与布局刷新，避免初始错位
+  try { Blockly.svgResize(workspace); } catch { }
+
   // 首次准备好
   window.parent.postMessage({ type: 'blockly-ready' }, '*');
 }
@@ -54,6 +57,9 @@ window.addEventListener('message', (event) => {
 
       // 清理和更新工作区布局
       workspace.cleanUp();
+
+      // 在加载新内容后立刻刷新一次布局，保证文本与网格正确对齐
+      try { Blockly.svgResize(workspace); } catch { }
     } catch (e) {
       console.error('加载 blocks 失败:', e);
     }
@@ -65,10 +71,18 @@ window.addEventListener('message', (event) => {
     window.parent.postMessage({ type: 'blocks-data', data: { blocks: blocksData } }, '*');
   }
 
-  // 获取blocks数据用于暂存
-  if (type === 'get-blocks-for-temp' && workspace) {
-    const blocksData = Blockly.serialization.workspaces.save(workspace);
-    window.parent.postMessage({ type: 'blocks-data-temp', data: { blocks: blocksData } }, '*');
+  // 处理工作区重新布局
+  if (type === 'resize-workspace' && workspace) {
+    try {
+      // 触发Blockly工作区重新布局
+      Blockly.svgResize(workspace);
+      // 同时请求一次浏览器重排
+      requestAnimationFrame(() => {
+        try { Blockly.svgResize(workspace); } catch { }
+      });
+    } catch (error) {
+      console.error('调整Blockly工作区大小失败:', error);
+    }
   }
 
   // 导出为.bly文件
