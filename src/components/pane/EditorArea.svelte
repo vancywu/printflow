@@ -6,7 +6,6 @@
     FileText,
     Globe,
     Palette,
-    FileEdit,
   } from 'lucide-svelte';
   import SettingsPanel from '../panels/SettingsPanel.svelte';
   import { onMount, onDestroy } from 'svelte';
@@ -115,6 +114,19 @@
         return;
       }
 
+      // 如果是切换编辑器类型，记录用户的偏好
+      if (currentFileId === file.id && currentLanguageLocal !== language) {
+        const newEditorType =
+          language === 'blockly'
+            ? editorManager.EDITOR_TYPES.BLOCKLY
+            : editorManager.EDITOR_TYPES.CODE;
+
+        // 只为 .bly 文件记录编辑器偏好（其他文件类型不需要）
+        if (editorManager.isBlyFile(file.name)) {
+          editorManager.setFileEditorPreference(file.id, newEditorType);
+        }
+      }
+
       // 需要创建新编辑器或切换到不同的编辑器
       setLoadingState('正在加载工作区');
 
@@ -124,6 +136,11 @@
         language,
         editorContainer,
       );
+
+      // 如果是新创建的编辑器且为 .bly 文件，记录编辑器偏好
+      if (editorInfo.isNew && editorManager.isBlyFile(file.name)) {
+        editorManager.setFileEditorPreference(file.id, editorInfo.type);
+      }
 
       // 切换到目标编辑器
       editorManager.switchToEditor(file, language);
@@ -263,16 +280,10 @@
 
     const ext = file.name.split('.').pop();
     switch (ext) {
-      case 'js':
-        return FileText;
       case 'html':
         return Globe;
       case 'css':
         return Palette;
-      case 'md':
-        return FileEdit;
-      case 'bly':
-        return Globe;
       default:
         return FileText;
     }

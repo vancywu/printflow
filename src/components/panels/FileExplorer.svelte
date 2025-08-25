@@ -35,6 +35,7 @@
   } from '../../core/stores/index.js';
   import { readFileContent } from '../../core/services/fileSystem.js';
   import { getCurrentProjectRoot } from '../../core/stores/project.js';
+  import { toast } from '../../core/stores/toast.js';
   import ContextMenu from '../basic/ContextMenu.svelte';
 
   let expandedFolders = new Set();
@@ -320,7 +321,7 @@
 
       // 验证文件名
       if (!/^[a-zA-Z0-9_\-\.\u4e00-\u9fa5]+$/.test(trimmedName)) {
-        await dialog.warning(
+        toast.warning(
           '文件名只能包含字母、数字、下划线、连字符、点号和中文字符',
         );
         return;
@@ -342,7 +343,7 @@
           expandedFolders.add(itemId);
           expandedFolders = expandedFolders;
         }
-        console.log(`文件 "${trimmedName}" 已在 ${locationText} 创建`);
+        toast.success(`文件 "${trimmedName}" 已在 ${locationText} 创建`);
       } else {
         await dialog.error('创建文件失败: ' + result.message);
       }
@@ -371,9 +372,7 @@
 
       const trimmedName = folderName.trim();
       if (!/^[a-zA-Z0-9_\-\u4e00-\u9fa5]+$/.test(trimmedName)) {
-        await dialog.warning(
-          '文件夹名称只能包含字母、数字、下划线、连字符和中文字符',
-        );
+        toast.warning('文件夹名称只能包含字母、数字、下划线、连字符和中文字符');
         return;
       }
 
@@ -392,7 +391,7 @@
           expandedFolders.add(itemId);
           expandedFolders = expandedFolders;
         }
-        console.log(`文件夹 "${trimmedName}" 已在 ${locationText} 创建`);
+        toast.success(`文件夹 "${trimmedName}" 已在 ${locationText} 创建`);
       } else {
         await dialog.error('创建文件夹失败: ' + result.message);
       }
@@ -408,7 +407,7 @@
       ...item,
       copyTime: Date.now(), // 记录复制时间
     };
-    console.log(`已复制 ${item.type}: "${item.name}"`);
+    toast.info(`已复制 ${item.type}: "${item.name}"`);
   }
 
   // 重命名文件或文件夹
@@ -439,7 +438,7 @@
         const errorMsg = isFile
           ? '文件名只能包含字母、数字、下划线、连字符、点号和中文字符'
           : '文件夹名称只能包含字母、数字、下划线、连字符和中文字符';
-        await dialog.warning(errorMsg);
+        toast.warning(errorMsg);
         return;
       }
 
@@ -451,7 +450,7 @@
       );
 
       if (result.success) {
-        console.log(`${itemType} "${item.name}" 已重命名为 "${trimmedName}"`);
+        toast.success(`${itemType} "${item.name}" 已重命名为 "${trimmedName}"`);
 
         // 如果是文件，需要同步更新已打开的文件信息
         if (isFile && result.oldPath && result.newPath) {
@@ -474,7 +473,7 @@
   // 粘贴到指定目录
   async function pasteToDirectory(targetItem) {
     if (!clipboardItem) {
-      await dialog.warning('剪贴板为空，没有可粘贴的内容');
+      toast.warning('剪贴板为空，没有可粘贴的内容');
       return;
     }
 
@@ -506,7 +505,7 @@
 
         const itemType = clipboardItem.type === 'file' ? '文件' : '文件夹';
         const finalName = result.finalName || newName;
-        console.log(
+        toast.success(
           `${itemType} "${clipboardItem.name}" 已粘贴到${locationText}，新名称: "${finalName}"`,
         );
       } else {
@@ -540,7 +539,7 @@
       const result = await projectActions.deleteItem(item.path, item.handle);
 
       if (result.success) {
-        console.log(`${itemType} "${item.name}" 已删除`);
+        toast.success(`${itemType} "${item.name}" 已删除`);
 
         // 关闭相关的已打开文件
         if (isFile) {

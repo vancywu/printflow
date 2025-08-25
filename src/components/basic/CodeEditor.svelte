@@ -13,6 +13,7 @@
     getLanguageFromFileName,
     sidebarWidth,
   } from '../../core/stores/index.js';
+  import { toast } from '../../core/stores/toast.js';
 
   export let file;
 
@@ -278,7 +279,7 @@
       if (file.handle) {
         const result = await fileActions.saveFileToLocal(file);
         if (result.success) {
-          console.log('文件保存成功:', result.message);
+          toast.success('文件保存成功');
         } else {
           await dialog.error('保存失败: ' + result.message);
         }
@@ -302,11 +303,11 @@
 
             if (saveToProject) {
               fileActions.saveFileToTree(file);
-              console.log('文件已保存到项目');
+              toast.success('文件已保存到项目');
             } else {
               const result = await fileActions.saveNewFile(file);
               if (result.success) {
-                console.log('文件保存成功:', result.message);
+                toast.success('文件保存成功');
                 // 更新当前文件引用
                 Object.assign(file, result.file);
               } else {
@@ -319,7 +320,7 @@
         } else {
           const result = await fileActions.saveNewFile(file);
           if (result.success) {
-            console.log('文件保存成功:', result.message);
+            toast.success('文件保存成功');
             // 更新当前文件引用
             Object.assign(file, result.file);
           } else {
@@ -330,7 +331,7 @@
       // 其他情况保存到内存
       else {
         fileActions.saveFileToTree(file);
-        console.log('文件已保存到内存');
+        toast.success('文件已保存到内存');
       }
     } catch (error) {
       console.error('保存文件时发生错误:', error);

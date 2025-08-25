@@ -5,6 +5,7 @@
   import EditorArea from './components/pane/EditorArea.svelte';
   import StatusBar from './components/pane/StatusBar.svelte';
   import Modal from './components/basic/Modal.svelte';
+  import ToastContainer from './components/pane/ToastContainer.svelte';
 
   // 导入新的状态管理
   import {
@@ -185,3 +186,6 @@
   on:cancel={handleModalCancel}
   on:close={handleModalClose}
 />
+
+<!-- Toast通知容器 -->
+<ToastContainer />

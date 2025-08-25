@@ -78,7 +78,19 @@ export const languageActions = {
 // 监听活动文件变化，自动设置语言
 activeFile.subscribe(file => {
   if (file) {
-    const language = getLanguageFromFileName(file.name);
-    currentLanguage.set(language);
+    // 检查是否有编辑器偏好
+    import('../services/editorManager.js').then(({ editorManager }) => {
+      const preference = editorManager.getFileEditorPreference(file.id);
+
+      if (preference) {
+        // 如果有偏好，根据偏好设置语言
+        const language = preference === editorManager.EDITOR_TYPES.BLOCKLY ? 'blockly' : getLanguageFromFileName(file.name);
+        currentLanguage.set(language);
+      } else {
+        // 如果没有偏好，使用默认的自动语言设置
+        const language = getLanguageFromFileName(file.name);
+        currentLanguage.set(language);
+      }
+    });
   }
 });

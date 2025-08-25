@@ -12,6 +12,9 @@ class EditorManager {
     // 存储编辑器容器元素的映射 fileId -> containerElement
     this.containers = new Map();
 
+    // 存储每个文件的编辑器类型偏好 fileId -> editorType
+    this.fileEditorPreferences = new Map();
+
     // 当前活动的编辑器ID
     this.activeEditorId = writable(null);
 
@@ -32,6 +35,18 @@ class EditorManager {
   getEditorType(file, currentLanguage) {
     if (!file) return null;
     if (file.type === 'settings') return this.EDITOR_TYPES.SETTINGS;
+
+    // 优先使用文件的编辑器类型偏好
+    if (this.fileEditorPreferences.has(file.id)) {
+      return this.fileEditorPreferences.get(file.id);
+    }
+
+    // 对于 .bly 文件，如果没有设置偏好，默认使用 Blockly 编辑器
+    if (this.isBlyFile(file.name)) {
+      return this.EDITOR_TYPES.BLOCKLY;
+    }
+
+    // 根据当前语言设置决定编辑器类型
     if (currentLanguage === 'blockly') return this.EDITOR_TYPES.BLOCKLY;
     return this.EDITOR_TYPES.CODE;
   }
@@ -41,6 +56,33 @@ class EditorManager {
    */
   isBlyFile(fileName) {
     return fileName && fileName.toLowerCase().endsWith('.bly');
+  }
+
+  /**
+   * 设置文件的编辑器类型偏好
+   */
+  setFileEditorPreference(fileId, editorType) {
+    if (fileId && editorType) {
+      this.fileEditorPreferences.set(fileId, editorType);
+      console.log(`设置文件编辑器偏好: ${fileId} -> ${editorType}`);
+    }
+  }
+
+  /**
+   * 获取文件的编辑器类型偏好
+   */
+  getFileEditorPreference(fileId) {
+    return this.fileEditorPreferences.get(fileId);
+  }
+
+  /**
+   * 清除文件的编辑器类型偏好
+   */
+  clearFileEditorPreference(fileId) {
+    if (this.fileEditorPreferences.has(fileId)) {
+      this.fileEditorPreferences.delete(fileId);
+      console.log(`清除文件编辑器偏好: ${fileId}`);
+    }
   }
 
   /**
@@ -258,6 +300,9 @@ class EditorManager {
       window.addEventListener('message', handleMessage);
     });
 
+    // 初始化完成后应用当前主题
+    await this.applyCurrentThemeToNewBlockly(iframe);
+
     // 加载文件内容到工作区
     await this.loadBlocklyContent(iframe, file);
 
@@ -461,6 +506,7 @@ class EditorManager {
 
     this.editors.clear();
     this.containers.clear();
+    this.fileEditorPreferences.clear();
     this.activeEditorId.set(null);
 
     console.log('销毁所有编辑器实例');
@@ -471,11 +517,13 @@ class EditorManager {
    */
   cleanupClosedFiles(openFileIds) {
     const keysToDelete = [];
+    const fileIdsToDelete = new Set();
 
     this.editors.forEach((editor, key) => {
       const fileId = key.split('_')[0];
       if (!openFileIds.includes(fileId)) {
         keysToDelete.push(key);
+        fileIdsToDelete.add(fileId);
       }
     });
 
@@ -493,6 +541,11 @@ class EditorManager {
 
       this.editors.delete(key);
       this.containers.delete(key);
+    });
+
+    // 清除已关闭文件的编辑器偏好
+    fileIdsToDelete.forEach(fileId => {
+      this.clearFileEditorPreference(fileId);
     });
 
     if (keysToDelete.length > 0) {
@@ -603,6 +656,49 @@ class EditorManager {
       }
     }
     return null;
+  }
+
+  /**
+   * 应用当前主题到新创建的Blockly工作区
+   */
+  async applyCurrentThemeToNewBlockly(iframe) {
+    try {
+      // 获取当前真实应用的主题
+      const { getCurrentAppliedTheme, setBlocklyCurrentTheme } = await import('../../features/settings/themes/themes.js');
+      const currentTheme = getCurrentAppliedTheme();
+
+      // 发送主题应用消息到Blockly
+      iframe.contentWindow.postMessage({
+        type: 'apply-theme',
+        data: { theme: currentTheme }
+      }, '*');
+
+      // 等待主题应用完成
+      await new Promise((resolve) => {
+        const handleMessage = (event) => {
+          if (event.source === iframe.contentWindow &&
+            event.data?.type === 'theme-applied') {
+            window.removeEventListener('message', handleMessage);
+            // 记录该Blockly工作区当前应用的主题
+            setBlocklyCurrentTheme(iframe, currentTheme);
+            resolve();
+          }
+        };
+        window.addEventListener('message', handleMessage);
+
+        // 设置超时，避免无限等待
+        setTimeout(() => {
+          window.removeEventListener('message', handleMessage);
+          // 即使超时也假设主题应用成功，记录主题
+          setBlocklyCurrentTheme(iframe, currentTheme);
+          resolve();
+        }, 2000);
+      });
+
+      console.log('已应用当前主题到新创建的Blockly工作区:', currentTheme);
+    } catch (error) {
+      console.warn('应用主题到新创建的Blockly工作区失败:', error);
+    }
   }
 }
 

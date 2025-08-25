@@ -13,6 +13,7 @@
     FolderX,
   } from 'lucide-svelte';
   import { getContext, onMount, onDestroy } from 'svelte';
+  import { toast } from '../../core/stores/toast.js';
 
   export let toggleSidebar;
   /** @type {((fn: () => void) => void) | null} */
@@ -150,7 +151,7 @@
   async function newProject() {
     const result = await projectActions.newProject();
     if (result.success) {
-      console.log(result.message);
+      toast.success(result.message);
     } else {
       await dialog.error(result.message);
     }
@@ -159,7 +160,7 @@
   async function openProject() {
     const result = await projectActions.openProject();
     if (result.success) {
-      console.log(result.message);
+      toast.success(result.message);
     } else {
       await dialog.error(result.message);
     }
@@ -173,7 +174,7 @@
 
   async function newFolder() {
     if (!$hasProject) {
-      await dialog.warning('请先打开一个项目');
+      toast.warning('请先打开一个项目');
       return;
     }
 
@@ -191,15 +192,13 @@
       // 验证文件夹名称
       const trimmedName = folderName.trim();
       if (!/^[a-zA-Z0-9_\-\u4e00-\u9fa5]+$/.test(trimmedName)) {
-        await dialog.warning(
-          '文件夹名称只能包含字母、数字、下划线、连字符和中文字符',
-        );
+        toast.warning('文件夹名称只能包含字母、数字、下划线、连字符和中文字符');
         return;
       }
 
       const result = await projectActions.createFolder('', trimmedName);
       if (result.success) {
-        console.log(result.message);
+        toast.success(result.message);
       } else {
         await dialog.error('创建文件夹失败: ' + result.message);
       }
@@ -211,7 +210,7 @@
 
   async function saveFile() {
     if (!$activeFile) {
-      await dialog.warning('没有文件需要保存');
+      toast.warning('没有文件需要保存');
       return;
     }
 
@@ -329,7 +328,7 @@
     if (file.handle) {
       const result = await fileActions.saveFileToLocal(file);
       if (result.success) {
-        console.log('文件已保存到本地!');
+        toast.success('文件已保存到本地!');
       } else {
         await dialog.error('保存失败: ' + result.message);
       }
@@ -347,12 +346,12 @@
         if (saveToProject) {
           // 保存到项目内存树
           fileActions.saveFileToTree(file);
-          console.log('文件已保存到项目!');
+          toast.success('文件已保存到项目!');
         } else {
           // 选择保存位置
           const result = await fileActions.saveNewFile(file);
           if (result.success) {
-            console.log(result.message);
+            toast.success(result.message);
           } else {
             await dialog.error('保存失败: ' + result.message);
           }
@@ -365,7 +364,7 @@
     else if (file.isNew) {
       const result = await fileActions.saveNewFile(file);
       if (result.success) {
-        console.log(result.message);
+        toast.success(result.message);
       } else {
         await dialog.error('保存失败: ' + result.message);
       }
@@ -373,7 +372,7 @@
     // 其他情况保存到内存
     else {
       fileActions.saveFileToTree(file);
-      console.log('文件已保存!');
+      toast.success('文件已保存!');
     }
   }
 
@@ -392,16 +391,16 @@
           await dialog.error('代码执行出错: ' + error.message);
         }
       } else {
-        await dialog.warning('当前只支持运行 JavaScript 文件');
+        toast.warning('当前只支持运行 JavaScript 文件');
       }
     } else {
-      await dialog.warning('请先选择一个文件');
+      toast.warning('请先选择一个文件');
     }
   }
 
   async function closeProject() {
     if (!$hasProject) {
-      await dialog.warning('当前没有打开的项目');
+      toast.warning('当前没有打开的项目');
       return;
     }
 
@@ -416,7 +415,7 @@
       if (confirmClose) {
         const result = await projectActions.closeProject();
         if (result.success) {
-          console.log(result.message);
+          toast.success(result.message);
         } else {
           await dialog.error('关闭项目失败: ' + result.message);
         }

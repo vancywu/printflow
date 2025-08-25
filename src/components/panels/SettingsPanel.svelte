@@ -7,6 +7,7 @@
     settingsActions,
   } from '../../features/settings/settingsStore.js';
   import { dialog } from '../../core/stores/index.js';
+  import { toast } from '../../core/stores/toast.js';
   import CustomSelect from '../basic/CustomSelect.svelte';
 
   // 响应式状态
@@ -89,13 +90,13 @@
             const result = e.target?.result;
             if (typeof result === 'string') {
               if (settingsActions.importSettings(result)) {
-                await dialog.success('设置导入成功！');
+                toast.success('设置导入成功！');
               } else {
-                await dialog.error('导入失败：文件格式错误');
+                toast.error('导入失败：文件格式错误');
               }
             }
           } catch (error) {
-            await dialog.error('导入失败：文件格式错误');
+            toast.error('导入失败：文件格式错误');
           }
         };
         reader.readAsText(file);

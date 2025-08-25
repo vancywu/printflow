@@ -507,16 +507,25 @@ export const projectActions = {
         targetParentHandle = parentItem.handle;
       }
 
+      // 生成唯一文件名，避免重名冲突
+      const uniqueFileName = await generateUniqueName(targetParentHandle, fileName, true);
+
       // 创建新文件
-      const newFileHandle = await createFile(targetParentHandle, fileName, content);
+      const newFileHandle = await createFile(targetParentHandle, uniqueFileName, content);
 
       // 刷新项目树
       await projectActions.refreshProject();
 
+      // 如果生成的名称与原名称不同，提示用户
+      const message = uniqueFileName === fileName
+        ? `文件 "${fileName}" 创建成功`
+        : `文件已创建为 "${uniqueFileName}"（原名称 "${fileName}" 已存在）`;
+
       return {
         success: true,
-        message: `文件 "${fileName}" 创建成功`,
-        handle: newFileHandle
+        message: message,
+        handle: newFileHandle,
+        finalName: uniqueFileName
       };
     } catch (error) {
       console.error('创建文件失败:', error);
@@ -558,20 +567,29 @@ export const projectActions = {
         parentHandle = parentItem.handle;
       }
 
+      // 生成唯一名称，避免重名冲突
+      const isFile = itemHandle.kind === 'file';
+      const uniqueNewName = await generateUniqueName(parentHandle, newName, isFile);
+
       // 执行重命名
-      const newHandle = await renameItem(parentHandle, oldName, newName, itemHandle);
+      const newHandle = await renameItem(parentHandle, oldName, uniqueNewName, itemHandle);
 
       // 刷新项目树
       await projectActions.refreshProject();
 
       // 计算新路径
-      const newPath = parentPath ? `${parentPath}/${newName}` : newName;
+      const newPath = parentPath ? `${parentPath}/${uniqueNewName}` : uniqueNewName;
+
+      // 如果生成的名称与原名称不同，提示用户
+      const message = uniqueNewName === newName
+        ? `"${oldName}" 已重命名为 "${newName}"`
+        : `"${oldName}" 已重命名为 "${uniqueNewName}"（原名称 "${newName}" 已存在）`;
 
       return {
         success: true,
-        message: `"${oldName}" 已重命名为 "${newName}"`,
+        message: message,
         oldPath: itemPath,
-        newName: newName,
+        newName: uniqueNewName,
         newPath: newPath,
         newHandle: newHandle
       };
