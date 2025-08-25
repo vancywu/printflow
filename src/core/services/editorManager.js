@@ -21,6 +21,9 @@ class EditorManager {
       BLOCKLY: 'blockly',
       SETTINGS: 'settings'
     };
+
+    // 监听Blockly相关事件
+    this.setupBlocklyEventListeners();
   }
 
   /**
@@ -495,6 +498,111 @@ class EditorManager {
     if (keysToDelete.length > 0) {
       console.log(`清理了 ${keysToDelete.length} 个已关闭文件的编辑器`);
     }
+  }
+
+  /**
+   * 设置Blockly事件监听器
+   */
+  setupBlocklyEventListeners() {
+    // 监听Blockly保存请求
+    window.addEventListener('blockly-save-request', async (event) => {
+      const customEvent = /** @type {CustomEvent} */ (event);
+      const { iframe, workspaceData } = customEvent.detail;
+      await this.handleBlocklySaveRequest(iframe, workspaceData);
+    });
+
+    // 监听Blockly重新加载完成
+    window.addEventListener('blockly-reload-complete', async (event) => {
+      const customEvent = /** @type {CustomEvent} */ (event);
+      const { iframe } = customEvent.detail;
+      await this.handleBlocklyReloadComplete(iframe);
+    });
+  }
+
+  /**
+   * 处理Blockly保存请求
+   */
+  async handleBlocklySaveRequest(iframe, workspaceData) {
+    try {
+      // 查找对应的编辑器实例
+      const editorEntry = this.findBlocklyEditorByIframe(iframe);
+      if (editorEntry) {
+        const [editorKey, editor] = editorEntry;
+        const file = editor.file;
+
+        // 准备保存的数据
+        let saveData;
+        if (this.isBlyFile(file.name)) {
+          // .bly文件格式
+          saveData = JSON.stringify({
+            type: 'blockly-workspace',
+            version: '1.0.0',
+            metadata: {
+              name: file.name,
+              description: '由Blockly IDE创建',
+              created: new Date().toISOString(),
+              modified: new Date().toISOString()
+            },
+            workspace: workspaceData
+          }, null, 2);
+        } else {
+          // 普通JSON文件
+          saveData = JSON.stringify(workspaceData, null, 2);
+        }
+
+        // 更新文件内容
+        file.content = saveData;
+
+        // 通知文件管理器更新
+        const { fileActions } = await import('../stores/index.js');
+        await fileActions.updateFileContent(file.id, saveData);
+
+        console.log('Blockly工作区已保存:', file.name);
+      }
+    } catch (error) {
+      console.error('保存Blockly工作区失败:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * 处理Blockly重新加载完成
+   */
+  async handleBlocklyReloadComplete(iframe) {
+    try {
+      // 查找对应的编辑器实例
+      const editorEntry = this.findBlocklyEditorByIframe(iframe);
+      if (editorEntry) {
+        const [editorKey, editor] = editorEntry;
+        const file = editor.file;
+
+        // 延迟一点时间确保主题已完全应用
+        setTimeout(async () => {
+          try {
+            // 重新加载文件内容到工作区
+            await this.loadBlocklyContent(iframe, file);
+            console.log('Blockly工作区重新加载完成:', file.name);
+          } catch (error) {
+            console.error('重新加载Blockly内容失败:', error);
+          }
+        }, 200);
+      }
+    } catch (error) {
+      console.error('重新加载Blockly工作区失败:', error);
+    }
+  }
+
+  /**
+   * 根据iframe查找对应的Blockly编辑器
+   */
+  findBlocklyEditorByIframe(iframe) {
+    for (const [key, editor] of this.editors.entries()) {
+      if (editor.type === this.EDITOR_TYPES.BLOCKLY &&
+        editor.instance === iframe) {
+        return [key, editor];
+      }
+    }
+    return null;
   }
 }
 

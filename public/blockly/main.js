@@ -1,5 +1,24 @@
 let workspace;
 
+// 深色主题
+const DARK_THEME = Blockly.Theme.defineTheme('custom-dark', {
+  name: 'custom-dark',
+  base: Blockly.Themes.Classic,
+  componentStyles: {
+    workspaceBackgroundColour: '#1e1e1e',
+    toolboxBackgroundColour: '#2d2d30',
+    toolboxForegroundColour: '#cccccc',
+    flyoutBackgroundColour: '#252526',
+    flyoutForegroundColour: '#cccccc',
+    flyoutOpacity: 1,
+    scrollbarColour: '#797979',
+    insertionMarkerColour: '#ffffff',
+    insertionMarkerOpacity: 0.3,
+    scrollbarOpacity: 0.4,
+    cursorColour: '#d0d0d0',
+  },
+});
+
 async function insertXmlIntoBody(xmlPath) {
   const res = await fetch(xmlPath, { cache: 'no-cache' });
   if (!res.ok) throw new Error('加载失败: ' + res.status + ' ' + xmlPath);
@@ -159,6 +178,32 @@ window.addEventListener('message', (event) => {
     } catch (error) {
       window.parent.postMessage({
         type: 'bly-project-loaded',
+        data: { success: false, error: error.message }
+      }, '*');
+    }
+  }
+
+  // 应用主题
+  if (type === 'apply-theme' && workspace && data?.theme) {
+    try {
+      let theme;
+      if (data.theme === 'dark') {
+        theme = DARK_THEME;
+      } else {
+        theme = Blockly.Themes.Classic;
+      }
+
+      workspace.setTheme(theme);
+
+      // 通知父页面主题已应用
+      window.parent.postMessage({
+        type: 'theme-applied',
+        data: { success: true, theme: data.theme }
+      }, '*');
+    } catch (error) {
+      console.error('应用Blockly主题失败:', error);
+      window.parent.postMessage({
+        type: 'theme-applied',
         data: { success: false, error: error.message }
       }, '*');
     }
