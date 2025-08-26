@@ -94,17 +94,22 @@
         showSettingsPanel = false;
       }
 
-      // 检查是否只是语言变化（同一文件，不同语言）
+      // 由语言直接推导本次期望的编辑器类型（不受偏好/扩展名影响）
+      const desiredEditorType =
+        language === 'blockly'
+          ? editorManager.EDITOR_TYPES.BLOCKLY
+          : editorManager.EDITOR_TYPES.CODE;
+
+      // 检查是否只是代码语言变化（同一文件，同为代码编辑器）
       const existingEditor = editorManager.getEditor(
         file,
         currentLanguageLocal,
       );
-      const targetEditorType = editorManager.getEditorType(file, language);
 
       if (
         currentFileId === file.id &&
         existingEditor &&
-        existingEditor.type === targetEditorType &&
+        desiredEditorType === editorManager.EDITOR_TYPES.CODE &&
         existingEditor.type === editorManager.EDITOR_TYPES.CODE
       ) {
         // 同一文件的代码编辑器，只需要更新语言
@@ -116,14 +121,13 @@
 
       // 如果是切换编辑器类型，记录用户的偏好
       if (currentFileId === file.id && currentLanguageLocal !== language) {
-        const newEditorType =
-          language === 'blockly'
-            ? editorManager.EDITOR_TYPES.BLOCKLY
-            : editorManager.EDITOR_TYPES.CODE;
-
         // 只为 .bly 文件记录编辑器偏好（其他文件类型不需要）
         if (editorManager.isBlyFile(file.name)) {
-          editorManager.setFileEditorPreference(file.id, newEditorType);
+          editorManager.setFileEditorPreference(file.id, desiredEditorType);
+          // 若切到代码语言，同时记录该文件最近一次代码语言
+          if (desiredEditorType === editorManager.EDITOR_TYPES.CODE) {
+            editorManager.setFileCodeLanguage(file.id, language);
+          }
         }
       }
 
@@ -140,6 +144,13 @@
       // 如果是新创建的编辑器且为 .bly 文件，记录编辑器偏好
       if (editorInfo.isNew && editorManager.isBlyFile(file.name)) {
         editorManager.setFileEditorPreference(file.id, editorInfo.type);
+        // 若新创建的是代码编辑器，同时记录代码语言
+        if (
+          editorInfo.type === editorManager.EDITOR_TYPES.CODE &&
+          language !== 'blockly'
+        ) {
+          editorManager.setFileCodeLanguage(file.id, language);
+        }
       }
 
       // 切换到目标编辑器

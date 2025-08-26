@@ -15,6 +15,9 @@ class EditorManager {
     // 存储每个文件的编辑器类型偏好 fileId -> editorType
     this.fileEditorPreferences = new Map();
 
+    // 存储每个 .bly 文件的代码语言偏好 fileId -> languageId（非 blockly）
+    this.fileCodeLanguages = new Map();
+
     // 当前活动的编辑器ID
     this.activeEditorId = writable(null);
 
@@ -83,6 +86,23 @@ class EditorManager {
       this.fileEditorPreferences.delete(fileId);
       console.log(`清除文件编辑器偏好: ${fileId}`);
     }
+  }
+
+  /**
+   * 设置 .bly 文件的代码语言偏好
+   */
+  setFileCodeLanguage(fileId, languageId) {
+    if (fileId && languageId && languageId !== 'blockly') {
+      this.fileCodeLanguages.set(fileId, languageId);
+      console.log(`设置文件代码语言偏好: ${fileId} -> ${languageId}`);
+    }
+  }
+
+  /**
+   * 获取 .bly 文件的代码语言偏好
+   */
+  getFileCodeLanguage(fileId) {
+    return this.fileCodeLanguages.get(fileId);
   }
 
   /**
@@ -507,6 +527,7 @@ class EditorManager {
     this.editors.clear();
     this.containers.clear();
     this.fileEditorPreferences.clear();
+    this.fileCodeLanguages.clear();
     this.activeEditorId.set(null);
 
     console.log('销毁所有编辑器实例');
@@ -546,6 +567,9 @@ class EditorManager {
     // 清除已关闭文件的编辑器偏好
     fileIdsToDelete.forEach(fileId => {
       this.clearFileEditorPreference(fileId);
+      if (this.fileCodeLanguages.has(fileId)) {
+        this.fileCodeLanguages.delete(fileId);
+      }
     });
 
     if (keysToDelete.length > 0) {

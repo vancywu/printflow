@@ -84,8 +84,13 @@ activeFile.subscribe(file => {
 
       if (preference) {
         // 如果有偏好，根据偏好设置语言
-        const language = preference === editorManager.EDITOR_TYPES.BLOCKLY ? 'blockly' : getLanguageFromFileName(file.name);
-        currentLanguage.set(language);
+        if (preference === editorManager.EDITOR_TYPES.BLOCKLY) {
+          currentLanguage.set('blockly');
+        } else if (preference === editorManager.EDITOR_TYPES.CODE) {
+          // 若为代码编辑器，优先使用记录的代码语言；无记录则回退到 python
+          const remembered = editorManager.getFileCodeLanguage(file.id);
+          currentLanguage.set(remembered || 'python');
+        }
       } else {
         // 如果没有偏好，使用默认的自动语言设置
         const language = getLanguageFromFileName(file.name);
