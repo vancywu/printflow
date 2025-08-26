@@ -1,4 +1,5 @@
 import { writable } from 'svelte/store';
+import { toast } from './toast.js';
 
 // 对话框状态
 export const modalState = writable({
@@ -80,17 +81,17 @@ export const modalActions = {
 
   // 显示成功消息
   success: (message, title = '成功') => {
-    return modalActions.alert(message, title, 'success');
+    return Promise.resolve(toast.success(message, { title }));
   },
 
   // 显示警告消息
   warning: (message, title = '警告') => {
-    return modalActions.alert(message, title, 'warning');
+    return Promise.resolve(toast.warning(message, { title }));
   },
 
   // 显示错误消息
   error: (message, title = '错误') => {
-    return modalActions.alert(message, title, 'error');
+    return Promise.resolve(toast.error(message, { title }));
   },
 
   // 关闭对话框

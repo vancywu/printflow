@@ -1,4 +1,6 @@
 <script>
+  import { flip } from 'svelte/animate';
+  import { quintOut } from 'svelte/easing';
   import { toastStore } from '../../core/stores/toast.js';
   import Toast from '../basic/Toast.svelte';
 
@@ -14,32 +16,36 @@
 <!-- Toast容器 - 左下角 -->
 <div class="toast-container bottom-left">
   {#each toasts.filter(t => t.position === 'bottom-left') as toast (toast.id)}
-    <Toast
-      id={toast.id}
-      type={toast.type}
-      title={toast.title}
-      message={toast.message}
-      duration={toast.duration}
-      position={toast.position}
-      closable={toast.closable}
-      on:close={handleToastClose}
-    />
+    <div animate:flip={{ duration: 250, easing: quintOut }}>
+      <Toast
+        id={toast.id}
+        type={toast.type}
+        title={toast.title}
+        message={toast.message}
+        duration={toast.duration}
+        position={toast.position}
+        closable={toast.closable}
+        on:close={handleToastClose}
+      />
+    </div>
   {/each}
 </div>
 
 <!-- Toast容器 - 右下角 -->
 <div class="toast-container bottom-right">
   {#each toasts.filter(t => t.position === 'bottom-right') as toast (toast.id)}
-    <Toast
-      id={toast.id}
-      type={toast.type}
-      title={toast.title}
-      message={toast.message}
-      duration={toast.duration}
-      position={toast.position}
-      closable={toast.closable}
-      on:close={handleToastClose}
-    />
+    <div animate:flip={{ duration: 250, easing: quintOut }}>
+      <Toast
+        id={toast.id}
+        type={toast.type}
+        title={toast.title}
+        message={toast.message}
+        duration={toast.duration}
+        position={toast.position}
+        closable={toast.closable}
+        on:close={handleToastClose}
+      />
+    </div>
   {/each}
 </div>
 
@@ -48,9 +54,11 @@
     position: fixed;
     z-index: 9998;
     display: flex;
-    flex-direction: column;
+    flex-direction: column-reverse;
     gap: 8px;
     pointer-events: none;
+    max-height: calc(100vh - 40px);
+    overflow: visible;
   }
 
   .toast-container.bottom-left {
@@ -74,6 +82,7 @@
       right: 0 !important;
       bottom: 10px;
       align-items: center;
+      max-height: calc(100vh - 20px);
     }
   }
 </style>

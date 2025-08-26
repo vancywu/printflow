@@ -83,7 +83,7 @@
         fileActions.openFile(file);
       } catch (error) {
         console.error('打开文件失败:', error);
-        await dialog.error('打开文件失败: ' + error.message);
+        toast.error('打开文件失败: ' + error.message);
       }
     }
   }
@@ -92,7 +92,7 @@
   async function handleRefreshProject() {
     const result = await projectActions.refreshProject();
     if (!result.success) {
-      await dialog.error(result.message);
+      toast.error(result.message);
     }
   }
 
@@ -345,11 +345,11 @@
         }
         toast.success(`文件 "${trimmedName}" 已在 ${locationText} 创建`);
       } else {
-        await dialog.error('创建文件失败: ' + result.message);
+        toast.error('创建文件失败: ' + result.message);
       }
     } catch (error) {
       console.error('创建文件时发生错误:', error);
-      await dialog.error('创建文件时发生错误: ' + error.message);
+      toast.error('创建文件时发生错误: ' + error.message);
     }
   }
 
@@ -393,11 +393,11 @@
         }
         toast.success(`文件夹 "${trimmedName}" 已在 ${locationText} 创建`);
       } else {
-        await dialog.error('创建文件夹失败: ' + result.message);
+        toast.error('创建文件夹失败: ' + result.message);
       }
     } catch (error) {
       console.error('创建文件夹时发生错误:', error);
-      await dialog.error('创建文件夹时发生错误: ' + error.message);
+      toast.error('创建文件夹时发生错误: ' + error.message);
     }
   }
 
@@ -462,11 +462,11 @@
           );
         }
       } else {
-        await dialog.error(`重命名${itemType}失败: ` + result.message);
+        toast.error(`重命名${itemType}失败: ` + result.message);
       }
     } catch (error) {
       console.error(`重命名${itemType}时发生错误:`, error);
-      await dialog.error(`重命名${itemType}时发生错误: ` + error.message);
+      toast.error(`重命名${itemType}时发生错误: ` + error.message);
     }
   }
 
@@ -509,11 +509,11 @@
           `${itemType} "${clipboardItem.name}" 已粘贴到${locationText}，新名称: "${finalName}"`,
         );
       } else {
-        await dialog.error('粘贴失败: ' + result.message);
+        toast.error('粘贴失败: ' + result.message);
       }
     } catch (error) {
       console.error('粘贴时发生错误:', error);
-      await dialog.error('粘贴时发生错误: ' + error.message);
+      toast.error('粘贴时发生错误: ' + error.message);
     }
   }
 
@@ -550,11 +550,11 @@
           fileActions.closeFilesInPath(item.path);
         }
       } else {
-        await dialog.error(`删除${itemType}失败: ` + result.message);
+        toast.error(`删除${itemType}失败: ` + result.message);
       }
     } catch (error) {
       console.error(`删除${itemType}时发生错误:`, error);
-      await dialog.error(`删除${itemType}时发生错误: ` + error.message);
+      toast.error(`删除${itemType}时发生错误: ` + error.message);
     }
   }
 </script>

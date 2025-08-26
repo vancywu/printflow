@@ -71,7 +71,7 @@
       link.click();
       URL.revokeObjectURL(url);
     } catch (error) {
-      await dialog.error('导出设置失败');
+      toast.error('导出设置失败');
     }
   }
 

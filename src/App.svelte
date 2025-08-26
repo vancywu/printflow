@@ -19,6 +19,7 @@
     projectActions,
     dialog,
   } from './core/stores/index.js';
+  import { toast } from './core/stores/toast.js';
 
   import {
     settings,
@@ -72,6 +73,7 @@
       const result = await projectActions.restoreLastProject();
       if (result.success && result.restored) {
         console.log('项目已自动恢复:', result.message);
+        toast.success('项目已自动恢复:' + result.message);
       } else if (result.needsReopen) {
         // 提示用户重新打开项目
         const shouldReopen = await dialog.confirm(
@@ -91,20 +93,23 @@
             if (openResult.success) {
               if (openResult.isExpectedProject) {
                 console.log('项目已恢复:', openResult.message);
+                toast.success('项目已恢复:' + openResult.message);
               } else {
                 console.log('项目已恢复:', openResult.message);
+                toast.success('项目已恢复:' + openResult.message);
               }
             } else {
-              await dialog.error('重新打开项目失败: ' + openResult.message);
+              toast.error('重新打开项目失败: ' + openResult.message);
             }
           } catch (error) {
-            // 发生错误
             console.log('发生错误:', error);
+            toast.error('重新打开项目时出错:' + error.message);
           }
         }
       }
     } catch (error) {
       console.warn('自动恢复项目时出错:', error);
+      toast.error('自动恢复项目时出错:' + error.message);
     }
   });
 

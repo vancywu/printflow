@@ -131,7 +131,7 @@
 
 <style>
   .toast {
-    position: fixed;
+    position: relative;
     z-index: 9999;
     background: var(--theme-panelBackground);
     border: 1px solid var(--theme-border);
@@ -158,8 +158,6 @@
 
   /* 位置样式 */
   .toast.bottom-right {
-    bottom: 20px;
-    right: 20px;
     transform: translateX(100%);
   }
 
@@ -168,8 +166,6 @@
   }
 
   .toast.bottom-left {
-    bottom: 20px;
-    left: 20px;
     transform: translateX(-100%);
   }
 
@@ -289,16 +285,20 @@
     .toast {
       min-width: 280px;
       max-width: calc(100vw - 40px);
-      left: 20px !important;
-      right: 20px !important;
+    }
+
+    .toast.bottom-left,
+    .toast.bottom-right {
       transform: translateY(100%);
     }
 
-    .toast.visible {
+    .toast.bottom-left.visible,
+    .toast.bottom-right.visible {
       transform: translateY(0);
     }
 
-    .toast.closing {
+    .toast.bottom-left.closing,
+    .toast.bottom-right.closing {
       transform: scale(0.95) translateY(20px);
     }
   }

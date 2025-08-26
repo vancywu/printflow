@@ -95,6 +95,7 @@
       });
     } catch (error) {
       console.error('Monaco Editor 初始化失败:', error);
+      toast.error('Monaco Editor 初始化失败:' + error.message);
     }
   });
 
@@ -245,6 +246,7 @@
       }
     } catch (error) {
       console.error('更新编辑器语言失败:', error);
+      toast.error('更新编辑器语言失败:' + error.message);
     }
   }
 
@@ -281,7 +283,7 @@
         if (result.success) {
           toast.success('文件保存成功');
         } else {
-          await dialog.error('保存失败: ' + result.message);
+          toast.error('保存失败: ' + result.message);
         }
       }
       // 如果是新文件，根据是否有项目决定保存方式
@@ -311,7 +313,7 @@
                 // 更新当前文件引用
                 Object.assign(file, result.file);
               } else {
-                await dialog.error('保存失败: ' + result.message);
+                toast.error('保存失败: ' + result.message);
               }
             }
           } catch {
@@ -324,7 +326,7 @@
             // 更新当前文件引用
             Object.assign(file, result.file);
           } else {
-            await dialog.error('保存失败: ' + result.message);
+            toast.error('保存失败: ' + result.message);
           }
         }
       }
@@ -335,7 +337,7 @@
       }
     } catch (error) {
       console.error('保存文件时发生错误:', error);
-      await dialog.error('保存文件时发生错误: ' + error.message);
+      toast.error('保存文件时发生错误: ' + error.message);
     }
   }
 </script>

@@ -153,7 +153,7 @@
     if (result.success) {
       toast.success(result.message);
     } else {
-      await dialog.error(result.message);
+      toast.error(result.message);
     }
   }
 
@@ -162,12 +162,12 @@
     if (result.success) {
       toast.success(result.message);
     } else {
-      await dialog.error(result.message);
+      toast.error(result.message);
     }
   }
 
   function newFile() {
-    const fileName = `untitled-${fileCounter}.js`;
+    const fileName = `untitled-${fileCounter}`;
     fileActions.createNewFile(fileName, '');
     fileCounter++;
   }
@@ -200,11 +200,11 @@
       if (result.success) {
         toast.success(result.message);
       } else {
-        await dialog.error('创建文件夹失败: ' + result.message);
+        toast.error('创建文件夹失败: ' + result.message);
       }
     } catch (error) {
       console.error('创建文件夹时发生错误:', error);
-      await dialog.error('创建文件夹时发生错误: ' + error.message);
+      toast.error('创建文件夹时发生错误: ' + error.message);
     }
   }
 
@@ -264,7 +264,7 @@
       await performFileSave($activeFile);
     } catch (error) {
       console.error('保存文件时发生错误:', error);
-      await dialog.error('保存文件时发生错误: ' + error.message);
+      toast.error('保存文件时发生错误: ' + error.message);
     }
   }
 
@@ -330,7 +330,7 @@
       if (result.success) {
         toast.success('文件已保存到本地!');
       } else {
-        await dialog.error('保存失败: ' + result.message);
+        toast.error('保存失败: ' + result.message);
       }
     }
     // 如果是新文件且有打开的项目，提示是否保存到项目
@@ -344,16 +344,65 @@
         );
 
         if (saveToProject) {
-          // 保存到项目内存树
-          fileActions.saveFileToTree(file);
-          toast.success('文件已保存到项目!');
+          // 保存到项目文件系统
+          try {
+            const result = await projectActions.createFile(
+              '',
+              file.name,
+              file.content,
+            );
+            if (result.success) {
+              // 更新文件状态，移除新文件标记并关联项目文件
+              const projectFile = {
+                ...file,
+                isNew: false,
+                modified: false,
+                path: result.finalName,
+                handle: result.handle,
+              };
+
+              openFiles.update(files =>
+                files.map(f => (f.id === file.id ? projectFile : f)),
+              );
+
+              activeFile.update(current =>
+                current?.id === file.id ? projectFile : current,
+              );
+
+              toast.success(`文件已保存到项目: ${result.finalName}`);
+            } else {
+              toast.error('保存到项目失败: ' + result.message);
+            }
+          } catch (error) {
+            console.error('保存到项目时发生错误:', error);
+            toast.error('保存到项目时发生错误: ' + error.message);
+          }
         } else {
           // 选择保存位置
-          const result = await fileActions.saveNewFile(file);
-          if (result.success) {
-            toast.success(result.message);
-          } else {
-            await dialog.error('保存失败: ' + result.message);
+          try {
+            const result = await fileActions.saveNewFile(file);
+            if (result.success) {
+              toast.success(result.message);
+            } else {
+              toast.error('保存失败: ' + result.message);
+            }
+          } catch (error) {
+            console.error('选择位置保存失败:', error);
+            if (error.message.includes('用户取消')) {
+              // 用户取消操作，不显示错误
+              toast.info('已取消保存操作');
+            } else if (
+              error.message.includes('不支持') ||
+              error.message.includes('安全上下文')
+            ) {
+              await dialog.error(
+                '文件保存功能不可用: ' +
+                  error.message +
+                  '\n\n建议：\n1. 使用Chrome等现代浏览器\n2. 确保在HTTPS或localhost环境下运行',
+              );
+            } else {
+              toast.error('保存文件时发生错误: ' + error.message);
+            }
           }
         }
       } catch {
@@ -362,11 +411,30 @@
     }
     // 如果是新文件且没有项目，选择保存位置
     else if (file.isNew) {
-      const result = await fileActions.saveNewFile(file);
-      if (result.success) {
-        toast.success(result.message);
-      } else {
-        await dialog.error('保存失败: ' + result.message);
+      try {
+        const result = await fileActions.saveNewFile(file);
+        if (result.success) {
+          toast.success(result.message);
+        } else {
+          toast.error('保存失败: ' + result.message);
+        }
+      } catch (error) {
+        console.error('选择位置保存失败:', error);
+        if (error.message.includes('用户取消')) {
+          // 用户取消操作，不显示错误
+          toast.info('已取消保存操作');
+        } else if (
+          error.message.includes('不支持') ||
+          error.message.includes('安全上下文')
+        ) {
+          toast.error(
+            '文件保存功能不可用: ' +
+              error.message +
+              '\n\n建议：\n1. 使用Chrome等现代浏览器\n2. 确保在HTTPS或localhost环境下运行',
+          );
+        } else {
+          toast.error('保存文件时发生错误: ' + error.message);
+        }
       }
     }
     // 其他情况保存到内存
@@ -388,7 +456,7 @@
           console.log('执行结果:', result);
         } catch (error) {
           console.error('代码执行错误:', error);
-          await dialog.error('代码执行出错: ' + error.message);
+          toast.error('代码执行出错: ' + error.message);
         }
       } else {
         toast.warning('当前只支持运行 JavaScript 文件');
@@ -417,12 +485,12 @@
         if (result.success) {
           toast.success(result.message);
         } else {
-          await dialog.error('关闭项目失败: ' + result.message);
+          toast.error('关闭项目失败: ' + result.message);
         }
       }
     } catch (error) {
       console.error('关闭项目时发生错误:', error);
-      await dialog.error(
+      toast.error(
         '关闭项目时发生错误: ' + (error?.message || '用户取消或未知错误'),
       );
     }
