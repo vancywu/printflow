@@ -575,6 +575,9 @@
         <block type="py_class_var_set2"></block>
         <block type="py_super_call"></block>
         <block type="py_self"></block>
+        <!-- 局部变量访问/设置 -->
+        <block type="py_class_local_var_get"></block>
+        <block type="py_class_local_var_set"></block>
       </category>
 
     </category>
@@ -861,6 +864,13 @@
             </shadow>
           </value>
         </block>
+
+        <block type="recoater_m_speed1"></block>
+        <block type="recoater_m_travel1"></block>
+        <block type="buildPlat_m_speed"></block>
+        <block type="buildPlat_m_layerMoveDistance"></block>
+        <block type="powderBed_m_speed"></block>
+        <block type="powderBed_m_powderDistance"></block>
       </category>
 
       <!-- 打印流操作 -->
@@ -917,6 +927,12 @@
           <block type="onMarkStart4"></block>
         </category>
 
+        <category name="打印任务停止后处理" colour="230">
+          <!-- onMarkStop块 -->
+          <block type="onMarkStop0_define"></block>
+          <block type="onMarkStop1_define"></block>
+        </category>
+
         <category  name="层扫描前的辅粉准备" colour="230">
           <block type="onLayerStart0"></block>
           <block type="onLayerStart1"></block>
@@ -943,12 +959,6 @@
           <block type="onLayerFinish0_define"></block>         
           <block type="onLayerFinish1_define"></block>
           <block type="onLayerFinish2_define"></block>                 
-        </category>
-        
-        <category name="打印任务停止后处理" colour="230">
-          <!-- onMarkStop块 -->
-          <block type="onMarkStop0_define"></block>
-          <block type="onMarkStop1_define"></block>
         </category>
 
         <category name="工具方法" colour="230">

@@ -440,7 +440,7 @@ Blockly.Python.forBlock['py_new_instance_assign'] = function (block) {
   const varName = Blockly.Python.nameDB_.getName(block.getFieldValue('VAR_NAME'), Blockly.VARIABLE_CATEGORY_NAME);
   const args = [];
   for (let i = 0; i < block.paramCount_; i++) {
-    args.push(Blockly.Python.valueToCode(block, 'ARG' + i, Blockly.Python.ORDER_COMMA) || 'None');
+    args.push(Blockly.Python.valueToCode(block, 'ARG' + i, Blockly.Python.ORDER_FUNCTION_CALL) || 'None');
   }
   return `${varName} = ${className}(${args.join(', ')})\n`;
 };
@@ -682,4 +682,36 @@ Blockly.Python.forBlock['py_call_class_method'] = function (block) {
   for (let i = 0; i < block.paramCount_; i++) args.push(Blockly.Python.valueToCode(block, 'ARG' + i, Blockly.Python.ORDER_COMMA) || 'None');
   const code = `${className}.${method}(${args.join(', ')})`;
   return block.outputMode_ ? [code, Blockly.Python.ORDER_FUNCTION_CALL] : code + '\n';
+};
+
+// 局部变量访问/设置
+Blockly.Blocks['py_class_local_var_get'] = {
+  init: function () {
+    this.appendDummyInput()
+        .appendField("获取局部变量")
+        .appendField(new Blockly.FieldTextInput("local_var"), "VAR_NAME");
+    this.setOutput(true, null);
+    this.setColour(180);
+    this.setTooltip("获取局部变量");
+  }
+};
+Blockly.Python.forBlock['py_class_local_var_get'] = function (block) {
+  const varName = block.getFieldValue('VAR_NAME') || 'local_var';
+  return [`${varName}`, Blockly.Python.ORDER_MEMBER];
+};
+
+Blockly.Blocks['py_class_local_var_set'] = {
+  init: function () {
+    this.appendDummyInput()
+        .appendField("设置局部变量")
+        .appendField(new Blockly.FieldTextInput("local_var"), "VAR_NAME");
+    this.appendValueInput('VALUE').setCheck(null).appendField("=");
+    this.setPreviousStatement(true, null); this.setNextStatement(true, null); this.setInputsInline(true); this.setColour(180);
+    this.setTooltip("设置局部变量");
+  }
+};
+Blockly.Python.forBlock['py_class_local_var_set'] = function (block) {
+  const varName = block.getFieldValue('VAR_NAME') || 'local_var';
+  const value = Blockly.Python.valueToCode(block, 'VALUE', Blockly.Python.ORDER_ATOMIC) || 'None';
+  return `${varName} = ${value}\n`;
 };
