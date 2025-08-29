@@ -20,6 +20,7 @@
     dialog,
   } from './core/stores/index.js';
   import { toast } from './core/stores/toast.js';
+  import { t, currentLocale } from './features/settings/i18n/index.js';
 
   import {
     settings,
@@ -73,15 +74,14 @@
       const result = await projectActions.restoreLastProject();
       if (result.success && result.restored) {
         console.log('项目已自动恢复:', result.message);
-        toast.success('项目已自动恢复:' + result.message);
+        toast.success($t('project.autoRestored') + ': ' + result.message);
       } else if (result.needsReopen) {
         // 提示用户重新打开项目
         const shouldReopen = await dialog.confirm(
-          result.message +
-            '\n\n由于安全限制，需要重新选择项目目录。\n确认后将打开文件选择器。',
-          '恢复项目',
-          '重新选择',
-          '跳过',
+          result.message + '\n\n' + $t('project.securityRestriction'),
+          $t('project.restoreProject'),
+          $t('project.reselect'),
+          $t('common.cancel'),
         );
 
         if (shouldReopen) {
@@ -93,23 +93,29 @@
             if (openResult.success) {
               if (openResult.isExpectedProject) {
                 console.log('项目已恢复:', openResult.message);
-                toast.success('项目已恢复:' + openResult.message);
+                toast.success(
+                  $t('project.restored') + ': ' + openResult.message,
+                );
               } else {
                 console.log('项目已恢复:', openResult.message);
-                toast.success('项目已恢复:' + openResult.message);
+                toast.success(
+                  $t('project.restored') + ': ' + openResult.message,
+                );
               }
             } else {
-              toast.error('重新打开项目失败: ' + openResult.message);
+              toast.error(
+                $t('project.reopenFailed') + ': ' + openResult.message,
+              );
             }
           } catch (error) {
             console.log('发生错误:', error);
-            toast.error('重新打开项目时出错:' + error.message);
+            toast.error($t('project.reopenError') + ': ' + error.message);
           }
         }
       }
     } catch (error) {
       console.warn('自动恢复项目时出错:', error);
-      toast.error('自动恢复项目时出错:' + error.message);
+      toast.error($t('project.autoRestoreError') + ': ' + error.message);
     }
   });
 
@@ -140,7 +146,7 @@
     // 创建设置页面文件对象
     const settingsFile = {
       id: '__settings__',
-      name: '设置',
+      name: $t('menu.settings'),
       type: 'settings',
       content: '',
       isSpecial: true,
@@ -157,6 +163,22 @@
       // 如果没有打开，添加到打开文件列表
       openFiles.update(files => [...files, settingsFile]);
       activeFile.set(settingsFile);
+    }
+  }
+
+  // 当语言变化时，更新已打开的“设置”标签的标题
+  $: if ($currentLocale !== undefined) {
+    const existingSettings =
+      $openFiles && $openFiles.find(file => file.id === '__settings__');
+    if (existingSettings) {
+      const newName = $t('menu.settings');
+      if (existingSettings.name !== newName) {
+        openFiles.update(files =>
+          files.map(f =>
+            f.id === '__settings__' ? { ...f, name: newName } : f,
+          ),
+        );
+      }
     }
   }
 </script>

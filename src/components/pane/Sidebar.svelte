@@ -25,6 +25,7 @@
     uiActions,
     sidebarPanels,
   } from '../../core/stores/index.js';
+  import { t } from '../../features/settings/i18n/index.js';
 
   export let sidebarVisible = true;
   export let toggleSidebar;
@@ -42,21 +43,37 @@
   };
 
   // 设置按钮单独配置
-  const settingsItem = {
+  $: settingsItem = {
     id: 'settings',
     icon: Settings,
-    title: '设置',
+    title: $t('menu.settings'),
     shortcut: 'Ctrl+,',
   };
 
+  // 根据面板ID获取国际化标题
+  function getPanelTitleById(panelId) {
+    switch (panelId) {
+      case 'explorer':
+        return $t('sidebar.explorer');
+      case 'search':
+        return $t('sidebar.search');
+      case 'git':
+        return $t('sidebar.git');
+      case 'debug':
+        return $t('sidebar.debug');
+      case 'extensions':
+        return $t('sidebar.extensions');
+      case 'settings':
+        return $t('menu.settings');
+      default:
+        return $t('fileExplorer.title');
+    }
+  }
+
   // 响应式计算当前面板标题
   $: currentPanelTitle = (() => {
-    const mainItem = sidebarPanels.find(
-      item => item.id === $activeSidebarPanel,
-    );
-    if (mainItem) return mainItem.title;
     if ($activeSidebarPanel === settingsItem.id) return settingsItem.title;
-    return '资源管理器'; // 默认标题
+    return getPanelTitleById($activeSidebarPanel);
   })();
 
   function selectPanel(panelId) {
@@ -146,7 +163,7 @@
           class="sidebar-icon"
           class:active={$activeSidebarPanel === item.id && sidebarVisible}
           on:click={() => selectPanel(item.id)}
-          title="{item.title} ({item.shortcut})"
+          title="{getPanelTitleById(item.id)} ({item.shortcut})"
         >
           <svelte:component this={iconMap[item.icon]} size={20} />
         </button>
@@ -173,7 +190,11 @@
         <span class="panel-title">
           {currentPanelTitle}
         </span>
-        <button class="panel-close" on:click={toggleSidebar} title="关闭侧边栏">
+        <button
+          class="panel-close"
+          on:click={toggleSidebar}
+          title={$t('sidebar.closeSidebar')}
+        >
           <ChevronLeft size={16} />
         </button>
       </div>
@@ -197,7 +218,7 @@
       <button
         class="resize-handle"
         class:resizing={isResizing}
-        aria-label="调整侧边栏宽度"
+        aria-label={$t('sidebar.adjustWidth')}
         on:mousedown={startResize}
       ></button>
     </div>

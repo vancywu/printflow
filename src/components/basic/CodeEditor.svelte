@@ -2,6 +2,7 @@
 <script>
   import { onMount, onDestroy } from 'svelte';
   import loader from '@monaco-editor/loader';
+  import { currentLocale } from '../../features/settings/i18n/index.js';
   import {
     settings,
     settingsActions,
@@ -14,6 +15,7 @@
     sidebarWidth,
   } from '../../core/stores/index.js';
   import { toast } from '../../core/stores/toast.js';
+  import { t } from '../../features/settings/i18n/index.js';
 
   export let file;
 
@@ -55,9 +57,13 @@
     settingsActions.loadSettings();
 
     // 配置 Monaco Editor
+    const monacoLocale = getMonacoLocaleForCurrent($currentLocale);
     loader.config({
       paths: {
         vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs',
+      },
+      'vs/nls': {
+        availableLanguages: { '*': monacoLocale },
       },
     });
 
@@ -94,10 +100,20 @@
         saveFile();
       });
     } catch (error) {
-      console.error('Monaco Editor 初始化失败:', error);
-      toast.error('Monaco Editor 初始化失败:' + error.message);
+      console.error($t('editor.monacoInitFailed') + ':', error);
+      toast.error($t('editor.monacoInitFailed') + ': ' + error.message);
     }
   });
+
+  function getMonacoLocaleForCurrent(locale) {
+    switch (locale) {
+      case 'zh-CN':
+        return 'zh-cn';
+      case 'en-US':
+      default:
+        return 'en';
+    }
+  }
 
   // 获取编辑器配置
   function getEditorConfig() {
@@ -245,8 +261,8 @@
         currentModel.dispose();
       }
     } catch (error) {
-      console.error('更新编辑器语言失败:', error);
-      toast.error('更新编辑器语言失败:' + error.message);
+      console.error($t('editor.updateLanguageFailed') + ':', error);
+      toast.error($t('editor.updateLanguageFailed') + ': ' + error.message);
     }
   }
 
@@ -269,7 +285,7 @@
   }
 
   async function saveFile() {
-    console.log('保存文件:', file.name);
+    console.log($t('editor.savingFile') + ':', file.name);
 
     try {
       // 动态导入相关stores
@@ -281,9 +297,9 @@
       if (file.handle) {
         const result = await fileActions.saveFileToLocal(file);
         if (result.success) {
-          toast.success('文件保存成功');
+          toast.success($t('editor.fileSavedSuccess'));
         } else {
-          toast.error('保存失败: ' + result.message);
+          toast.error($t('editor.saveFailed') + ': ' + result.message);
         }
       }
       // 如果是新文件，根据是否有项目决定保存方式
@@ -297,23 +313,23 @@
         if (isProjectOpen) {
           try {
             const saveToProject = await dialog.confirm(
-              '是否将文件保存到当前项目中？\n点击"确定"保存到项目，点击"取消"选择其他位置。',
-              '保存文件',
-              '保存到项目',
-              '选择位置',
+              $t('editor.saveToProjectPrompt'),
+              $t('editor.saveFileTitle'),
+              $t('editor.saveToProject'),
+              $t('editor.selectLocation'),
             );
 
             if (saveToProject) {
               fileActions.saveFileToTree(file);
-              toast.success('文件已保存到项目');
+              toast.success($t('editor.fileSavedToProject'));
             } else {
               const result = await fileActions.saveNewFile(file);
               if (result.success) {
-                toast.success('文件保存成功');
+                toast.success($t('editor.fileSavedSuccess'));
                 // 更新当前文件引用
                 Object.assign(file, result.file);
               } else {
-                toast.error('保存失败: ' + result.message);
+                toast.error($t('editor.saveFailed') + ': ' + result.message);
               }
             }
           } catch {
@@ -322,22 +338,22 @@
         } else {
           const result = await fileActions.saveNewFile(file);
           if (result.success) {
-            toast.success('文件保存成功');
+            toast.success($t('editor.fileSavedSuccess'));
             // 更新当前文件引用
             Object.assign(file, result.file);
           } else {
-            toast.error('保存失败: ' + result.message);
+            toast.error($t('editor.saveFailed') + ': ' + result.message);
           }
         }
       }
       // 其他情况保存到内存
       else {
         fileActions.saveFileToTree(file);
-        toast.success('文件已保存到内存');
+        toast.success($t('editor.fileSavedToMemory'));
       }
     } catch (error) {
-      console.error('保存文件时发生错误:', error);
-      toast.error('保存文件时发生错误: ' + error.message);
+      console.error($t('editor.saveFileError') + ':', error);
+      toast.error($t('editor.saveFileError') + ': ' + error.message);
     }
   }
 </script>

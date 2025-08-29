@@ -14,6 +14,7 @@
   } from 'lucide-svelte';
   import { getContext, onMount, onDestroy } from 'svelte';
   import { toast } from '../../core/stores/toast.js';
+  import { t } from '../../features/settings/i18n/index.js';
 
   export let toggleSidebar;
   /** @type {((fn: () => void) => void) | null} */
@@ -50,53 +51,68 @@
   };
 
   // 菜单配置
-  const menus = [
+  $: menus = [
     {
       id: 'file',
-      title: '文件',
+      title: $t('menu.file'),
       items: [
         {
-          label: '新建项目',
+          label: $t('toolbar.newProject'),
           icon: FolderPlus,
           action: newProject,
           shortcut: 'Ctrl+Shift+P',
         },
         {
-          label: '打开项目',
+          label: $t('toolbar.openProject'),
           icon: FolderOpen,
           action: openProject,
           shortcut: 'Ctrl+Shift+O',
         },
         {
-          label: '关闭项目',
+          label: $t('toolbar.closeProject'),
           icon: FolderX,
           action: closeProject,
           shortcut: 'Ctrl+Shift+W',
         },
         { label: '---', icon: null, action: null, shortcut: '' }, // 分隔线
-        { label: '新建文件', icon: Plus, action: newFile, shortcut: 'Ctrl+N' },
         {
-          label: '新建文件夹',
+          label: $t('toolbar.newFile'),
+          icon: Plus,
+          action: newFile,
+          shortcut: 'Ctrl+N',
+        },
+        {
+          label: $t('toolbar.newFolder'),
           icon: FolderPlus,
           action: newFolder,
           shortcut: 'Ctrl+Shift+N',
         },
-        { label: '保存', icon: Save, action: saveFile, shortcut: 'Ctrl+S' },
+        {
+          label: $t('toolbar.saveFile'),
+          icon: Save,
+          action: saveFile,
+          shortcut: 'Ctrl+S',
+        },
       ],
     },
     {
       id: 'run',
-      title: '运行',
+      title: $t('menu.tools'),
       items: [
-        { label: '运行代码', icon: Play, action: runCode, shortcut: 'F5' },
+        {
+          label: $t('toolbar.runCode'),
+          icon: Play,
+          action: runCode,
+          shortcut: 'F5',
+        },
       ],
     },
     {
       id: 'view',
-      title: '视图',
+      title: $t('menu.view'),
       items: [
         {
-          label: '切换侧边栏',
+          label: $t('sidebar.closeSidebar'),
           icon: Sidebar,
           action: toggleSidebar,
           shortcut: 'Ctrl+B',
@@ -105,8 +121,15 @@
     },
     {
       id: 'help',
-      title: '帮助',
-      items: [{ label: '关于', icon: Info, action: showAbout, shortcut: '' }],
+      title: $t('menu.help'),
+      items: [
+        {
+          label: $t('help.about'),
+          icon: Info,
+          action: showAbout,
+          shortcut: '',
+        },
+      ],
     },
   ];
 
@@ -174,16 +197,16 @@
 
   async function newFolder() {
     if (!$hasProject) {
-      toast.warning('请先打开一个项目');
+      toast.warning($t('toolbar.needProject'));
       return;
     }
 
     try {
       const folderName = await dialog.prompt(
-        '请输入文件夹名称:',
+        $t('toolbar.enterFolderName'),
         '',
-        '新建文件夹',
-        '文件夹名称',
+        $t('toolbar.newFolder'),
+        $t('fileExplorer.folderItem'),
       );
       if (!folderName || !folderName.trim()) {
         return;
@@ -192,7 +215,7 @@
       // 验证文件夹名称
       const trimmedName = folderName.trim();
       if (!/^[a-zA-Z0-9_\-\u4e00-\u9fa5]+$/.test(trimmedName)) {
-        toast.warning('文件夹名称只能包含字母、数字、下划线、连字符和中文字符');
+        toast.warning($t('toolbar.folderNameValidation'));
         return;
       }
 
@@ -200,17 +223,19 @@
       if (result.success) {
         toast.success(result.message);
       } else {
-        toast.error('创建文件夹失败: ' + result.message);
+        toast.error($t('toolbar.createFolderError') + ': ' + result.message);
       }
     } catch (error) {
       console.error('创建文件夹时发生错误:', error);
-      toast.error('创建文件夹时发生错误: ' + error.message);
+      toast.error(
+        $t('toolbar.createFolderGeneralError') + ': ' + error.message,
+      );
     }
   }
 
   async function saveFile() {
     if (!$activeFile) {
-      toast.warning('没有文件需要保存');
+      toast.warning($t('toolbar.noFileToSave'));
       return;
     }
 
@@ -247,11 +272,11 @@
 
           case editorManager.EDITOR_TYPES.SETTINGS:
             // 设置面板不需要保存
-            console.log('设置面板不需要保存操作');
+            console.log($t('toolbar.settingsNotSaved'));
             return;
 
           default:
-            console.warn('未知的编辑器类型，使用现有文件内容');
+            console.warn($t('toolbar.unknownEditorType'));
         }
       }
 
@@ -264,7 +289,7 @@
       await performFileSave($activeFile);
     } catch (error) {
       console.error('保存文件时发生错误:', error);
-      toast.error('保存文件时发生错误: ' + error.message);
+      toast.error($t('toolbar.saveGeneralError') + ': ' + error.message);
     }
   }
 
@@ -328,19 +353,19 @@
     if (file.handle) {
       const result = await fileActions.saveFileToLocal(file);
       if (result.success) {
-        toast.success('文件已保存到本地!');
+        toast.success($t('toolbar.fileSavedLocally'));
       } else {
-        toast.error('保存失败: ' + result.message);
+        toast.error($t('toolbar.saveError') + ': ' + result.message);
       }
     }
     // 如果是新文件且有打开的项目，提示是否保存到项目
     else if (file.isNew && $hasProject) {
       try {
         const saveToProject = await dialog.confirm(
-          '是否将文件保存到当前项目中？\n点击"确定"保存到项目，点击"取消"选择其他位置。',
-          '保存文件',
-          '保存到项目',
-          '选择位置',
+          $t('toolbar.saveToProject'),
+          $t('file.saveFile'),
+          $t('toolbar.savedToProject'),
+          $t('toolbar.saveLocation'),
         );
 
         if (saveToProject) {
@@ -369,13 +394,19 @@
                 current?.id === file.id ? projectFile : current,
               );
 
-              toast.success(`文件已保存到项目: ${result.finalName}`);
+              toast.success(
+                $t('toolbar.savedToProject') + `: ${result.finalName}`,
+              );
             } else {
-              toast.error('保存到项目失败: ' + result.message);
+              toast.error(
+                $t('toolbar.saveToProjectFailed') + ': ' + result.message,
+              );
             }
           } catch (error) {
             console.error('保存到项目时发生错误:', error);
-            toast.error('保存到项目时发生错误: ' + error.message);
+            toast.error(
+              $t('toolbar.saveToProjectError') + ': ' + error.message,
+            );
           }
         } else {
           // 选择保存位置
@@ -384,24 +415,28 @@
             if (result.success) {
               toast.success(result.message);
             } else {
-              toast.error('保存失败: ' + result.message);
+              toast.error($t('toolbar.saveError') + ': ' + result.message);
             }
           } catch (error) {
             console.error('选择位置保存失败:', error);
             if (error.message.includes('用户取消')) {
               // 用户取消操作，不显示错误
-              toast.info('已取消保存操作');
+              toast.info($t('toolbar.cancelSave'));
             } else if (
               error.message.includes('不支持') ||
               error.message.includes('安全上下文')
             ) {
               await dialog.error(
-                '文件保存功能不可用: ' +
+                $t('toolbar.saveFeatureUnavailable') +
+                  ': ' +
                   error.message +
-                  '\n\n建议：\n1. 使用Chrome等现代浏览器\n2. 确保在HTTPS或localhost环境下运行',
+                  '\n\n' +
+                  $t('toolbar.saveFeatureRecommendation'),
               );
             } else {
-              toast.error('保存文件时发生错误: ' + error.message);
+              toast.error(
+                $t('toolbar.saveGeneralError') + ': ' + error.message,
+              );
             }
           }
         }
@@ -416,31 +451,33 @@
         if (result.success) {
           toast.success(result.message);
         } else {
-          toast.error('保存失败: ' + result.message);
+          toast.error($t('toolbar.saveError') + ': ' + result.message);
         }
       } catch (error) {
         console.error('选择位置保存失败:', error);
         if (error.message.includes('用户取消')) {
           // 用户取消操作，不显示错误
-          toast.info('已取消保存操作');
+          toast.info($t('toolbar.cancelSave'));
         } else if (
           error.message.includes('不支持') ||
           error.message.includes('安全上下文')
         ) {
           toast.error(
-            '文件保存功能不可用: ' +
+            $t('toolbar.saveFeatureUnavailable') +
+              ': ' +
               error.message +
-              '\n\n建议：\n1. 使用Chrome等现代浏览器\n2. 确保在HTTPS或localhost环境下运行',
+              '\n\n' +
+              $t('toolbar.saveFeatureRecommendation'),
           );
         } else {
-          toast.error('保存文件时发生错误: ' + error.message);
+          toast.error($t('toolbar.saveGeneralError') + ': ' + error.message);
         }
       }
     }
     // 其他情况保存到内存
     else {
       fileActions.saveFileToTree(file);
-      toast.success('文件已保存!');
+      toast.success($t('toolbar.saveToMemory'));
     }
   }
 
@@ -456,28 +493,28 @@
           console.log('执行结果:', result);
         } catch (error) {
           console.error('代码执行错误:', error);
-          toast.error('代码执行出错: ' + error.message);
+          toast.error($t('toolbar.codeExecutionError') + ': ' + error.message);
         }
       } else {
-        toast.warning('当前只支持运行 JavaScript 文件');
+        toast.warning($t('toolbar.runJavaScript'));
       }
     } else {
-      toast.warning('请先选择一个文件');
+      toast.warning($t('toolbar.selectFile'));
     }
   }
 
   async function closeProject() {
     if (!$hasProject) {
-      toast.warning('当前没有打开的项目');
+      toast.warning($t('toolbar.noOpenProject'));
       return;
     }
 
     try {
       const confirmClose = await dialog.confirm(
-        '确定要关闭当前项目吗？',
-        '关闭项目',
-        '确定',
-        '取消',
+        $t('toolbar.confirmCloseProject'),
+        $t('toolbar.closeProject'),
+        $t('common.ok'),
+        $t('common.cancel'),
       );
 
       if (confirmClose) {
@@ -485,22 +522,21 @@
         if (result.success) {
           toast.success(result.message);
         } else {
-          toast.error('关闭项目失败: ' + result.message);
+          toast.error($t('toolbar.closeProjectFailed') + ': ' + result.message);
         }
       }
     } catch (error) {
       console.error('关闭项目时发生错误:', error);
       toast.error(
-        '关闭项目时发生错误: ' + (error?.message || '用户取消或未知错误'),
+        $t('toolbar.closeProjectError') +
+          ': ' +
+          (error?.message || '用户取消或未知错误'),
       );
     }
   }
 
   async function showAbout() {
-    await dialog.alert(
-      'BlocklyIDE v1.0\n一个基于Svelte的轻量级代码编辑器',
-      '关于',
-    );
+    await dialog.alert($t('toolbar.about'), $t('help.about'));
   }
 
   // 键盘快捷键处理
@@ -557,7 +593,7 @@
   <!-- svelte-ignore a11y-no-static-element-interactions -->
   <div
     class="site-logo"
-    title="BlocklyIDE - 点击查看关于信息"
+    title={$t('toolbar.aboutTitle')}
     on:click|stopPropagation={showAbout}
   >
     <img src="/icons/icon_128.png" alt="BlocklyIDE" class="logo-icon" />

@@ -1,7 +1,10 @@
-import { writable } from 'svelte/store';
+import { writable, get } from 'svelte/store';
 
 // 从新位置导入设置配置
 import { getAllSettingsCategories, searchSettings as searchAllSettings } from './config/index.js';
+
+// 导入国际化系统
+import { i18nActions, currentLocale } from './i18n/index.js';
 
 // 设置状态管理
 export const settings = writable({
@@ -184,3 +187,50 @@ export const settingsActions = {
     return getAllSettingsCategories();
   }
 };
+
+// 语言设置与i18n系统同步
+// 监听设置中的语言变化，同步到i18n系统
+settings.subscribe(current => {
+  const language = current.general?.language;
+  if (language && language !== get(currentLocale)) {
+    i18nActions.setLocale(language);
+  }
+});
+
+// 监听i18n系统的语言变化，同步到设置
+currentLocale.subscribe(locale => {
+  settings.update(current => {
+    if (current.general?.language !== locale) {
+      const newSettings = {
+        ...current,
+        general: {
+          ...current.general,
+          language: locale,
+        },
+      };
+      localStorage.setItem('blockly-ide-settings', JSON.stringify(newSettings));
+      return newSettings;
+    }
+    return current;
+  });
+});
+
+// 初始化时同步语言设置
+const initializeLanguage = () => {
+  // 先从设置加载
+  settingsActions.loadSettings();
+
+  // 然后检查是否需要同步
+  const currentSettings = get(settings);
+  const settingsLanguage = currentSettings.general?.language;
+  const i18nLanguage = get(currentLocale);
+
+  if (settingsLanguage && settingsLanguage !== i18nLanguage) {
+    i18nActions.setLocale(settingsLanguage);
+  } else if (!settingsLanguage && i18nLanguage) {
+    settingsActions.updateSetting('general', 'language', i18nLanguage);
+  }
+};
+
+// 初始化语言同步
+setTimeout(initializeLanguage, 0);

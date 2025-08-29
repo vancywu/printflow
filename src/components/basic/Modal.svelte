@@ -1,6 +1,7 @@
 <script>
   import { createEventDispatcher } from 'svelte';
   import { X, AlertTriangle, CheckCircle, Info } from 'lucide-svelte';
+  import { t } from '../../features/settings/i18n/index.js';
 
   const dispatch = createEventDispatcher();
 
@@ -9,8 +10,12 @@
   export let message = '';
   export let type = 'info'; // 'info', 'success', 'warning', 'error', 'confirm'
   export let showCancel = false;
-  export let confirmText = '确定';
-  export let cancelText = '取消';
+  export let confirmText = '';
+  export let cancelText = '';
+
+  // 响应式默认值
+  $: defaultConfirmText = confirmText || $t('common.ok');
+  $: defaultCancelText = cancelText || $t('common.cancel');
   export let input = null; // 用于 prompt 类型的输入框
   export let inputPlaceholder = '';
   export let inputValue = '';
@@ -147,14 +152,14 @@
             class="modal-button modal-button-cancel"
             on:click={handleCancel}
           >
-            {cancelText}
+            {defaultCancelText}
           </button>
         {/if}
         <button
           class="modal-button modal-button-confirm"
           on:click={handleConfirm}
         >
-          {confirmText}
+          {defaultConfirmText}
         </button>
       </div>
     </div>

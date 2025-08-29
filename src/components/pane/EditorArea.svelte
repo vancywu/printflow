@@ -1,12 +1,6 @@
 <!-- 编辑器区域组件 -->
 <script>
-  import {
-    X,
-    Settings,
-    FileText,
-    Globe,
-    Palette,
-  } from 'lucide-svelte';
+  import { X, Settings, FileText, Globe, Palette } from 'lucide-svelte';
   import SettingsPanel from '../panels/SettingsPanel.svelte';
   import { onMount, onDestroy } from 'svelte';
   import {
@@ -18,6 +12,7 @@
   import { currentLanguage } from '../../core/stores/language.js';
   import { settings } from '../../features/settings/settingsStore.js';
   import { editorManager } from '../../core/services/editorManager.js';
+  import { t } from '../../features/settings/i18n/index.js';
 
   // 编辑器容器元素
   let editorContainer;
@@ -27,7 +22,7 @@
 
   // 加载状态管理
   let isLoading = false;
-  let loadingText = '加载中...';
+  $: loadingText = $t('editor.loading');
 
   // 防重复调用的状态跟踪
   let currentFileId = null;
@@ -132,7 +127,7 @@
       }
 
       // 需要创建新编辑器或切换到不同的编辑器
-      setLoadingState('正在加载工作区');
+      setLoadingState($t('editor.loadingWorkspace'));
 
       // 获取或创建编辑器实例
       const editorInfo = await editorManager.getOrCreateEditor(
@@ -171,7 +166,7 @@
         setEditorReady();
       }
     } catch (error) {
-      console.error('切换编辑器失败:', error);
+      console.error($t('editor.switchEditorFailed'), error);
       setEditorReady(); // 即使失败也要清除加载状态
     } finally {
       // 清除处理标记
@@ -361,8 +356,8 @@
   </div>
 {:else}
   <div class="welcome-screen">
-    <h2>欢迎使用 BlocklyIDE</h2>
-    <p>Welcome to BlocklyIDE, a lightweight code editor based on Svelte.</p>
+    <h2>{$t('app.welcome')}</h2>
+    <p>{$t('app.welcomeDescription')}</p>
   </div>
 {/if}
 

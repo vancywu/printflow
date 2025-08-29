@@ -3,6 +3,8 @@
  */
 
 import { writable } from 'svelte/store';
+import { i18nActions } from '../../features/settings/i18n/index.js';
+import { setEditorCurrentLocale } from '../../features/settings/i18n/languageReload.js';
 
 class EditorManager {
   constructor() {
@@ -49,8 +51,6 @@ class EditorManager {
       return this.EDITOR_TYPES.BLOCKLY;
     }
 
-    // 根据当前语言设置决定编辑器类型
-    if (currentLanguage === 'blockly') return this.EDITOR_TYPES.BLOCKLY;
     return this.EDITOR_TYPES.CODE;
   }
 
@@ -158,6 +158,11 @@ class EditorManager {
       this.editors.set(editorKey, editorInstance);
       this.containers.set(editorKey, container);
 
+      // 记录编辑器容器当前应用的界面语言
+      try {
+        setEditorCurrentLocale(container, i18nActions.getCurrentLocale());
+      } catch { }
+
       console.log(`创建编辑器实例: ${file.name} (${editorType})`);
 
       return {
@@ -181,10 +186,14 @@ class EditorManager {
     const { default: loader } = await import('@monaco-editor/loader');
     const { getEditorConfig } = await import('../services/editorConfig.js');
 
-    // 配置Monaco Editor
+    // 配置Monaco Editor（含界面语言）
+    const monacoLocale = this.getMonacoLocaleForCurrent();
     loader.config({
       paths: {
         vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs',
+      },
+      'vs/nls': {
+        availableLanguages: { '*': monacoLocale },
       },
     });
 
@@ -285,9 +294,10 @@ class EditorManager {
     container.style.display = 'block';
     container.style.visibility = 'hidden';
 
-    // 创建iframe容器
+    // 创建iframe容器（附带界面语言）
     const iframe = document.createElement('iframe');
-    iframe.src = '/blockly/index.html';
+    const blocklyLang = this.getBlocklyLangForCurrent();
+    iframe.src = `/blockly/index.html?lang=${encodeURIComponent(blocklyLang)}`;
     iframe.style.cssText = `
       width: 100%;
       height: 100%;
@@ -390,6 +400,97 @@ class EditorManager {
         container.removeChild(iframe);
       }
     };
+  }
+
+  /**
+   * 依据当前界面语言获取Monaco的NLS语言代码
+   */
+  getMonacoLocaleForCurrent() {
+    const locale = i18nActions.getCurrentLocale();
+    switch (locale) {
+      case 'zh-CN':
+        return 'zh-cn';
+      case 'en-US':
+      default:
+        return 'en';
+    }
+  }
+
+  /**
+   * 依据当前界面语言获取Blockly消息语言代码
+   */
+  getBlocklyLangForCurrent() {
+    const locale = i18nActions.getCurrentLocale();
+    switch (locale) {
+      case 'en-US':
+        return 'en';
+      case 'zh-CN':
+      default:
+        return 'zh-hans';
+    }
+  }
+
+  /**
+   * 语言切换后重建所有编辑器实例
+   */
+  async reloadEditorsForLocale(newLocale) {
+    const entries = Array.from(this.editors.entries());
+
+    for (const [editorKey, editor] of entries) {
+      const container = this.containers.get(editorKey);
+      if (!container) continue;
+
+      if (editor.type === this.EDITOR_TYPES.BLOCKLY) {
+        // 备份工作区
+        let workspaceData = {};
+        try {
+          workspaceData = (await editor.getWorkspaceData()) || {};
+        } catch { }
+
+        // 移除旧实例
+        try { editor.dispose(); } catch { }
+        container.innerHTML = '';
+
+        // 重新创建
+        const newEditor = await this.createBlocklyEditor(container, editor.file);
+        // 加载备份数据
+        try { newEditor.loadWorkspaceData(workspaceData); } catch { }
+        this.editors.set(editorKey, newEditor);
+      } else if (editor.type === this.EDITOR_TYPES.CODE) {
+        // 备份内容与语言
+        let codeValue = '';
+        let langId = 'plaintext';
+        try {
+          codeValue = editor.getContent ? editor.getContent() : editor.instance.getValue();
+          const model = editor.instance.getModel && editor.instance.getModel();
+          langId = (model && model.getLanguageId && model.getLanguageId()) || langId;
+        } catch { }
+
+        // 销毁旧实例
+        try { editor.dispose(); } catch { }
+        container.innerHTML = '';
+
+        // 重新创建（使用原语言）
+        const newEditor = await this.createCodeEditor(container, editor.file, langId);
+        try { newEditor.setContent(codeValue); } catch { }
+        this.editors.set(editorKey, newEditor);
+      }
+    }
+
+    // 触发布局
+    this.editors.forEach((e) => { try { e.layout && e.layout(); } catch { } });
+  }
+
+  /**
+   * 根据容器查找编辑器条目
+   */
+  findEditorEntryByContainer(container) {
+    for (const [key, c] of this.containers.entries()) {
+      if (c === container) {
+        return [key, this.editors.get(key)];
+      }
+    }
+    return null;
   }
 
   /**

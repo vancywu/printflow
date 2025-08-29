@@ -7,6 +7,7 @@
     currentLanguage,
     getLanguageInfo,
   } from '../../core/stores/index.js';
+  import { t } from '../../features/settings/i18n/index.js';
 
   const dispatch = createEventDispatcher();
 
@@ -46,7 +47,7 @@
   <button
     class="selector-button"
     on:click={toggleDropdown}
-    title="选择编程语言"
+    title={$t('editor.selectLanguage')}
   >
     <span class="language-text">{selectedLanguage.name}</span>
     <ChevronDown size={12} class="chevron {isOpen ? 'rotated' : ''}" />

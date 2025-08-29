@@ -6,7 +6,17 @@
   <!-- blockly -->
   <script src="libs/blockly_compressed.js"></script>
   <script src="libs/blocks_compressed.js"></script>
-  <script src="libs/msg/zh-hans.js"></script>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(location.search || '');
+        var lang = params.get('lang') || 'zh-hans';
+        document.write('<script src="libs/msg/' + lang + '.js"><' + '/script>');
+      } catch (e) {
+        document.write('<script src="libs/msg/zh-hans.js"><' + '/script>');
+      }
+    })();
+  </script>
   <script src="libs/python_compressed.js"></script>
   <!-- storage service -->
   <script src="services/storage.js"></script>

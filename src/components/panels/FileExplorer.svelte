@@ -37,6 +37,7 @@
   import { getCurrentProjectRoot } from '../../core/stores/project.js';
   import { toast } from '../../core/stores/toast.js';
   import ContextMenu from '../basic/ContextMenu.svelte';
+  import { t } from '../../features/settings/i18n/index.js';
 
   let expandedFolders = new Set();
 
@@ -83,7 +84,7 @@
         fileActions.openFile(file);
       } catch (error) {
         console.error('打开文件失败:', error);
-        toast.error('打开文件失败: ' + error.message);
+        toast.error($t('fileExplorer.openFileFailed') + ': ' + error.message);
       }
     }
   }
@@ -161,40 +162,40 @@
         // 文件夹右键菜单
         items.push(
           {
-            label: `新建文件`,
+            label: $t('fileExplorer.createFile'),
             icon: Plus,
             action: 'create-file',
             data: item,
           },
           {
-            label: `新建文件夹`,
+            label: $t('fileExplorer.createFolder'),
             icon: FolderPlus,
             action: 'create-folder',
             data: item,
           },
           { separator: true },
           {
-            label: '复制',
+            label: $t('fileExplorer.copy'),
             icon: Copy,
             action: 'copy',
             data: item,
           },
           {
-            label: '粘贴',
+            label: $t('fileExplorer.paste'),
             icon: Clipboard,
             action: 'paste',
             data: item,
             disabled: !clipboardItem,
           },
           {
-            label: '重命名',
+            label: $t('fileExplorer.rename'),
             icon: Edit,
             action: 'rename',
             data: item,
           },
           { separator: true },
           {
-            label: '删除',
+            label: $t('fileExplorer.delete'),
             icon: Trash2,
             action: 'delete',
             data: item,
@@ -204,20 +205,20 @@
         // 文件右键菜单
         items.push(
           {
-            label: '复制',
+            label: $t('fileExplorer.copy'),
             icon: Copy,
             action: 'copy',
             data: item,
           },
           {
-            label: '重命名',
+            label: $t('fileExplorer.rename'),
             icon: Edit,
             action: 'rename',
             data: item,
           },
           { separator: true },
           {
-            label: '删除',
+            label: $t('fileExplorer.delete'),
             icon: Trash2,
             action: 'delete',
             data: item,
@@ -229,20 +230,20 @@
       if ($hasProject) {
         items.push(
           {
-            label: '新建文件',
+            label: $t('fileExplorer.createFile'),
             icon: Plus,
             action: 'create-file-root',
             data: null,
           },
           {
-            label: '新建文件夹',
+            label: $t('fileExplorer.createFolder'),
             icon: FolderPlus,
             action: 'create-folder-root',
             data: null,
           },
           { separator: true },
           {
-            label: '粘贴',
+            label: $t('fileExplorer.paste'),
             icon: Clipboard,
             action: 'paste-root',
             data: null,
@@ -303,15 +304,15 @@
   // 在文件夹中创建文件
   async function createFileInFolder(parentItem) {
     const locationText = parentItem
-      ? `在 "${parentItem.name}" 文件夹中`
-      : '在项目根目录';
+      ? $t('fileExplorer.inFolder', { name: parentItem.name })
+      : $t('fileExplorer.inProjectRoot');
 
     try {
       const fileName = await dialog.prompt(
-        `请输入文件名:`,
+        $t('fileExplorer.enterFileName'),
         '',
-        '创建文件',
-        '文件名',
+        $t('fileExplorer.createFile'),
+        $t('fileExplorer.fileName'),
       );
       if (!fileName || !fileName.trim()) {
         return;
@@ -321,9 +322,7 @@
 
       // 验证文件名
       if (!/^[a-zA-Z0-9_\-\.\u4e00-\u9fa5]+$/.test(trimmedName)) {
-        toast.warning(
-          '文件名只能包含字母、数字、下划线、连字符、点号和中文字符',
-        );
+        toast.warning($t('fileExplorer.fileNameValidation'));
         return;
       }
 
@@ -343,28 +342,35 @@
           expandedFolders.add(itemId);
           expandedFolders = expandedFolders;
         }
-        toast.success(`文件 "${trimmedName}" 已在 ${locationText} 创建`);
+        toast.success(
+          $t('fileExplorer.fileCreated', {
+            name: trimmedName,
+            location: locationText,
+          }),
+        );
       } else {
-        toast.error('创建文件失败: ' + result.message);
+        toast.error(
+          $t('fileExplorer.createFileFailed') + ': ' + result.message,
+        );
       }
     } catch (error) {
       console.error('创建文件时发生错误:', error);
-      toast.error('创建文件时发生错误: ' + error.message);
+      toast.error($t('fileExplorer.createFileError') + ': ' + error.message);
     }
   }
 
   // 在文件夹中创建文件夹
   async function createFolderInFolder(parentItem) {
     const locationText = parentItem
-      ? `在 "${parentItem.name}" 文件夹中`
-      : '在项目根目录';
+      ? $t('fileExplorer.inFolder', { name: parentItem.name })
+      : $t('fileExplorer.inProjectRoot');
 
     try {
       const folderName = await dialog.prompt(
-        `${locationText}请输入文件夹名称:`,
+        $t('fileExplorer.enterFolderName') + ':',
         '',
-        '创建文件夹',
-        '文件夹名称',
+        $t('fileExplorer.createFolder'),
+        $t('fileExplorer.folderName'),
       );
       if (!folderName || !folderName.trim()) {
         return;
@@ -372,7 +378,7 @@
 
       const trimmedName = folderName.trim();
       if (!/^[a-zA-Z0-9_\-\u4e00-\u9fa5]+$/.test(trimmedName)) {
-        toast.warning('文件夹名称只能包含字母、数字、下划线、连字符和中文字符');
+        toast.warning($t('fileExplorer.folderNameValidation'));
         return;
       }
 
@@ -391,13 +397,20 @@
           expandedFolders.add(itemId);
           expandedFolders = expandedFolders;
         }
-        toast.success(`文件夹 "${trimmedName}" 已在 ${locationText} 创建`);
+        toast.success(
+          $t('fileExplorer.folderCreated', {
+            name: trimmedName,
+            location: locationText,
+          }),
+        );
       } else {
-        toast.error('创建文件夹失败: ' + result.message);
+        toast.error(
+          $t('fileExplorer.createFolderFailed') + ': ' + result.message,
+        );
       }
     } catch (error) {
       console.error('创建文件夹时发生错误:', error);
-      toast.error('创建文件夹时发生错误: ' + error.message);
+      toast.error($t('fileExplorer.createFolderError') + ': ' + error.message);
     }
   }
 
@@ -407,20 +420,27 @@
       ...item,
       copyTime: Date.now(), // 记录复制时间
     };
-    toast.info(`已复制 ${item.type}: "${item.name}"`);
+    toast.info(
+      $t('fileExplorer.itemCopied', {
+        type: $t('fileExplorer.' + item.type + 'Item'),
+        name: item.name,
+      }),
+    );
   }
 
   // 重命名文件或文件夹
   async function renameItem(item) {
     const isFile = item.type === 'file';
-    const itemType = isFile ? '文件' : '文件夹';
+    const itemType = isFile
+      ? $t('fileExplorer.fileItem')
+      : $t('fileExplorer.folderItem');
 
     try {
       const newName = await dialog.prompt(
-        `请输入新的${itemType}名称:`,
+        $t('fileExplorer.enterNewName', { type: itemType }),
         item.name,
-        `重命名${itemType}`,
-        `${itemType}名称`,
+        $t('fileExplorer.renameItem', { type: itemType }),
+        $t('fileExplorer.itemName', { type: itemType }),
       );
 
       if (!newName || !newName.trim() || newName.trim() === item.name) {
@@ -436,8 +456,8 @@
 
       if (!namePattern.test(trimmedName)) {
         const errorMsg = isFile
-          ? '文件名只能包含字母、数字、下划线、连字符、点号和中文字符'
-          : '文件夹名称只能包含字母、数字、下划线、连字符和中文字符';
+          ? $t('fileExplorer.fileNameValidation')
+          : $t('fileExplorer.folderNameValidation');
         toast.warning(errorMsg);
         return;
       }
@@ -450,7 +470,13 @@
       );
 
       if (result.success) {
-        toast.success(`${itemType} "${item.name}" 已重命名为 "${trimmedName}"`);
+        toast.success(
+          $t('fileExplorer.renameSuccess', {
+            type: itemType,
+            oldName: item.name,
+            newName: trimmedName,
+          }),
+        );
 
         // 如果是文件，需要同步更新已打开的文件信息
         if (isFile && result.oldPath && result.newPath) {
@@ -462,26 +488,34 @@
           );
         }
       } else {
-        toast.error(`重命名${itemType}失败: ` + result.message);
+        toast.error(
+          $t('fileExplorer.renameFailed', { type: itemType }) +
+            ': ' +
+            result.message,
+        );
       }
     } catch (error) {
       console.error(`重命名${itemType}时发生错误:`, error);
-      toast.error(`重命名${itemType}时发生错误: ` + error.message);
+      toast.error(
+        $t('fileExplorer.renameError', { type: itemType }) +
+          ': ' +
+          error.message,
+      );
     }
   }
 
   // 粘贴到指定目录
   async function pasteToDirectory(targetItem) {
     if (!clipboardItem) {
-      toast.warning('剪贴板为空，没有可粘贴的内容');
+      toast.warning($t('fileExplorer.clipboardEmpty'));
       return;
     }
 
     const targetPath = targetItem ? targetItem.path : '';
     const targetHandle = targetItem ? targetItem.handle : null;
     const locationText = targetItem
-      ? `"${targetItem.name}" 文件夹中`
-      : '项目根目录';
+      ? $t('fileExplorer.inFolder', { name: targetItem.name })
+      : $t('fileExplorer.inProjectRoot');
 
     try {
       // 使用底层的copyItem方法处理冲突
@@ -503,32 +537,42 @@
           expandedFolders = expandedFolders;
         }
 
-        const itemType = clipboardItem.type === 'file' ? '文件' : '文件夹';
+        const itemType =
+          clipboardItem.type === 'file'
+            ? $t('fileExplorer.fileItem')
+            : $t('fileExplorer.folderItem');
         const finalName = result.finalName || newName;
         toast.success(
-          `${itemType} "${clipboardItem.name}" 已粘贴到${locationText}，新名称: "${finalName}"`,
+          $t('fileExplorer.pasteSuccess', {
+            type: itemType,
+            oldName: clipboardItem.name,
+            location: locationText,
+            newName: finalName,
+          }),
         );
       } else {
-        toast.error('粘贴失败: ' + result.message);
+        toast.error($t('fileExplorer.pasteFailed') + ': ' + result.message);
       }
     } catch (error) {
       console.error('粘贴时发生错误:', error);
-      toast.error('粘贴时发生错误: ' + error.message);
+      toast.error($t('fileExplorer.pasteError') + ': ' + error.message);
     }
   }
 
   // 删除文件或文件夹
   async function deleteItem(item) {
     const isFile = item.type === 'file';
-    const itemType = isFile ? '文件' : '文件夹';
+    const itemType = isFile
+      ? $t('fileExplorer.fileItem')
+      : $t('fileExplorer.folderItem');
 
     try {
       // 显示确认对话框
       const confirmed = await dialog.confirm(
-        `确定要删除${itemType} "${item.name}" 吗？`,
-        `删除${itemType}`,
-        '删除',
-        '取消',
+        $t('fileExplorer.confirmDelete', { type: itemType, name: item.name }),
+        $t('fileExplorer.deleteItem', { type: itemType }),
+        $t('common.delete'),
+        $t('common.cancel'),
       );
 
       if (!confirmed) {
@@ -539,7 +583,9 @@
       const result = await projectActions.deleteItem(item.path, item.handle);
 
       if (result.success) {
-        toast.success(`${itemType} "${item.name}" 已删除`);
+        toast.success(
+          $t('fileExplorer.itemDeleted', { type: itemType, name: item.name }),
+        );
 
         // 关闭相关的已打开文件
         if (isFile) {
@@ -550,11 +596,19 @@
           fileActions.closeFilesInPath(item.path);
         }
       } else {
-        toast.error(`删除${itemType}失败: ` + result.message);
+        toast.error(
+          $t('fileExplorer.deleteItemFailed', { type: itemType }) +
+            ': ' +
+            result.message,
+        );
       }
     } catch (error) {
       console.error(`删除${itemType}时发生错误:`, error);
-      toast.error(`删除${itemType}时发生错误: ` + error.message);
+      toast.error(
+        $t('fileExplorer.deleteItemError', { type: itemType }) +
+          ': ' +
+          error.message,
+      );
     }
   }
 </script>
@@ -568,7 +622,7 @@
         <span class="project-name">{$currentProjectName}</span>
         <button
           class="icon-button"
-          title="刷新项目"
+          title={$t('fileExplorer.refreshProject')}
           on:click={handleRefreshProject}
         >
           <RefreshCw size={14} />
@@ -576,7 +630,7 @@
       </div>
     {:else}
       <div class="empty-placeholder">
-        <span class="empty-text">没有打开的项目</span>
+        <span class="empty-text">{$t('fileExplorer.noOpenProject')}</span>
       </div>
     {/if}
   </div>
@@ -636,7 +690,10 @@
               {/if}
               <span class="item-name">{treeItem.item.name}</span>
               {#if treeItem.item.lazy}
-                <span class="lazy-indicator" title="懒加载目录">...</span>
+                <span
+                  class="lazy-indicator"
+                  title={$t('fileExplorer.lazyDirectory')}>...</span
+                >
               {/if}
             {:else}
               <span style="width: 18px;"></span>
@@ -656,8 +713,8 @@
     <div class="empty-state">
       <div class="empty-content">
         <Folder size={48} color="#666" />
-        <p>没有打开的项目</p>
-        <p class="empty-hint">请打开或新建项目</p>
+        <p>{$t('fileExplorer.noProject')}</p>
+        <p class="empty-hint">{$t('fileExplorer.pleaseOpenProject')}</p>
       </div>
     </div>
   {/if}

@@ -9,6 +9,12 @@
   import { dialog } from '../../core/stores/index.js';
   import { toast } from '../../core/stores/toast.js';
   import CustomSelect from '../basic/CustomSelect.svelte';
+  import { t, currentLocale } from '../../features/settings/i18n/index.js';
+  import {
+    currentLocale as i18nLocale,
+    i18nActions,
+  } from '../../features/settings/i18n/index.js';
+  import { showEditorsReloadPromptForLanguage } from '../../features/settings/i18n/languageReload.js';
 
   // 响应式状态
   let activeCategory = 'general'; // 默认显示常见设置
@@ -39,17 +45,26 @@
 
   // 更新单个设置
   function updateSetting(categoryId, settingKey, value) {
+    const isLanguageChange =
+      categoryId === 'general' && settingKey === 'language';
+    const prevLocale = $i18nLocale;
     settingsActions.updateSetting(categoryId, settingKey, value);
+    if (isLanguageChange && value !== prevLocale) {
+      // 同步到i18n，并提示重建所有编辑器
+      i18nActions.setLocale(value);
+      // 显示编辑器重载提示蒙版并处理重建
+      showEditorsReloadPromptForLanguage(value);
+    }
   }
 
   // 重置设置
   async function handleResetSettings() {
     try {
       const confirmed = await dialog.confirm(
-        '确定要重置所有设置到默认值吗？',
-        '重置设置',
-        '确定',
-        '取消',
+        $t('settings.resetConfirm'),
+        $t('settings.resetSettings'),
+        $t('common.ok'),
+        $t('common.cancel'),
       );
       if (confirmed) {
         settingsActions.resetSettings();
@@ -70,8 +85,9 @@
       link.download = 'blockly-ide-settings.json';
       link.click();
       URL.revokeObjectURL(url);
+      toast.success($t('settings.exportSuccess'));
     } catch (error) {
-      toast.error('导出设置失败');
+      toast.error($t('settings.exportSettings') + ' failed');
     }
   }
 
@@ -90,13 +106,13 @@
             const result = e.target?.result;
             if (typeof result === 'string') {
               if (settingsActions.importSettings(result)) {
-                toast.success('设置导入成功！');
+                toast.success($t('settings.importSuccess'));
               } else {
-                toast.error('导入失败：文件格式错误');
+                toast.error($t('settings.importError'));
               }
             }
           } catch (error) {
-            toast.error('导入失败：文件格式错误');
+            toast.error($t('settings.importError'));
           }
         };
         reader.readAsText(file);
@@ -134,7 +150,7 @@
       <input
         type="text"
         bind:value={searchQuery}
-        placeholder="搜索设置..."
+        placeholder={$t('settings.search')}
         class="search-input"
       />
     </div>
@@ -143,21 +159,21 @@
       <button
         class="action-button"
         on:click={handleResetSettings}
-        title="重置设置"
+        title={$t('settings.resetSettings')}
       >
         <RotateCcw size={14} />
       </button>
       <button
         class="action-button"
         on:click={handleExportSettings}
-        title="导出设置"
+        title={$t('settings.exportSettings')}
       >
         <Download size={14} />
       </button>
       <button
         class="action-button"
         on:click={handleImportSettings}
-        title="导入设置"
+        title={$t('settings.importSettings')}
       >
         <Upload size={14} />
       </button>
@@ -185,7 +201,9 @@
       {#if searchQuery && searchResults.length > 0}
         <!-- 搜索结果 -->
         <div class="settings-group">
-          <h3 class="group-title">搜索结果</h3>
+          <h3 class="group-title">
+            {$t('search.resultsFound', { count: searchResults.length })}
+          </h3>
           {#each searchResults as result}
             <div class="setting-item">
               <div class="setting-header">
@@ -194,7 +212,7 @@
                   >{result.setting.description}</span
                 >
                 <span class="setting-category-label"
-                  >分类: {result.category.name}</span
+                  >{$t('common.category')}: {result.category.name}</span
                 >
               </div>
               <div class="setting-control-wrapper">
@@ -272,7 +290,7 @@
       {:else if searchQuery && searchResults.length === 0}
         <!-- 无搜索结果 -->
         <div class="empty-settings">
-          <p>未找到匹配的设置项</p>
+          <p>{$t('settings.noResults')}</p>
         </div>
       {:else if currentCategory}
         <!-- 当前分类的设置 -->
@@ -360,7 +378,7 @@
       {:else}
         <!-- 无设置项 -->
         <div class="empty-settings">
-          <p>暂无设置项</p>
+          <p>{$t('settings.noSettingItems')}</p>
         </div>
       {/if}
     </div>

@@ -1,31 +1,35 @@
 // 常见设置分类配置
 import { getThemeOptions } from '../themes/themes.js';
+import { i18nActions } from '../i18n/index.js';
+
+// 获取翻译函数
+const getTranslation = (key, params = {}) => i18nActions.getTranslation(key, params);
 
 export const generalCategory = {
   id: 'general',
-  name: '常见设置',
-  description: '配置IDE的基本外观和行为设置',
+  get name() { return getTranslation('settings.categories.general.name'); },
+  get description() { return getTranslation('settings.categories.general.description'); },
   icon: 'settings',
   settings: [
     {
       key: 'theme',
-      name: '主题',
-      description: '选择IDE的整体外观主题',
+      get name() { return getTranslation('settings.items.theme.name'); },
+      get description() { return getTranslation('settings.items.theme.description'); },
       type: 'select',
       default: 'dark',
       options: getThemeOptions()
     },
     {
       key: 'autoSave',
-      name: '自动保存',
-      description: '启用文件的自动保存功能',
+      get name() { return getTranslation('settings.items.autoSave.name'); },
+      get description() { return getTranslation('settings.items.autoSave.description'); },
       type: 'checkbox',
       default: true
     },
     {
       key: 'autoSaveDelay',
-      name: '自动保存延迟',
-      description: '自动保存的延迟时间（毫秒）',
+      get name() { return getTranslation('settings.items.autoSaveDelay.name'); },
+      get description() { return getTranslation('settings.items.autoSaveDelay.description'); },
       type: 'number',
       default: 1000,
       min: 100,
@@ -34,33 +38,34 @@ export const generalCategory = {
     },
     {
       key: 'confirmBeforeClose',
-      name: '关闭前确认',
-      description: '关闭未保存的文件前显示确认对话框',
+      get name() { return getTranslation('settings.items.confirmBeforeClose.name'); },
+      get description() { return getTranslation('settings.items.confirmBeforeClose.description'); },
       type: 'checkbox',
       default: true
     },
     {
       key: 'language',
-      name: '界面语言',
-      description: '选择IDE界面显示语言',
+      get name() { return getTranslation('settings.items.language.name'); },
+      get description() { return getTranslation('settings.items.language.description'); },
       type: 'select',
       default: 'zh-CN',
-      options: [
-        { value: 'zh-CN', label: '中文', description: '简体中文界面' },
-        { value: 'en-US', label: 'English', description: 'English interface' },
-      ]
+      options: i18nActions.getSupportedLanguages().map(lang => ({
+        value: lang.code,
+        label: lang.nativeName,
+        description: `${lang.nativeName} interface`
+      }))
     },
     {
       key: 'showStartupTips',
-      name: '显示启动提示',
-      description: '在IDE启动时显示每日提示',
+      get name() { return getTranslation('settings.items.showStartupTips.name'); },
+      get description() { return getTranslation('settings.items.showStartupTips.description'); },
       type: 'checkbox',
       default: true
     },
     {
       key: 'enableTelemetry',
-      name: '启用遥测',
-      description: '允许收集匿名使用数据以改进产品',
+      get name() { return getTranslation('settings.items.enableTelemetry.name'); },
+      get description() { return getTranslation('settings.items.enableTelemetry.description'); },
       type: 'checkbox',
       default: false
     }

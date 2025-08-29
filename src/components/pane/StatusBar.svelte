@@ -7,6 +7,7 @@
     languageActions,
   } from '../../core/stores/index.js';
   import LanguageSelector from '../basic/LanguageSelector.svelte';
+  import { t } from '../../features/settings/i18n/index.js';
 
   $: currentFile = $activeFile;
   $: fileType = currentFile
@@ -32,13 +33,13 @@
         {currentFile.name}
       </span>
     {:else}
-      <span>就绪</span>
+      <span>{$t('statusBar.ready')}</span>
     {/if}
   </div>
 
   <div class="status-right">
     {#if currentFile}
-      <span>{lineCount} 行</span>
+      <span>{$t('statusBar.lines', { count: lineCount })}</span>
       <LanguageSelector
         value={$currentLanguage}
         on:change={handleLanguageChange}

@@ -1,10 +1,30 @@
 <script>
   import { onMount, onDestroy, createEventDispatcher } from 'svelte';
+  import { currentLocale } from '../../features/settings/i18n/index.js';
   export let src = '/blockly/index.html';
 
   const dispatch = createEventDispatcher();
   let iframeEl;
   let handleLoad;
+
+  // 根据当前界面语言构造带 ?lang= 的 Blockly 地址
+  function mapLocaleToBlocklyLang(locale) {
+    switch (locale) {
+      case 'en-US':
+        return 'en';
+      case 'zh-CN':
+      default:
+        return 'zh-hans';
+    }
+  }
+
+  function buildSrcWithLang(base, locale) {
+    const url = new URL(base, window.location.origin);
+    url.searchParams.set('lang', mapLocaleToBlocklyLang(locale));
+    return url.pathname + url.search;
+  }
+
+  $: iframeSrc = buildSrcWithLang(src, $currentLocale);
 
   onMount(() => {
     handleLoad = () => {
@@ -39,7 +59,7 @@
 <div class="blockly-frame">
   <iframe
     bind:this={iframeEl}
-    {src}
+    src={iframeSrc}
     title="Blockly"
     style="width:100%; height:100%; border:0"
     referrerpolicy="no-referrer"
