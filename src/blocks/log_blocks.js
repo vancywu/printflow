@@ -122,12 +122,18 @@ Blockly.Python.forBlock['log_create'] = function (block) {
   return code;
 };
 
+// Python代码生成器
 Blockly.Python.forBlock['log_info'] = function (block) {
   var logInstance = Blockly.Python.valueToCode(block, 'LOG_INSTANCE', Blockly.Python.ORDER_MEMBER) || 'log';
   var message = Blockly.Python.valueToCode(block, 'MESSAGE', Blockly.Python.ORDER_ATOMIC) || '""';
-
-  var code = logInstance + '.info(' + message + ')\n';
-  return code;
+  var useFormat = block.getFieldValue('USE_FORMAT');
+  
+  if (useFormat === 'YES') {
+    var args = Blockly.Python.valueToCode(block, 'ARGS', Blockly.Python.ORDER_ATOMIC) || '()';
+    return logInstance + '.info(' + message + ' % ' + args + ')\n';
+  } else {
+    return logInstance + '.info(' + message + ')\n';
+  }
 };
 
 Blockly.Python.forBlock['log_debug'] = function (block) {
@@ -161,4 +167,46 @@ Blockly.Python.forBlock['log_get_variable'] = function (block) {
     Blockly.VARIABLE_CATEGORY_NAME);
 
   return [varName, Blockly.Python.ORDER_ATOMIC];
+};
+
+// 定义格式化输出日志块
+Blockly.Blocks['log_info_format'] = {
+  init: function () {
+    this.appendValueInput("LOG_INSTANCE")
+      .setCheck(null)
+      .appendField("日志");
+    this.appendValueInput("FORMAT")
+      .setCheck("String")
+      .appendField("格式化信息");
+    this.appendValueInput("ARG0")
+      .setCheck(null)
+      .appendField("参数1");
+    this.appendValueInput("ARG1")
+      .setCheck(null)
+      .appendField("参数2");
+    this.appendValueInput("ARG2")
+      .setCheck(null)
+      .appendField("参数3");
+    this.appendValueInput("ARG3")
+      .setCheck(null)
+      .appendField("参数4");
+    this.setInputsInline(false);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(160);
+    this.setTooltip("使用格式化参数输出信息级别的日志。支持 %s, %d, %f 等格式说明符");
+    this.setHelpUrl("");
+  }
+};
+
+// Python代码生成器 - 格式化日志输出
+Blockly.Python.forBlock['log_info_format'] = function (block) {
+  var logInstance = Blockly.Python.valueToCode(block, 'LOG_INSTANCE', Blockly.Python.ORDER_MEMBER) || 'log';
+  var format = Blockly.Python.valueToCode(block, 'FORMAT', Blockly.Python.ORDER_ATOMIC) || '""';
+  var arg0 = Blockly.Python.valueToCode(block, 'ARG0', Blockly.Python.ORDER_ATOMIC) || 'None';
+  var arg1 = Blockly.Python.valueToCode(block, 'ARG1', Blockly.Python.ORDER_ATOMIC) || 'None';
+  var arg2 = Blockly.Python.valueToCode(block, 'ARG2', Blockly.Python.ORDER_ATOMIC) || 'None';
+  var arg3 = Blockly.Python.valueToCode(block, 'ARG3', Blockly.Python.ORDER_ATOMIC) || 'None';
+
+  return logInstance + '.info(' + format + ' % (' + [arg0, arg1, arg2, arg3].join(', ') + '))\n';
 };
