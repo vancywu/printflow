@@ -152,11 +152,14 @@ export function applyTheme(themeId) {
 
 // 显示Blockly工作区重新加载提示
 function showBlocklyReloadPrompt(themeId) {
-  // 查找所有编辑器容器
-  const editorContainers = document.querySelectorAll('.editor-instance');
+  // 查找所有包含 Blockly iframe 的编辑器容器
+  const blocklyContainers = document.querySelectorAll('.editor-instance iframe[src*="/blockly/"]');
 
-  editorContainers.forEach(container => {
+  blocklyContainers.forEach(iframe => {
     try {
+      const container = iframe.parentElement;
+      if (!container) return;
+
       // 初始化编辑器的主题状态（如果还没有的话）
       const containerEl = /** @type {HTMLElement} */(container);
       if (!containerEl.dataset.themeInitialized) {
@@ -167,23 +170,18 @@ function showBlocklyReloadPrompt(themeId) {
       // 请求重载
       requestReload(container, RELOAD_TYPES.THEME, themeId, {
         onDirectReload: async (container, newThemeId) => {
-          // 查找容器中的iframe
-          const iframe = container.querySelector('iframe[src*="/blockly/"]');
-          if (iframe) {
-            await reloadBlocklyWorkspace(container, { iframe, themeId: newThemeId });
-          }
+          // 直接使用找到的 iframe
+          await reloadBlocklyWorkspace(container, { iframe, themeId: newThemeId });
           // 更新编辑器的当前主题状态
           updateCurrentState(container, RELOAD_TYPES.THEME, newThemeId);
         },
         onSaveReload: async (container, reloadData) => {
-          const iframe = container.querySelector('iframe[src*="/blockly/"]');
-          if (iframe) {
-            await saveCurrentBlocklyWorkspace(container, { iframe });
-          }
+          // 直接使用找到的 iframe
+          await saveCurrentBlocklyWorkspace(container, { iframe });
         }
       });
     } catch (error) {
-      console.warn('Failed to show theme reload prompt:', error);
+      console.warn('Failed to show Blockly theme reload prompt:', error);
     }
   });
 }

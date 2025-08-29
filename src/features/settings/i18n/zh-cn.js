@@ -416,16 +416,14 @@ export const zhCN = {
     reloadLater: '稍后重新加载',
     // 重载模态框
     themeChanged: '主题已更改',
-    blocklyReloadNeeded: 'Blockly工作区需要重新加载以应用新主题',
     workspaceSaveWarning: '请确保您的工作已保存，重新加载将清除未保存的更改',
     directReload: '直接重载',
     saveAndReload: '保存后重载',
     // 语言切换重载
     languageChanged: '语言已更改',
-    editorReloadNeeded: '需要重建编辑器以应用新语言',
+    reloadNeeded: '需要重建编辑器以应用新语言',
     // 合并重载
     settingsChanged: '设置已更改',
-    editorReloadNeededMultiple: '编辑器需要重建以应用新的主题和语言设置',
   },
 
   // 项目管理
@@ -447,6 +445,77 @@ export const zhCN = {
     securityRestriction: '由于安全限制，需要重新选择项目目录。\n确认后将打开文件选择器。',
     restoreProject: '恢复项目',
     reselect: '重新选择',
+
+    // 项目持久化相关
+    persistence: {
+      saveProjectFailed: '保存项目信息失败',
+      restoreProjectFailed: '恢复项目信息失败',
+      permissionVerifyFailed: '项目句柄权限验证失败',
+      handleInvalidFromIndexedDB: '从 IndexedDB 恢复的句柄无效，可能是序列化问题',
+      clearInvalidHandle: '清除无效的句柄',
+      restoreHandleFromIndexedDBFailed: '从 IndexedDB 恢复项目句柄失败',
+      clearProjectFailed: '清除项目信息失败',
+    },
+
+    // 项目操作相关
+    operations: {
+      enterProjectName: '请输入项目名称:',
+      defaultProjectName: 'my-project',
+      projectNameTitle: '项目名称',
+      projectNameEmpty: '项目名称不能为空',
+      projectNameInvalid: '项目名称只能包含字母、数字、下划线、连字符和中文字符',
+      projectCreatedSuccess: '项目 "{name}" 已成功创建并打开',
+      createProjectFailed: '创建项目失败',
+      projectOpenedSuccess: '项目 "{name}" 已成功打开',
+      openProjectFailed: '打开项目失败',
+      projectClosed: '项目已关闭',
+      noLastProjectFound: '没有找到上次打开的项目',
+      permissionDenied: '用户拒绝了访问权限',
+      projectAutoRestored: '项目 "{name}" 已自动恢复',
+      autoRestoreFailed: '自动恢复项目失败，需要用户重新选择',
+      lastProjectDetected: '检测到上次打开的项目 "{name}"',
+      cannotRestoreProject: '无法恢复上次打开的项目',
+      restoreProjectFailed: '恢复项目失败',
+      projectRestoredBySelection: '项目 "{name}" 已成功恢复！',
+      projectOpenedDifferent: '项目 "{name}" 已打开（注意：这可能不是之前的项目 "{expectedName}"）',
+      restoreBySelectionFailed: '通过选择恢复项目失败',
+      noProjectOpened: '没有打开的项目',
+      loadDirectoryFailed: '加载目录失败',
+      refreshProjectFailed: '刷新项目失败',
+      parentDirectoryNotFound: '找不到父目录',
+    },
+
+    // 文件夹操作
+    folder: {
+      createSuccess: '文件夹 "{name}" 创建成功',
+      createFailed: '创建文件夹失败',
+    },
+
+    // 文件操作
+    file: {
+      createSuccess: '文件 "{name}" 创建成功',
+      createSuccessRenamed: '文件已创建为 "{newName}"（原名称 "{oldName}" 已存在）',
+      createFailed: '创建文件失败',
+    },
+
+    // 重命名操作
+    rename: {
+      success: '"{oldName}" 已重命名为 "{newName}"',
+      successRenamed: '"{oldName}" 已重命名为 "{newName}"（原名称 "{originalName}" 已存在）',
+      failed: '重命名失败',
+    },
+
+    // 复制操作
+    copy: {
+      success: '"{oldName}" 已复制为 "{newName}"',
+      failed: '复制失败',
+    },
+
+    // 删除操作
+    delete: {
+      success: '"{name}" 已删除',
+      failed: '删除失败',
+    },
   },
 
   // 搜索

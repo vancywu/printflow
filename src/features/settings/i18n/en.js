@@ -416,16 +416,14 @@ export const en = {
     reloadLater: 'Reload Later',
     // Reload modal
     themeChanged: 'Theme Changed',
-    blocklyReloadNeeded: 'Blockly workspace needs to be reloaded to apply new theme',
     workspaceSaveWarning: 'Please ensure your work is saved, reloading will clear unsaved changes',
     directReload: 'Direct Reload',
     saveAndReload: 'Save and Reload',
     // Language change reload
     languageChanged: 'Language Changed',
-    editorReloadNeeded: 'Editors need to be rebuilt to apply the new language',
+    reloadNeeded: 'Editors need to be rebuilt to apply the new language',
     // Combined reload
     settingsChanged: 'Settings Changed',
-    editorReloadNeededMultiple: 'Editors need to be rebuilt to apply the new theme and language settings',
   },
 
   // Project management
@@ -447,6 +445,77 @@ export const en = {
     securityRestriction: 'Due to security restrictions, you need to reselect the project directory.\nThe file selector will open after confirmation.',
     restoreProject: 'Restore Project',
     reselect: 'Reselect',
+
+    // Project persistence related
+    persistence: {
+      saveProjectFailed: 'Failed to save project information',
+      restoreProjectFailed: 'Failed to restore project information',
+      permissionVerifyFailed: 'Project handle permission verification failed',
+      handleInvalidFromIndexedDB: 'Handle recovered from IndexedDB is invalid, possibly due to serialization issues',
+      clearInvalidHandle: 'Clearing invalid handle',
+      restoreHandleFromIndexedDBFailed: 'Failed to restore project handle from IndexedDB',
+      clearProjectFailed: 'Failed to clear project information',
+    },
+
+    // Project operations related
+    operations: {
+      enterProjectName: 'Enter project name:',
+      defaultProjectName: 'my-project',
+      projectNameTitle: 'Project Name',
+      projectNameEmpty: 'Project name cannot be empty',
+      projectNameInvalid: 'Project name can only contain letters, numbers, underscores, hyphens, and Chinese characters',
+      projectCreatedSuccess: 'Project "{name}" has been successfully created and opened',
+      createProjectFailed: 'Failed to create project',
+      projectOpenedSuccess: 'Project "{name}" has been successfully opened',
+      openProjectFailed: 'Failed to open project',
+      projectClosed: 'Project closed',
+      noLastProjectFound: 'No last opened project found',
+      permissionDenied: 'User denied access permission',
+      projectAutoRestored: 'Project "{name}" automatically restored',
+      autoRestoreFailed: 'Automatic project restore failed, user needs to reselect',
+      lastProjectDetected: 'Detected last opened project "{name}"',
+      cannotRestoreProject: 'Cannot restore last opened project',
+      restoreProjectFailed: 'Failed to restore project',
+      projectRestoredBySelection: 'Project "{name}" has been successfully restored!',
+      projectOpenedDifferent: 'Project "{name}" has been opened (Note: This may not be the previous project "{expectedName}")',
+      restoreBySelectionFailed: 'Failed to restore project by selection',
+      noProjectOpened: 'No project opened',
+      loadDirectoryFailed: 'Failed to load directory',
+      refreshProjectFailed: 'Failed to refresh project',
+      parentDirectoryNotFound: 'Parent directory not found',
+    },
+
+    // Folder operations
+    folder: {
+      createSuccess: 'Folder "{name}" created successfully',
+      createFailed: 'Failed to create folder',
+    },
+
+    // File operations
+    file: {
+      createSuccess: 'File "{name}" created successfully',
+      createSuccessRenamed: 'File created as "{newName}" (original name "{oldName}" already exists)',
+      createFailed: 'Failed to create file',
+    },
+
+    // Rename operations
+    rename: {
+      success: '"{oldName}" has been renamed to "{newName}"',
+      successRenamed: '"{oldName}" has been renamed to "{newName}" (original name "{originalName}" already exists)',
+      failed: 'Failed to rename',
+    },
+
+    // Copy operations
+    copy: {
+      success: '"{oldName}" has been copied as "{newName}"',
+      failed: 'Failed to copy',
+    },
+
+    // Delete operations
+    delete: {
+      success: '"{name}" has been deleted',
+      failed: 'Failed to delete',
+    },
   },
 
   // Search

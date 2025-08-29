@@ -149,7 +149,7 @@ class ReloadManager {
       return {
         overlayClass: 'combined-reload-overlay',
         titleKey: 'themes.settingsChanged',
-        messageKey: 'themes.editorReloadNeededMultiple',
+        messageKey: 'themes.reloadNeeded',
         warningKey: 'themes.workspaceSaveWarning',
         directReloadKey: 'themes.directReload',
         saveReloadKey: 'themes.saveAndReload'
@@ -159,7 +159,7 @@ class ReloadManager {
       return {
         overlayClass: 'theme-reload-overlay',
         titleKey: 'themes.themeChanged',
-        messageKey: 'themes.blocklyReloadNeeded',
+        messageKey: 'themes.reloadNeeded',
         warningKey: 'themes.workspaceSaveWarning',
         directReloadKey: 'themes.directReload',
         saveReloadKey: 'themes.saveAndReload'
@@ -169,7 +169,7 @@ class ReloadManager {
       return {
         overlayClass: 'lang-reload-overlay',
         titleKey: 'themes.languageChanged',
-        messageKey: 'themes.editorReloadNeeded',
+        messageKey: 'themes.reloadNeeded',
         warningKey: 'themes.workspaceSaveWarning',
         directReloadKey: 'themes.directReload',
         saveReloadKey: 'themes.saveAndReload'

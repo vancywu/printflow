@@ -13,6 +13,7 @@ import {
   deleteItem
 } from '../services/fileSystem.js';
 import { dialog } from './modal.js';
+import { i18nActions } from '../../features/settings/i18n/index.js';
 
 // 持久化相关常量
 const PROJECT_STORAGE_KEY = 'blockly-ide-last-project';
@@ -45,7 +46,7 @@ const projectPersistence = {
         db.close();
       }
     } catch (error) {
-      console.warn('保存项目信息失败:', error);
+      console.warn(i18nActions.getTranslation('project.persistence.saveProjectFailed') + ':', error);
     }
   },
 
@@ -81,18 +82,18 @@ const projectPersistence = {
                   restored: true
                 };
               } catch (permissionError) {
-                console.warn('项目句柄权限验证失败:', permissionError);
+                console.warn(i18nActions.getTranslation('project.persistence.permissionVerifyFailed') + ':', permissionError);
                 // 权限问题，清除无效的句柄
                 await projectPersistence.clearProject();
               }
             } else {
-              console.warn('从 IndexedDB 恢复的句柄无效，可能是序列化问题');
+              console.warn(i18nActions.getTranslation('project.persistence.handleInvalidFromIndexedDB'));
               // 清除无效的句柄
               await projectPersistence.clearProject();
             }
           }
         } catch (error) {
-          console.warn('从 IndexedDB 恢复项目句柄失败:', error);
+          console.warn(i18nActions.getTranslation('project.persistence.restoreHandleFromIndexedDBFailed') + ':', error);
         }
       }
 
@@ -103,7 +104,7 @@ const projectPersistence = {
         needsReopen: true
       };
     } catch (error) {
-      console.warn('恢复项目信息失败:', error);
+      console.warn(i18nActions.getTranslation('project.persistence.restoreProjectFailed') + ':', error);
       return null;
     }
   },
@@ -123,7 +124,7 @@ const projectPersistence = {
         db.close();
       }
     } catch (error) {
-      console.warn('清除项目信息失败:', error);
+      console.warn(i18nActions.getTranslation('project.persistence.clearProjectFailed') + ':', error);
     }
   }
 };
@@ -172,15 +173,20 @@ export const projectActions = {
       const dirHandle = await openDirectoryPicker();
 
       // 提示用户输入项目名称
-      const projectName = await dialog.prompt('请输入项目名称:', 'my-project', '新建项目', '项目名称');
+      const projectName = await dialog.prompt(
+        i18nActions.getTranslation('project.operations.enterProjectName'),
+        i18nActions.getTranslation('project.operations.defaultProjectName'),
+        i18nActions.getTranslation('project.newProject'),
+        i18nActions.getTranslation('project.operations.projectNameTitle')
+      );
       if (!projectName || !projectName.trim()) {
-        throw new Error('项目名称不能为空');
+        throw new Error(i18nActions.getTranslation('project.operations.projectNameEmpty'));
       }
 
       // 验证项目名称
       const trimmedName = projectName.trim();
       if (!/^[a-zA-Z0-9_\-\u4e00-\u9fa5]+$/.test(trimmedName)) {
-        throw new Error('项目名称只能包含字母、数字、下划线、连字符和中文字符');
+        throw new Error(i18nActions.getTranslation('project.operations.projectNameInvalid'));
       }
 
       // 创建项目目录
@@ -199,13 +205,13 @@ export const projectActions = {
 
       return {
         success: true,
-        message: `项目 "${trimmedName}" 已成功创建并打开`
+        message: i18nActions.getTranslation('project.operations.projectCreatedSuccess', { name: trimmedName })
       };
     } catch (error) {
-      console.error('创建项目失败:', error);
+      console.error(i18nActions.getTranslation('project.operations.createProjectFailed') + ':', error);
       return {
         success: false,
-        message: error.message || '创建项目失败'
+        message: error.message || i18nActions.getTranslation('project.operations.createProjectFailed')
       };
     }
   },
@@ -233,13 +239,13 @@ export const projectActions = {
 
       return {
         success: true,
-        message: `项目 "${dirHandle.name}" 已成功打开`
+        message: i18nActions.getTranslation('project.operations.projectOpenedSuccess', { name: dirHandle.name })
       };
     } catch (error) {
-      console.error('打开项目失败:', error);
+      console.error(i18nActions.getTranslation('project.operations.openProjectFailed') + ':', error);
       return {
         success: false,
-        message: error.message || '打开项目失败'
+        message: error.message || i18nActions.getTranslation('project.operations.openProjectFailed')
       };
     }
   },
@@ -259,7 +265,7 @@ export const projectActions = {
 
     return {
       success: true,
-      message: '项目已关闭'
+      message: i18nActions.getTranslation('project.operations.projectClosed')
     };
   },
 
@@ -270,7 +276,7 @@ export const projectActions = {
     try {
       const restoredProject = await projectPersistence.restoreProject();
       if (!restoredProject) {
-        return { success: false, message: '没有找到上次打开的项目' };
+        return { success: false, message: i18nActions.getTranslation('project.operations.noLastProjectFound') };
       }
 
       // 如果能直接恢复handle
@@ -281,7 +287,7 @@ export const projectActions = {
           if (permission !== 'granted') {
             const requestPermission = await restoredProject.handle.requestPermission();
             if (requestPermission !== 'granted') {
-              throw new Error('用户拒绝了访问权限');
+              throw new Error(i18nActions.getTranslation('project.operations.permissionDenied'));
             }
           }
 
@@ -295,11 +301,11 @@ export const projectActions = {
 
           return {
             success: true,
-            message: `项目 "${restoredProject.name}" 已自动恢复`,
+            message: i18nActions.getTranslation('project.operations.projectAutoRestored', { name: restoredProject.name }),
             restored: true
           };
         } catch (error) {
-          console.warn('自动恢复项目失败，需要用户重新选择:', error);
+          console.warn(i18nActions.getTranslation('project.operations.autoRestoreFailed') + ':', error);
           // 清除无效的持久化信息
           await projectPersistence.clearProject();
         }
@@ -309,18 +315,18 @@ export const projectActions = {
       if (restoredProject.needsReopen) {
         return {
           success: false,
-          message: `检测到上次打开的项目 "${restoredProject.name}"`,
+          message: i18nActions.getTranslation('project.operations.lastProjectDetected', { name: restoredProject.name }),
           needsReopen: true,
           projectName: restoredProject.name
         };
       }
 
-      return { success: false, message: '无法恢复上次打开的项目' };
+      return { success: false, message: i18nActions.getTranslation('project.operations.cannotRestoreProject') };
     } catch (error) {
-      console.error('恢复项目失败:', error);
+      console.error(i18nActions.getTranslation('project.operations.restoreProjectFailed') + ':', error);
       return {
         success: false,
-        message: error.message || '恢复项目失败'
+        message: error.message || i18nActions.getTranslation('project.operations.restoreProjectFailed')
       };
     }
   },
@@ -353,15 +359,15 @@ export const projectActions = {
       return {
         success: true,
         message: isExpectedProject
-          ? `项目 "${dirHandle.name}" 已成功恢复！`
-          : `项目 "${dirHandle.name}" 已打开（注意：这可能不是之前的项目 "${expectedProjectName}"）`,
+          ? i18nActions.getTranslation('project.operations.projectRestoredBySelection', { name: dirHandle.name })
+          : i18nActions.getTranslation('project.operations.projectOpenedDifferent', { name: dirHandle.name, expectedName: expectedProjectName }),
         isExpectedProject
       };
     } catch (error) {
-      console.error('通过选择恢复项目失败:', error);
+      console.error(i18nActions.getTranslation('project.operations.restoreBySelectionFailed') + ':', error);
       return {
         success: false,
-        message: error.message || '恢复项目失败'
+        message: error.message || i18nActions.getTranslation('project.operations.restoreProjectFailed')
       };
     }
   },
@@ -395,10 +401,10 @@ export const projectActions = {
         children
       };
     } catch (error) {
-      console.error('加载目录失败:', error);
+      console.error(i18nActions.getTranslation('project.operations.loadDirectoryFailed') + ':', error);
       return {
         success: false,
-        message: error.message || '加载目录失败'
+        message: error.message || i18nActions.getTranslation('project.operations.loadDirectoryFailed')
       };
     } finally {
       // 移除加载状态
@@ -421,10 +427,10 @@ export const projectActions = {
       projectTree.set(structure);
       return { success: true };
     } catch (error) {
-      console.error('刷新项目失败:', error);
+      console.error(i18nActions.getTranslation('project.operations.refreshProjectFailed') + ':', error);
       return {
         success: false,
-        message: error.message || '刷新项目失败'
+        message: error.message || i18nActions.getTranslation('project.operations.refreshProjectFailed')
       };
     }
   },
@@ -448,7 +454,7 @@ export const projectActions = {
     try {
       const root = get(projectRoot);
       if (!root) {
-        throw new Error('没有打开的项目');
+        throw new Error(i18nActions.getTranslation('project.operations.noProjectOpened'));
       }
 
       let targetParentHandle = parentHandle || root;
@@ -457,7 +463,7 @@ export const projectActions = {
       if (!parentHandle && parentPath) {
         const parentItem = projectActions.findFileInTree(parentPath);
         if (!parentItem || parentItem.type !== 'folder') {
-          throw new Error('找不到父目录');
+          throw new Error(i18nActions.getTranslation('project.operations.parentDirectoryNotFound'));
         }
         targetParentHandle = parentItem.handle;
       }
@@ -470,14 +476,14 @@ export const projectActions = {
 
       return {
         success: true,
-        message: `文件夹 "${folderName}" 创建成功`,
+        message: i18nActions.getTranslation('project.folder.createSuccess', { name: folderName }),
         handle: newDirHandle
       };
     } catch (error) {
-      console.error('创建文件夹失败:', error);
+      console.error(i18nActions.getTranslation('project.folder.createFailed') + ':', error);
       return {
         success: false,
-        message: error.message || '创建文件夹失败'
+        message: error.message || i18nActions.getTranslation('project.folder.createFailed')
       };
     }
   },
@@ -493,7 +499,7 @@ export const projectActions = {
     try {
       const root = get(projectRoot);
       if (!root) {
-        throw new Error('没有打开的项目');
+        throw new Error(i18nActions.getTranslation('project.operations.noProjectOpened'));
       }
 
       let targetParentHandle = parentHandle || root;
@@ -502,7 +508,7 @@ export const projectActions = {
       if (!parentHandle && parentPath) {
         const parentItem = projectActions.findFileInTree(parentPath);
         if (!parentItem || parentItem.type !== 'folder') {
-          throw new Error('找不到父目录');
+          throw new Error(i18nActions.getTranslation('project.operations.parentDirectoryNotFound'));
         }
         targetParentHandle = parentItem.handle;
       }
@@ -518,8 +524,8 @@ export const projectActions = {
 
       // 如果生成的名称与原名称不同，提示用户
       const message = uniqueFileName === fileName
-        ? `文件 "${fileName}" 创建成功`
-        : `文件已创建为 "${uniqueFileName}"（原名称 "${fileName}" 已存在）`;
+        ? i18nActions.getTranslation('project.file.createSuccess', { name: fileName })
+        : i18nActions.getTranslation('project.file.createSuccessRenamed', { newName: uniqueFileName, oldName: fileName });
 
       return {
         success: true,
@@ -528,10 +534,10 @@ export const projectActions = {
         finalName: uniqueFileName
       };
     } catch (error) {
-      console.error('创建文件失败:', error);
+      console.error(i18nActions.getTranslation('project.file.createFailed') + ':', error);
       return {
         success: false,
-        message: error.message || '创建文件失败'
+        message: error.message || i18nActions.getTranslation('project.file.createFailed')
       };
     }
   },
@@ -546,7 +552,7 @@ export const projectActions = {
     try {
       const root = get(projectRoot);
       if (!root) {
-        throw new Error('没有打开的项目');
+        throw new Error(i18nActions.getTranslation('project.operations.noProjectOpened'));
       }
 
       // 获取父目录信息
@@ -562,7 +568,7 @@ export const projectActions = {
       if (parentPath) {
         const parentItem = projectActions.findFileInTree(parentPath);
         if (!parentItem || parentItem.type !== 'folder') {
-          throw new Error('找不到父目录');
+          throw new Error(i18nActions.getTranslation('project.operations.parentDirectoryNotFound'));
         }
         parentHandle = parentItem.handle;
       }
@@ -582,8 +588,8 @@ export const projectActions = {
 
       // 如果生成的名称与原名称不同，提示用户
       const message = uniqueNewName === newName
-        ? `"${oldName}" 已重命名为 "${newName}"`
-        : `"${oldName}" 已重命名为 "${uniqueNewName}"（原名称 "${newName}" 已存在）`;
+        ? i18nActions.getTranslation('project.rename.success', { oldName, newName })
+        : i18nActions.getTranslation('project.rename.successRenamed', { oldName, newName: uniqueNewName, originalName: newName });
 
       return {
         success: true,
@@ -594,10 +600,10 @@ export const projectActions = {
         newHandle: newHandle
       };
     } catch (error) {
-      console.error('重命名失败:', error);
+      console.error(i18nActions.getTranslation('project.rename.failed') + ':', error);
       return {
         success: false,
-        message: error.message || '重命名失败'
+        message: error.message || i18nActions.getTranslation('project.rename.failed')
       };
     }
   },
@@ -614,7 +620,7 @@ export const projectActions = {
     try {
       const root = get(projectRoot);
       if (!root) {
-        throw new Error('没有打开的项目');
+        throw new Error(i18nActions.getTranslation('project.operations.noProjectOpened'));
       }
 
       // 获取目标父目录句柄
@@ -622,7 +628,7 @@ export const projectActions = {
       if (!targetHandle && targetPath) {
         const targetItem = projectActions.findFileInTree(targetPath);
         if (!targetItem || targetItem.type !== 'folder') {
-          throw new Error('找不到目标目录');
+          throw new Error(i18nActions.getTranslation('project.operations.parentDirectoryNotFound'));
         }
         targetParentHandle = targetItem.handle;
       }
@@ -639,14 +645,14 @@ export const projectActions = {
 
       return {
         success: true,
-        message: `"${sourceHandle.name}" 已复制为 "${uniqueName}"`,
+        message: i18nActions.getTranslation('project.copy.success', { oldName: sourceHandle.name, newName: uniqueName }),
         finalName: uniqueName
       };
     } catch (error) {
-      console.error('复制失败:', error);
+      console.error(i18nActions.getTranslation('project.copy.failed') + ':', error);
       return {
         success: false,
-        message: error.message || '复制失败'
+        message: error.message || i18nActions.getTranslation('project.copy.failed')
       };
     }
   },
@@ -660,7 +666,7 @@ export const projectActions = {
     try {
       const root = get(projectRoot);
       if (!root) {
-        throw new Error('没有打开的项目');
+        throw new Error(i18nActions.getTranslation('project.operations.noProjectOpened'));
       }
 
       // 获取父目录信息
@@ -676,7 +682,7 @@ export const projectActions = {
       if (parentPath) {
         const parentItem = projectActions.findFileInTree(parentPath);
         if (!parentItem || parentItem.type !== 'folder') {
-          throw new Error('找不到父目录');
+          throw new Error(i18nActions.getTranslation('project.operations.parentDirectoryNotFound'));
         }
         parentHandle = parentItem.handle;
       }
@@ -689,13 +695,13 @@ export const projectActions = {
 
       return {
         success: true,
-        message: `"${itemName}" 已删除`
+        message: i18nActions.getTranslation('project.delete.success', { name: itemName })
       };
     } catch (error) {
-      console.error('删除失败:', error);
+      console.error(i18nActions.getTranslation('project.delete.failed') + ':', error);
       return {
         success: false,
-        message: error.message || '删除失败'
+        message: error.message || i18nActions.getTranslation('project.delete.failed')
       };
     }
   }
