@@ -27,7 +27,25 @@
 </head>
 
 <body>
-  <div id="blocklyDiv"></div>
+  <!-- 浮动切换按钮 -->
+  <button id="floatingToggle" class="floating-toggle" title="切换代码面板">
+    <span id="toggleIcon">&lt;/&gt;</span>
+  </button>
+
+  <div id="container">
+    <div id="blocklyDiv"></div>
+    <div id="sidebar">
+      <!-- 拖拽手柄 -->
+      <div id="resizeHandle" class="resize-handle"></div>
+      <div id="sidebar-header">
+        <h3>Python 代码</h3>
+      </div>
+      <div id="codeEditor"></div>
+    </div>
+  </div>
+
+  <!-- Monaco Editor CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script>
 </body>
 
 </html>
