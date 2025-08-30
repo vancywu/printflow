@@ -67,6 +67,9 @@ async function initWorkspace() {
   // 注入完成后，立即进行一次尺寸与布局刷新，避免初始错位
   try { Blockly.svgResize(workspace); } catch { }
 
+  // 初始化UI国际化
+  initUIInternationalization();
+
   // 初始化Monaco编辑器
   initMonacoEditor();
 
@@ -270,6 +273,22 @@ window.addEventListener('message', (event) => {
       data: getSidebarState()
     }, '*');
   }
+
+  // 更新UI语言
+  if (type === 'update-ui-language') {
+    initUIInternationalization();
+    // 重新生成代码以更新编辑器中的默认文本
+    updatePythonCode();
+    // 更新Monaco只读提示
+    if (monacoEditor) {
+      monacoEditor.updateOptions({
+        readOnlyMessage: {
+          value: getUIMessage('READ_ONLY_EDITOR'),
+          isTrusted: true
+        }
+      });
+    }
+  }
 });
 
 // Monaco编辑器初始化
@@ -281,12 +300,16 @@ function initMonacoEditor() {
     const codeEditorContainer = document.getElementById('codeEditor');
 
     monacoEditor = monaco.editor.create(codeEditorContainer, {
-      value: '# Python代码将在这里显示\n# 请在左侧拖拽块来创建你的程序',
+      value: getUIMessage('GENERATED_CODE_DISPLAY'),
       language: 'python',
       theme: 'vs',
       readOnly: true,
+      readOnlyMessage: {
+        value: getUIMessage('READ_ONLY_EDITOR'),
+        isTrusted: true
+      },
       automaticLayout: true,
-      fontSize: 12,
+      fontSize: 16,
       lineNumbers: 'on',
       roundedSelection: false,
       scrollBeyondLastLine: false,
@@ -313,16 +336,16 @@ function initMonacoEditor() {
 // 生成Python代码
 function generatePythonCode() {
   if (!workspace) {
-    return '# 工作区未初始化';
+    return getUIMessage('WORKSPACE_NOT_INITIALIZED');
   }
 
   try {
     // 使用Blockly内置Python生成器
     const code = Blockly.Python.workspaceToCode(workspace);
-    return code || '# 暂无代码，请拖拽块来创建你的程序';
+    return code || getUIMessage('START_CREATING');
   } catch (error) {
-    console.error('Python代码生成失败:', error);
-    return `# 代码生成错误: ${error.message}`;
+    console.error('代码生成失败:', error);
+    return getUIMessage('CODE_GENERATION_ERROR', error.message);
   }
 }
 
@@ -374,12 +397,12 @@ function toggleSidebar() {
     if (isSidebarVisible) {
       sidebar.classList.remove('collapsed');
       floatingToggle.classList.remove('collapsed');
-      if (toggleIcon) toggleIcon.innerHTML = '&lt;/&gt;'; // 代码形状图标
+      if (toggleIcon) toggleIcon.innerHTML = '&lt;/&gt;';
       applySidebarWidth();
     } else {
       sidebar.classList.add('collapsed');
       floatingToggle.classList.add('collapsed');
-      if (toggleIcon) toggleIcon.innerHTML = '&lt;/&gt;'; // 代码形状图标
+      if (toggleIcon) toggleIcon.innerHTML = '&lt;/&gt;';
       sidebar.style.width = '0';
     }
 
@@ -534,6 +557,21 @@ function getPythonCode() {
   return generatePythonCode();
 }
 
+// 初始化UI国际化
+function initUIInternationalization() {
+  // 更新标题文本
+  const codeHeaderTitle = document.getElementById('codeHeaderTitle');
+  if (codeHeaderTitle) {
+    codeHeaderTitle.textContent = getUIMessage('GENERATED_CODE');
+  }
+
+  // 更新浮动按钮tooltip
+  const floatingToggle = document.getElementById('floatingToggle');
+  if (floatingToggle) {
+    floatingToggle.title = getUIMessage('TOGGLE_CODE_PANEL');
+  }
+}
+
 // 将接口暴露到全局
 window.BlocklyCodeAPI = {
   getPythonCode,
@@ -541,7 +579,8 @@ window.BlocklyCodeAPI = {
   toggleSidebar,
   isSidebarVisible: () => isSidebarVisible,
   getSidebarState,
-  setSidebarWidth
+  setSidebarWidth,
+  initUIInternationalization
 };
 
 if (document.readyState === 'loading') {

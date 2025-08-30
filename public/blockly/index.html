@@ -20,6 +20,8 @@
   <script src="libs/python_compressed.js"></script>
   <!-- storage service -->
   <script src="services/storage.js"></script>
+  <!-- UI internationalization -->
+  <script src="i18n/ui-messages.js"></script>
   <!-- style -->
   <link rel="stylesheet" href="style.css">
   <!-- main -->
@@ -28,7 +30,7 @@
 
 <body>
   <!-- 浮动切换按钮 -->
-  <button id="floatingToggle" class="floating-toggle" title="切换代码面板">
+  <button id="floatingToggle" class="floating-toggle">
     <span id="toggleIcon">&lt;/&gt;</span>
   </button>
 
@@ -38,7 +40,7 @@
       <!-- 拖拽手柄 -->
       <div id="resizeHandle" class="resize-handle"></div>
       <div id="sidebar-header">
-        <h3>Python 代码</h3>
+        <h3 id="codeHeaderTitle">生成代码</h3>
       </div>
       <div id="codeEditor"></div>
     </div>
