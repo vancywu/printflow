@@ -56,6 +56,24 @@ async function initWorkspace() {
     trashcan: true
   });
 
+  // 自动展开所有一级类别
+  setTimeout(() => {
+    try {
+      // 获取工具箱的树状结构
+      const toolbox = workspace.getToolbox();
+      // 获取顶级类别节点
+      const topLevelCategories = toolbox.getToolboxItems();
+      // 遍历每个一级类别并展开
+      topLevelCategories.forEach(category => {
+        if (typeof category.setExpanded === 'function') {
+          category.setExpanded(true);
+        }
+      });
+    } catch (error) {
+      console.error('展开工具箱类别时出错:', error);
+    }
+  }, 100);
+
   // 变更通知父页面，同时更新Python代码
   workspace.addChangeListener((event) => {
     if (event.type !== Blockly.Events.FINISHED_LOADING) {
@@ -79,6 +97,9 @@ async function initWorkspace() {
   // 初始化浮动按钮和拖拽功能
   initFloatingToggle();
   initResizeHandle();
+
+  // 初始化Python代码生成器
+  initPythonGenerator();
 
   // 初次生成代码
   setTimeout(() => updatePythonCode(), 100);
@@ -331,6 +352,39 @@ function initMonacoEditor() {
       }
     });
   });
+}
+
+// 初始化Python代码生成器
+function initPythonGenerator() {
+  // 添加Python代码的前缀
+  Blockly.Python.addReservedWords('math,time,random,datetime,threading');
+
+  const pythonImports = [
+    'import math',
+    'import time',
+    'import random',
+    'import datetime',
+    'import threading'
+  ];
+
+  Blockly.Python.STATEMENT_PREFIX = '';
+  Blockly.Python.INDENT = '    ';  // 4个空格的缩进
+
+  // 保存原始的init函数以便后续调用
+  const originalInit = Blockly.Python.init;
+
+  // 设置Python代码的开头部分
+  Blockly.Python.init = function (workspace) {
+    // 调用原始的init函数
+    if (originalInit) {
+      originalInit.call(this, workspace);
+    }
+
+    // 添加导入语句
+    for (let i = 0; i < pythonImports.length; i++) {
+      this.definitions_['import_' + i] = pythonImports[i];
+    }
+  };
 }
 
 // 生成Python代码
