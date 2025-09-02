@@ -23,6 +23,8 @@
   <script src="/src/blocks/try_except_blocks.js"></script>
   <script src="/src/blocks/print_flow_blocks_section.js"></script>
   <script src="/src/blocks/motion_logic_control_blocks.js"></script>
+  <script src="/src/blocks/math_blocks.js"></script>
+  <script src="/src/blocks/logic_blocks.js"></script>
   <!-- 功能模块 -->
   <script src="/src/funcs/workspace_storage.js"></script>
   <script src="/src/funcs/auto_save.js"></script>
@@ -212,6 +214,13 @@
         <block type="logic_boolean"></block>
         <block type="logic_null"></block>
         <block type="logic_ternary"></block>
+        <block type="logic_to_boolean">
+          <value name="VALUE">
+            <shadow type="logic_boolean">
+              <field name="BOOL">TRUE</field>
+            </shadow>
+          </value>
+        </block>
       </category>
 
       <!-- 循环类别 -->
@@ -262,6 +271,13 @@
           <value name="B">
             <shadow type="math_number">
               <field name="NUM">1</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="math_absolute">
+          <value name="NUMBER">
+            <shadow type="math_number">
+              <field name="NUM">9</field>
             </shadow>
           </value>
         </block>
@@ -610,6 +626,18 @@
           <value name="MESSAGE">
             <shadow type="text">
               <field name="TEXT">信息内容</field>
+            </shadow>
+          </value>
+        </block>
+        <block type="log_info_format">
+          <value name="LOG_INSTANCE">
+            <shadow type="variables_get">
+              <field name="VAR">log</field>
+            </shadow>
+          </value>
+          <value name="FORMAT">
+            <shadow type="text">
+              <field name="TEXT">格式化内容: %s %f %f %f</field>
             </shadow>
           </value>
         </block>
