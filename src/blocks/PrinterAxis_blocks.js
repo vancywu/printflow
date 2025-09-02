@@ -269,6 +269,66 @@ Blockly.Blocks['printer_axis_stop'] = {
   }
 };
 
+//铺粉器 库预设速度值1
+Blockly.Blocks['recoater_m_speed1']={
+    init : function (){
+        this.appendDummyInput().appendField("铺粉器 库预设速度值1");
+        this.setOutput(true, "Number");
+        this.setColour(160);
+        this.setTooltip("铺粉器 库预设速度值1");
+    }
+};
+
+//铺粉器 库预设距离值1
+Blockly.Blocks['recoater_m_travel1']={
+    init : function (){
+        this.appendDummyInput().appendField("铺粉器 库预设距离值1");
+        this.setOutput(true, "Number");
+        this.setColour(160);
+        this.setTooltip("铺粉器 库预设距离值1");
+    }
+}
+
+//构建平台 库预设速度值
+Blockly.Blocks['buildPlat_m_speed']={
+    init : function (){
+        this.appendDummyInput().appendField("构建平台 库预设速度值");
+        this.setOutput(true, "Number");
+        this.setColour(160);
+        this.setTooltip("构建平台 库预设速度值");
+    }
+};
+
+//构建平台 库预设距离值
+Blockly.Blocks['buildPlat_m_layerMoveDistance']={
+    init : function (){
+        this.appendDummyInput().appendField("构建平台 库预设距离值");
+        this.setOutput(true, "Number");
+        this.setColour(160);
+        this.setTooltip("构建平台 库预设距离值");
+    }
+};
+
+//粉料缸 库预设速度值
+Blockly.Blocks['powderBed_m_speed']={
+    init : function (){
+        this.appendDummyInput().appendField("粉料缸 库预设速度值");
+        this.setOutput(true, "Number");
+        this.setColour(160);
+        this.setTooltip("粉料缸 库预设速度值");
+    }
+};
+
+//粉料缸 库预设距离值
+Blockly.Blocks['powderBed_m_powderDistance']={
+    init : function (){
+        this.appendDummyInput().appendField("粉料缸 库预设距离值");
+        this.setOutput(true, "Number");
+        this.setColour(160);
+        this.setTooltip("粉料缸 库预设距离值");
+    }
+};
+
 /**
  * 生成Python代码
  */
@@ -389,3 +449,28 @@ Blockly.Python.forBlock['printer_axis_stop'] = function(block) {
     var code = axis + '.stop()\n';
     return code;
 };
+
+//库预设参数的引用块
+Blockly.Python.forBlock['recoater_m_speed1']=function (block){
+    return ["recoater.m_speed1", Blockly.Python.ORDER_ATOMIC];
+};
+
+Blockly.Python.forBlock['recoater_m_travel1']=function (block){
+    return ["recoater.m_travel1", Blockly.Python.ORDER_ATOMIC];
+}
+
+Blockly.Python.forBlock['buildPlat_m_speed']=function (block){
+    return ["buildPlat.m_speed", Blockly.Python.ORDER_ATOMIC];
+}
+
+Blockly.Python.forBlock['buildPlat_m_layerMoveDistance']=function (block){
+    return ["buildPlat.m_layerMoveDistance", Blockly.Python.ORDER_ATOMIC];
+}
+
+Blockly.Python.forBlock['powderBed_m_speed']=function (block){
+    return ["powderBed.m_speed", Blockly.Python.ORDER_ATOMIC];
+}
+
+Blockly.Python.forBlock['buildPlat_m_layerMoveDistance']=function (block){
+    return ["powderBed.m_powderDistance", Blockly.Python.ORDER_ATOMIC];
+}
