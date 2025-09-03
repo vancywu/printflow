@@ -54,6 +54,13 @@ export const settings = writable({
     contextmenu: true,
     mouseWheelScrollSensitivity: 1,
     fastScrollSensitivity: 5,
+  },
+  interpreter: {
+    interpreterType: 'local',
+    pythonPath: '',
+    condaPath: '',
+    condaEnv: 'base',
+    autoDetect: true
   }
 });
 
@@ -145,6 +152,13 @@ export const settingsActions = {
         contextmenu: true,
         mouseWheelScrollSensitivity: 1,
         fastScrollSensitivity: 5,
+      },
+      interpreter: {
+        interpreterType: 'local',
+        pythonPath: '',
+        condaPath: '',
+        condaEnv: 'base',
+        autoDetect: true
       }
     };
 

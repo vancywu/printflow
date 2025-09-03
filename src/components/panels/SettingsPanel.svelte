@@ -205,86 +205,153 @@
             {$t('search.resultsFound', { count: searchResults.length })}
           </h3>
           {#each searchResults as result}
-            <div class="setting-item">
-              <div class="setting-header">
-                <span class="setting-name">{result.setting.name}</span>
-                <span class="setting-description"
-                  >{result.setting.description}</span
-                >
-                <span class="setting-category-label"
-                  >{$t('common.category')}: {result.category.name}</span
-                >
-              </div>
-              <div class="setting-control-wrapper">
-                {#if result.setting.type === 'checkbox'}
-                  <label class="checkbox-wrapper">
-                    <input
-                      type="checkbox"
-                      checked={categorySettings[result.setting.key] !==
-                      undefined
-                        ? categorySettings[result.setting.key]
+            <!-- 对解释器设置进行条件显示 -->
+            {#if result.category.id === 'interpreter'}
+              <!-- 始终显示解释器类型和自动检测设置 -->
+              {#if result.setting.key === 'interpreterType' || result.setting.key === 'autoDetect'}
+                <div class="setting-item">
+                  <div class="setting-header">
+                    <span class="setting-name">{result.setting.name}</span>
+                    <span class="setting-description"                      >{result.setting.description}</span                    >
+                    <span class="setting-category-label"                      >{$t('common.category')}: {result.category.name}</span                    >
+                  </div>
+                  <div class="setting-control-wrapper">
+                    {#if result.setting.type === 'checkbox'}
+                      <label class="checkbox-wrapper">
+                        <input
+                          type="checkbox"
+                          checked={categorySettings[result.setting.key] !==                          undefined                            ? categorySettings[result.setting.key]
+                            : result.setting.default}
+                          on:change={e =>
+                            updateSetting(
+                              result.category.id,
+                              result.setting.key,
+                              // @ts-ignore
+                              e.target.checked,
+                            )}
+                          class="setting-checkbox"
+                        />
+                        <span class="checkbox-mark"></span>
+                      </label>
+                    {:else if result.setting.type === 'select'}
+                      <CustomSelect
+                        value={categorySettings[result.setting.key] !== undefined                          ? categorySettings[result.setting.key]
+                          : result.setting.default}
+                        options={result.setting.options}
+                        on:change={e =>
+                          updateSetting(
+                            result.category.id,
+                            result.setting.key,
+                            e.detail.value,
+                          )}
+                      />
+                    {/if}
+                  </div>
+                </div>
+              {:else}
+                <!-- 条件显示其他解释器设置项 -->
+                {#if (result.setting.key === 'pythonPath' && categorySettings.interpreterType === 'local') ||                    (result.setting.key === 'condaPath' && categorySettings.interpreterType === 'conda') ||                    (result.setting.key === 'condaEnv' && categorySettings.interpreterType === 'conda')}
+                  <div class="setting-item">
+                    <div class="setting-header">
+                      <span class="setting-name">{result.setting.name}</span>
+                      <span class="setting-description"                        >{result.setting.description}</span                      >
+                      <span class="setting-category-label"                        >{$t('common.category')}: {result.category.name}</span                      >
+                    </div>
+                    <div class="setting-control-wrapper">
+                      {#if result.setting.type === 'text'}
+                        <input
+                          type="text"
+                          value={categorySettings[result.setting.key] !== undefined                            ? categorySettings[result.setting.key]
+                            : result.setting.default}
+                          placeholder={result.setting.placeholder || ''}
+                          on:input={e =>
+                            updateSetting(
+                              result.category.id,
+                              result.setting.key,
+                              // @ts-ignore
+                              e.target.value,
+                            )}
+                          class="setting-control"
+                        />
+                      {/if}
+                    </div>
+                  </div>
+                {/if}
+              {/if}
+            {:else}
+              <!-- 其他分类的搜索结果正常显示 -->
+              <div class="setting-item">
+                <div class="setting-header">
+                  <span class="setting-name">{result.setting.name}</span>
+                  <span class="setting-description"                    >{result.setting.description}</span                  >
+                  <span class="setting-category-label"                    >{$t('common.category')}: {result.category.name}</span                  >
+                </div>
+                <div class="setting-control-wrapper">
+                  {#if result.setting.type === 'checkbox'}
+                    <label class="checkbox-wrapper">
+                      <input
+                        type="checkbox"
+                        checked={categorySettings[result.setting.key] !==                        undefined                          ? categorySettings[result.setting.key]
+                          : result.setting.default}
+                        on:change={e =>
+                          updateSetting(
+                            result.category.id,
+                            result.setting.key,
+                            // @ts-ignore
+                            e.target.checked,
+                          )}
+                        class="setting-checkbox"
+                      />
+                      <span class="checkbox-mark"></span>
+                    </label>
+                  {:else if result.setting.type === 'select'}
+                    <CustomSelect
+                      value={categorySettings[result.setting.key] !== undefined                        ? categorySettings[result.setting.key]
                         : result.setting.default}
+                      options={result.setting.options}
                       on:change={e =>
                         updateSetting(
                           result.category.id,
                           result.setting.key,
-                          // @ts-ignore
-                          e.target.checked,
+                          e.detail.value,
                         )}
-                      class="setting-checkbox"
                     />
-                    <span class="checkbox-mark"></span>
-                  </label>
-                {:else if result.setting.type === 'select'}
-                  <CustomSelect
-                    value={categorySettings[result.setting.key] !== undefined
-                      ? categorySettings[result.setting.key]
-                      : result.setting.default}
-                    options={result.setting.options}
-                    on:change={e =>
-                      updateSetting(
-                        result.category.id,
-                        result.setting.key,
-                        e.detail.value,
-                      )}
-                  />
-                {:else if result.setting.type === 'number'}
-                  <input
-                    type="number"
-                    value={categorySettings[result.setting.key] !== undefined
-                      ? categorySettings[result.setting.key]
-                      : result.setting.default}
-                    min={result.setting.min}
-                    max={result.setting.max}
-                    step={result.setting.step}
-                    on:input={e =>
-                      updateSetting(
-                        result.category.id,
-                        result.setting.key,
-                        // @ts-ignore
-                        parseFloat(e.target.value),
-                      )}
-                    class="setting-control setting-number"
-                  />
-                {:else if result.setting.type === 'text'}
-                  <input
-                    type="text"
-                    value={categorySettings[result.setting.key] !== undefined
-                      ? categorySettings[result.setting.key]
-                      : result.setting.default}
-                    placeholder={result.setting.placeholder || ''}
-                    on:input={e =>
-                      updateSetting(
-                        result.category.id,
-                        result.setting.key,
-                        // @ts-ignore
-                        e.target.value,
-                      )}
-                    class="setting-control"
-                  />
-                {/if}
+                  {:else if result.setting.type === 'number'}
+                    <input
+                      type="number"
+                      value={categorySettings[result.setting.key] !== undefined                        ? categorySettings[result.setting.key]
+                        : result.setting.default}
+                      min={result.setting.min}
+                      max={result.setting.max}
+                      step={result.setting.step}
+                      on:input={e =>
+                        updateSetting(
+                          result.category.id,
+                          result.setting.key,
+                          // @ts-ignore
+                          parseFloat(e.target.value),
+                        )}
+                      class="setting-control setting-number"
+                    />
+                  {:else if result.setting.type === 'text'}
+                    <input
+                      type="text"
+                      value={categorySettings[result.setting.key] !== undefined                        ? categorySettings[result.setting.key]
+                        : result.setting.default}
+                      placeholder={result.setting.placeholder || ''}
+                      on:input={e =>
+                        updateSetting(
+                          result.category.id,
+                          result.setting.key,
+                          // @ts-ignore
+                          e.target.value,
+                        )}
+                      class="setting-control"
+                    />
+                  {/if}
+                </div>
               </div>
-            </div>
+            {/if}
           {/each}
         </div>
       {:else if searchQuery && searchResults.length === 0}
@@ -292,88 +359,165 @@
         <div class="empty-settings">
           <p>{$t('settings.noResults')}</p>
         </div>
-      {:else if currentCategory}
-        <!-- 当前分类的设置 -->
-        <div class="settings-group">
-          <h3 class="group-title">{currentCategory.name}</h3>
-          <p class="group-description">{currentCategory.description}</p>
-
-          {#each currentCategory.settings as setting}
-            <div class="setting-item">
-              <div class="setting-header">
-                <span class="setting-name">{setting.name}</span>
-                <span class="setting-description">{setting.description}</span>
-              </div>
-              <div class="setting-control-wrapper">
-                {#if setting.type === 'checkbox'}
-                  <label class="checkbox-wrapper">
-                    <input
-                      type="checkbox"
-                      checked={categorySettings[setting.key] !== undefined
+      {:else if currentCategory}        <!-- 当前分类的设置 -->        <div class="settings-group">          <h3 class="group-title">{currentCategory.name}</h3>          <p class="group-description">{currentCategory.description}</p>
+          
+          {#if currentCategory.id === 'interpreter'}
+            <!-- 特殊处理解释器设置，根据解释器类型条件显示设置项 -->
+            {#each currentCategory.settings as setting}
+              <!-- 始终显示解释器类型和自动检测设置 -->
+              {#if setting.key === 'interpreterType' || setting.key === 'autoDetect'}
+                <div class="setting-item">
+                  <div class="setting-header">
+                    <span class="setting-name">{setting.name}</span>
+                    <span class="setting-description">{setting.description}</span>
+                  </div>
+                  <div class="setting-control-wrapper">
+                    {#if setting.type === 'checkbox'}
+                      <label class="checkbox-wrapper">
+                        <input
+                          type="checkbox"
+                          checked={categorySettings[setting.key] !== undefined
+                            ? categorySettings[setting.key]
+                            : setting.default}
+                          on:change={e =>
+                            updateSetting(
+                              activeCategory,
+                              setting.key,
+                              // @ts-ignore
+                              e.target.checked,
+                            )}
+                          class="setting-checkbox"
+                        />
+                        <span class="checkbox-mark"></span>
+                      </label>
+                    {:else if setting.type === 'select'}
+                      <CustomSelect
+                        value={categorySettings[setting.key] !== undefined
+                          ? categorySettings[setting.key]
+                          : setting.default}
+                        options={setting.options}
+                        on:change={e =>
+                          updateSetting(
+                            activeCategory,
+                            setting.key,
+                            e.detail.value,
+                          )}
+                      />
+                    {/if}
+                  </div>
+                </div>
+              {:else}
+                <!-- 条件显示其他设置项 -->
+                {#if (setting.key === 'pythonPath' && categorySettings.interpreterType === 'local') ||
+                    (setting.key === 'condaPath' && categorySettings.interpreterType === 'conda') ||
+                    (setting.key === 'condaEnv' && categorySettings.interpreterType === 'conda')}
+                  <div class="setting-item">
+                    <div class="setting-header">
+                      <span class="setting-name">{setting.name}</span>
+                      <span class="setting-description">{setting.description}</span>
+                    </div>
+                    <div class="setting-control-wrapper">
+                      {#if setting.type === 'text'}
+                        <input
+                          type="text"
+                          value={categorySettings[setting.key] !== undefined
+                            ? categorySettings[setting.key]
+                            : setting.default}
+                          placeholder={setting.placeholder || ''}
+                          on:input={e =>
+                            updateSetting(
+                              activeCategory,
+                              setting.key,
+                              // @ts-ignore
+                              e.target.value,
+                            )}
+                          class="setting-control"
+                        />
+                      {/if}
+                    </div>
+                  </div>
+                {/if}
+              {/if}
+            {/each}
+          {:else}
+            <!-- 其他分类的设置 -->
+            {#each currentCategory.settings as setting}
+              <div class="setting-item">
+                <div class="setting-header">
+                  <span class="setting-name">{setting.name}</span>
+                  <span class="setting-description">{setting.description}</span>
+                </div>
+                <div class="setting-control-wrapper">
+                  {#if setting.type === 'checkbox'}
+                    <label class="checkbox-wrapper">
+                      <input
+                        type="checkbox"
+                        checked={categorySettings[setting.key] !== undefined
+                          ? categorySettings[setting.key]
+                          : setting.default}
+                        on:change={e =>
+                          updateSetting(
+                            activeCategory,
+                            setting.key,
+                            // @ts-ignore
+                            e.target.checked,
+                          )}
+                        class="setting-checkbox"
+                      />
+                      <span class="checkbox-mark"></span>
+                    </label>
+                  {:else if setting.type === 'select'}
+                    <CustomSelect
+                      value={categorySettings[setting.key] !== undefined
                         ? categorySettings[setting.key]
                         : setting.default}
+                      options={setting.options}
                       on:change={e =>
                         updateSetting(
                           activeCategory,
                           setting.key,
-                          // @ts-ignore
-                          e.target.checked,
+                          e.detail.value,
                         )}
-                      class="setting-checkbox"
                     />
-                    <span class="checkbox-mark"></span>
-                  </label>
-                {:else if setting.type === 'select'}
-                  <CustomSelect
-                    value={categorySettings[setting.key] !== undefined
-                      ? categorySettings[setting.key]
-                      : setting.default}
-                    options={setting.options}
-                    on:change={e =>
-                      updateSetting(
-                        activeCategory,
-                        setting.key,
-                        e.detail.value,
-                      )}
-                  />
-                {:else if setting.type === 'number'}
-                  <input
-                    type="number"
-                    value={categorySettings[setting.key] !== undefined
-                      ? categorySettings[setting.key]
-                      : setting.default}
-                    min={setting.min}
-                    max={setting.max}
-                    step={setting.step}
-                    on:input={e =>
-                      updateSetting(
-                        activeCategory,
-                        setting.key,
-                        // @ts-ignore
-                        parseFloat(e.target.value),
-                      )}
-                    class="setting-control setting-number"
-                  />
-                {:else if setting.type === 'text'}
-                  <input
-                    type="text"
-                    value={categorySettings[setting.key] !== undefined
-                      ? categorySettings[setting.key]
-                      : setting.default}
-                    placeholder={setting.placeholder || ''}
-                    on:input={e =>
-                      updateSetting(
-                        activeCategory,
-                        setting.key,
-                        // @ts-ignore
-                        e.target.value,
-                      )}
-                    class="setting-control"
-                  />
-                {/if}
+                  {:else if setting.type === 'number'}
+                    <input
+                      type="number"
+                      value={categorySettings[setting.key] !== undefined
+                        ? categorySettings[setting.key]
+                        : setting.default}
+                      min={setting.min}
+                      max={setting.max}
+                      step={setting.step}
+                      on:input={e =>
+                        updateSetting(
+                          activeCategory,
+                          setting.key,
+                          // @ts-ignore
+                          parseFloat(e.target.value),
+                        )}
+                      class="setting-control setting-number"
+                    />
+                  {:else if setting.type === 'text'}
+                    <input
+                      type="text"
+                      value={categorySettings[setting.key] !== undefined
+                        ? categorySettings[setting.key]
+                        : setting.default}
+                      placeholder={setting.placeholder || ''}
+                      on:input={e =>
+                        updateSetting(
+                          activeCategory,
+                          setting.key,
+                          // @ts-ignore
+                          e.target.value,
+                        )}
+                      class="setting-control"
+                    />
+                  {/if}
+                </div>
               </div>
-            </div>
-          {/each}
+            {/each}
+          {/if}
         </div>
       {:else}
         <!-- 无设置项 -->

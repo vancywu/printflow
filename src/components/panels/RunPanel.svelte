@@ -11,6 +11,15 @@
     Terminal,
     X,
   } from 'lucide-svelte';
+  import { activeFile } from '../../core/stores/index.js';
+  import { editorManager } from '../../core/services/editorManager.js';
+  import { getContext } from 'svelte';
+  
+  // 获取终端API
+  const terminalAPI = getContext('terminalAPI');
+  
+  // 用于存储Python执行结果
+  let pythonOutput = [];
 
   // 调试状态
   let isDebugging = false;
@@ -50,20 +59,114 @@
     addOutput('已创建 launch.json 配置文件');
   }
 
-  // 开始调试
-  function startDebugging() {
-    if (!selectedConfig) return;
+  // 开始调试或运行
+  async function startDebugging() {
+    const currentFile = $activeFile;
+    if (!currentFile) return;
 
-    isDebugging = true;
+    const fileName = currentFile.name.toLowerCase();
+    
+    if (fileName.endsWith('.bly')) {
+      // 运行Blockly文件
+      await runBlocklyFile(currentFile);
+    } else if (fileName.endsWith('.py')) {
+      // 运行Python文件
+      await runPythonFile(currentFile);
+    } else {
+      // 其他文件使用常规调试
+      if (!selectedConfig) return;
+      isDebugging = true;
+      showConsole = true;
+      addOutput(`开始调试: ${selectedConfig.name}`);
+      addOutput('正在启动调试会话...');
+    }
+  }
+
+  // 运行Blockly文件
+  async function runBlocklyFile(file) {
     showConsole = true;
-    addOutput(`开始调试: ${selectedConfig.name}`);
-    addOutput('正在启动调试会话...');
+    addOutput(`正在运行Blockly文件: ${file.name}`);
+    
+    try {
+      const editor = editorManager.getEditor(file);
+      if (!editor || !editor.instance) {
+        throw new Error('找不到Blockly编辑器实例');
+      }
 
-    // 模拟调试过程
-    setTimeout(() => {
-      addOutput('调试器已连接');
-      addOutput('应用程序正在运行');
-    }, 1000);
+      // 获取Python代码
+      const pythonCode = await new Promise((resolve, reject) => {
+        const handleMessage = (event) => {
+          if (event.data?.type === 'python-code-data') {
+            window.removeEventListener('message', handleMessage);
+            const { success, code, error } = event.data.data;
+            if (success) {
+              resolve(code);
+            } else {
+              reject(new Error(error));
+            }
+          }
+        };
+        window.addEventListener('message', handleMessage);
+
+        // 发送获取代码请求
+        editor.instance.contentWindow.postMessage({
+          type: 'get-python-code'
+        }, '*');
+
+        // 设置超时
+        setTimeout(() => {
+          window.removeEventListener('message', handleMessage);
+          reject(new Error('获取Python代码超时'));
+        }, 5000);
+      });
+
+      addOutput('已生成Python代码，开始执行...');
+      
+      // 执行Python代码
+      await runPythonCode(pythonCode);
+    } catch (error) {
+      addOutput(`错误: ${error.message}`);
+    }
+  }
+
+  // 运行Python文件
+  async function runPythonFile(file) {
+    showConsole = true;
+    const currentPath = file.path || "工作区";
+    addCommandOutput(currentPath, `python ${file.name}`);
+    
+    try {
+      const pythonCode = file.content;
+      await runPythonCode(pythonCode);
+    } catch (error) {
+      addErrorOutput(`错误: ${error.message}`);
+    }
+  }
+
+  // 执行Python代码
+  async function runPythonCode(code) {
+    try {
+      const { pythonRunner } = await import('../../core/services/pythonRunner.js');
+      const result = await pythonRunner.runCode(code);
+      
+      // 使用终端面板显示结果
+      const filePath = $activeFile.path || $activeFile.name;
+      terminalAPI.addResult(filePath, result);
+      
+      // 同时保留原有的面板内控制台显示
+      if (result.error) {
+        addErrorOutput(result.error);
+      } else if (result.output) {
+        addTextOutput(result.output);
+      }
+    } catch (error) {
+      const filePath = $activeFile.path || $activeFile.name;
+      terminalAPI.addResult(filePath, {
+        success: false,
+        error: `执行失败: ${error.message}`
+      });
+      addErrorOutput(`执行失败: ${error.message}`);
+    }
   }
 
   // 停止调试
@@ -83,9 +186,33 @@
   }
 
   // 添加输出日志
-  function addOutput(message) {
-    const timestamp = new Date().toLocaleTimeString();
-    debugOutput = [...debugOutput, { time: timestamp, message }];
+  function addOutput(output) {
+    debugOutput = [...debugOutput, output];
+  }
+
+  // 添加命令输出
+  function addCommandOutput(path, command) {
+    addOutput({
+      type: 'command',
+      path,
+      command
+    });
+  }
+
+  // 添加错误输出
+  function addErrorOutput(message) {
+    addOutput({
+      type: 'error',
+      message
+    });
+  }
+
+  // 添加普通输出
+  function addTextOutput(message) {
+    addOutput({
+      type: 'text',
+      message
+    });
   }
 
   // 清除控制台
@@ -100,7 +227,7 @@
 
   // 打开调试配置文件
   function openLaunchJson() {
-    addOutput('打开 launch.json 配置文件');
+    addTextOutput('打开 launch.json 配置文件');
   }
 </script>
 
@@ -236,29 +363,44 @@
         </div>
       </div>
 
-      <!-- 调试控制台 -->
+      <!-- 输出面板 -->
       {#if showConsole}
-        <div class="debug-console">
-          <div class="console-header">
-            <h4>
+        <div class="output-panel">
+          <div class="output-header">
+            <div class="output-title">
               <Terminal size={14} />
-              调试控制台
-            </h4>
-            <button
-              class="clear-console"
-              on:click={clearConsole}
-              title="清除控制台"
-            >
-              <X size={12} />
-            </button>
+              <span>输出</span>
+            </div>
+            <div class="output-actions">
+              <button
+                class="action-button"
+                on:click={clearConsole}
+                title="清除输出"
+              >
+                <X size={12} />
+              </button>
+            </div>
           </div>
 
-          <div class="console-output">
+          <div class="output-content">
             {#each debugOutput as output}
-              <div class="console-line">
-                <span class="console-time">[{output.time}]</span>
-                <span class="console-message">{output.message}</span>
-              </div>
+              {#if output.type === 'command'}
+                <!-- 命令行 -->
+                <div class="output-line command">
+                  <span class="path">PS {output.path}></span>
+                  <span class="command-text">{output.command}</span>
+                </div>
+              {:else if output.type === 'error'}
+                <!-- 错误输出 -->
+                <div class="output-line error">
+                  <span class="error-text">{output.message}</span>
+                </div>
+              {:else}
+                <!-- 普通输出 -->
+                <div class="output-line">
+                  <span class="output-text">{output.message}</span>
+                </div>
+              {/if}
             {/each}
           </div>
         </div>
@@ -535,68 +677,94 @@
     color: #ce9178;
   }
 
-  .debug-console {
+  .output-panel {
     margin-top: auto;
     border-top: 1px solid var(--theme-border);
-    padding-top: 12px;
-    max-height: 200px;
+    height: 200px;
     display: flex;
     flex-direction: column;
+    background: var(--theme-background);
   }
 
-  .console-header {
+  .output-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    padding: 6px 12px;
+    background: var(--theme-secondaryBackground);
+    border-bottom: 1px solid var(--theme-border);
   }
 
-  .console-header h4 {
-    margin: 0;
-    color: var(--theme-text);
-    font-size: 12px;
-    text-transform: uppercase;
-    font-weight: 600;
+  .output-title {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    color: var(--theme-text);
+    font-size: 12px;
+    font-weight: 600;
   }
 
-  .clear-console {
+  .output-actions {
+    display: flex;
+    gap: 4px;
+  }
+
+  .action-button {
     background: none;
     border: none;
     color: var(--theme-text);
     cursor: pointer;
     padding: 4px;
-    border-radius: 2px;
-    font-size: 12px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    opacity: 0.7;
   }
 
-  .clear-console:hover {
+  .action-button:hover {
+    opacity: 1;
     background: var(--theme-hover);
   }
 
-  .console-output {
+  .output-content {
     flex: 1;
     overflow-y: auto;
-    background: var(--theme-background);
-    border: 1px solid var(--theme-border);
-    border-radius: 3px;
-    padding: 8px;
+    padding: 8px 0;
     font-family: 'Consolas', 'Monaco', monospace;
-  }
-
-  .console-line {
-    margin-bottom: 4px;
     font-size: 12px;
+    line-height: 1.4;
   }
 
-  .console-time {
-    color: var(--theme-secondaryText);
+  .output-line {
+    padding: 0 12px;
+    min-height: 18px;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+
+  .output-line:hover {
+    background: var(--theme-hover);
+  }
+
+  .output-line.command {
+    color: var(--theme-text);
+    margin-top: 8px;
+  }
+
+  .output-line.command .path {
+    color: #0078d4;
     margin-right: 8px;
   }
 
-  .console-message {
+  .output-line.command .command-text {
+    color: var(--theme-text);
+  }
+
+  .output-line.error {
+    color: #f14c4c;
+  }
+
+  .output-text {
     color: var(--theme-text);
   }
 </style>
