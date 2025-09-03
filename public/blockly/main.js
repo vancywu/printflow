@@ -314,44 +314,64 @@ window.addEventListener('message', (event) => {
 
 // Monaco编辑器初始化
 function initMonacoEditor() {
-  // 配置Monaco Editor
-  require.config({ paths: { 'vs': 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs' } });
-
-  require(['vs/editor/editor.main'], function () {
-    const codeEditorContainer = document.getElementById('codeEditor');
-
-    monacoEditor = monaco.editor.create(codeEditorContainer, {
-      value: getUIMessage('GENERATED_CODE_DISPLAY'),
-      language: 'python',
-      theme: 'vs',
-      readOnly: true,
-      readOnlyMessage: {
-        value: getUIMessage('READ_ONLY_EDITOR'),
-        isTrusted: true
-      },
-      automaticLayout: true,
-      fontSize: 16,
-      lineNumbers: 'on',
-      roundedSelection: false,
-      scrollBeyondLastLine: false,
-      minimap: {
-        enabled: false
-      },
-      contextmenu: false,
-      selectOnLineNumbers: false,
-      scrollbar: {
-        vertical: 'auto',
-        horizontal: 'auto'
+  // 动态加载loader.js
+  const loaderScript = document.createElement('script');
+  loaderScript.src = 'libs/monaco-editor/vs/loader.js';
+  loaderScript.onload = function () {
+    // 禁用 Worker
+    window.MonacoEnvironment = {
+      getWorker: function () {
+        return null;
       }
-    });
+    };
 
-    // 监听窗口大小变化
-    window.addEventListener('resize', () => {
-      if (monacoEditor) {
-        monacoEditor.layout();
-      }
+    // 配置Monaco Editor
+    require.config({ paths: { 'vs': 'libs/monaco-editor/vs' } });
+
+    require(['vs/editor/editor.main'], function () {
+      const codeEditorContainer = document.getElementById('codeEditor');
+
+      monacoEditor = monaco.editor.create(codeEditorContainer, {
+        value: getUIMessage('GENERATED_CODE_DISPLAY'),
+        language: 'python',
+        theme: 'vs',
+        readOnly: true,
+        readOnlyMessage: {
+          value: getUIMessage('READ_ONLY_EDITOR'),
+          isTrusted: true
+        },
+        automaticLayout: true,
+        fontSize: 16,
+        lineNumbers: 'on',
+        roundedSelection: false,
+        scrollBeyondLastLine: false,
+        minimap: {
+          enabled: false
+        },
+        contextmenu: false,
+        selectOnLineNumbers: false,
+        scrollbar: {
+          vertical: 'auto',
+          horizontal: 'auto'
+        }
+      });
+
+      // 监听窗口大小变化
+      window.addEventListener('resize', () => {
+        if (monacoEditor) {
+          monacoEditor.layout();
+        }
+      });
     });
-  });
+  };
+
+  // 添加错误处理
+  loaderScript.onerror = function () {
+    console.error('Failed to load Monaco Editor loader.js');
+  };
+
+  // 将脚本添加到DOM
+  document.head.appendChild(loaderScript);
 }
 
 // 初始化Python代码生成器
