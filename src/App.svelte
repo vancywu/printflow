@@ -6,6 +6,7 @@
   import StatusBar from './components/pane/StatusBar.svelte';
   import Modal from './components/basic/Modal.svelte';
   import ToastContainer from './components/pane/ToastContainer.svelte';
+  import TerminalPanel from './components/pane/TerminalPanel.svelte';
 
   // 导入新的状态管理
   import {
@@ -33,6 +34,19 @@
   setContext('activeFile', activeFile);
   setContext('fileTree', fileTree);
   setContext('openSettings', openSettings);
+  
+  // 终端面板引用
+  let terminalPanel;
+  
+  // 暴露终端API给子组件
+  const terminalAPI = {
+    showTerminal: () => { if (terminalPanel) terminalPanel.visible = true; },
+    hideTerminal: () => { if (terminalPanel) terminalPanel.visible = false; },
+    toggleTerminal: () => { if (terminalPanel) terminalPanel.visible = !terminalPanel.visible; },
+    addResult: (filePath, result) => { if (terminalPanel) terminalPanel.addResult(filePath, result); }
+  };
+  
+  setContext('terminalAPI', terminalAPI);
 
   // 用于存储工具栏关闭菜单的函数
   let closeToolbarMenus = null;
@@ -216,3 +230,6 @@
 
 <!-- Toast通知容器 -->
 <ToastContainer />
+
+<!-- 终端面板 -->
+<TerminalPanel bind:this={terminalPanel} />

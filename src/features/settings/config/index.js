@@ -1,10 +1,12 @@
 import { editorCategory } from './editor.js';
 import { generalCategory } from './general.js';
+import { interpreterCategory } from './interpreter.js';
 
 // 所有设置分类
 export const settingsCategories = [
   generalCategory,
-  editorCategory
+  editorCategory,
+  interpreterCategory
 ];
 
 // 根据分类ID获取设置分类

@@ -15,6 +15,9 @@
   import { getContext, onMount, onDestroy } from 'svelte';
   import { toast } from '../../core/stores/toast.js';
   import { t } from '../../features/settings/i18n/index.js';
+  
+  // 获取终端API
+  const terminalAPI = getContext('terminalAPI');
 
   export let toggleSidebar;
   /** @type {((fn: () => void) => void) | null} */
@@ -483,20 +486,105 @@
 
   async function runCode() {
     if ($activeFile) {
-      console.log('运行代码:', $activeFile.content);
+      console.log('运行代码:', $activeFile.name);
 
-      // 简单的代码执行示例（仅限JavaScript）
-      if ($activeFile.name.endsWith('.js')) {
+      const fileName = $activeFile.name.toLowerCase();
+      if (fileName.endsWith('.bly')) {
+        // 获取对应的编辑器实例
+        const editor = editorManager.getEditor($activeFile, $currentLanguage);
+        if (!editor || !editor.instance) {
+          toast.error('找不到Blockly编辑器实例');
+          return;
+        }
+
         try {
-          // 注意：在实际应用中不建议使用eval，这里仅作演示
-          const result = eval($activeFile.content);
-          console.log('执行结果:', result);
+          // 获取Python代码
+          const pythonCode = await new Promise((resolve, reject) => {
+            const handleMessage = (event) => {
+              if (event.data?.type === 'python-code-data') {
+                window.removeEventListener('message', handleMessage);
+                const { success, code, error } = event.data.data;
+                if (success) {
+                  resolve(code);
+                } else {
+                  reject(new Error(error));
+                }
+              }
+            };
+            window.addEventListener('message', handleMessage);
+
+            // 发送获取代码请求
+            editor.instance.contentWindow.postMessage({
+              type: 'get-python-code'
+            }, '*');
+
+            // 设置超时
+            setTimeout(() => {
+              window.removeEventListener('message', handleMessage);
+              reject(new Error('获取Python代码超时'));
+            }, 5000);
+          });
+
+          // 执行Python代码
+          const { pythonRunner } = await import('../../core/services/pythonRunner.js');
+          const result = await pythonRunner.runCode(pythonCode);
+          
+          // 使用终端面板显示结果
+          const filePath = $activeFile.path || $activeFile.name;
+          terminalAPI.addResult(filePath, result);
+          
+          if (result.error) {
+            toast.error(result.error);
+          } else if (result.output) {
+            // 不再使用console.log，而是通过终端面板显示
+          }
+        } catch (error) {
+          console.error('代码执行错误:', error);
+          toast.error('执行失败: ' + error.message);
+        }
+      } else if (fileName.endsWith('.py')) {
+        try {
+          const { pythonRunner } = await import('../../core/services/pythonRunner.js');
+          const result = await pythonRunner.runCode($activeFile.content);
+          
+          // 使用终端面板显示结果
+          const filePath = $activeFile.path || $activeFile.name;
+          terminalAPI.addResult(filePath, result);
+          
+          if (result.error) {
+            toast.error(result.error);
+          } else if (result.output) {
+            // 不再使用console.log，而是通过终端面板显示
+          }
+        } catch (error) {
+          console.error('代码执行错误:', error);
+          toast.error('执行失败: ' + error.message);
+        }
+      } else if (fileName.endsWith('.js')) {
+        try {
+          // JavaScript代码执行
+          try {
+            const executionResult = eval($activeFile.content);
+            // 使用终端面板显示结果
+            const filePath = $activeFile.path || $activeFile.name;
+            terminalAPI.addResult(filePath, {
+              success: true,
+              output: typeof executionResult === 'undefined' ? '代码执行成功，无输出' : String(executionResult)
+            });
+          } catch (error) {
+            const filePath = $activeFile.path || $activeFile.name;
+            terminalAPI.addResult(filePath, {
+              success: false,
+              error: error.message
+            });
+            throw error;
+          }
         } catch (error) {
           console.error('代码执行错误:', error);
           toast.error($t('toolbar.codeExecutionError') + ': ' + error.message);
         }
       } else {
-        toast.warning($t('toolbar.runJavaScript'));
+        toast.warning('不支持执行当前类型的文件');
       }
     } else {
       toast.warning($t('toolbar.selectFile'));
