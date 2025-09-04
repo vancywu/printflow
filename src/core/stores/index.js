@@ -48,3 +48,8 @@ export {
   languageActions
 } from './language.js';
 
+//blockly相关
+export {
+  blocklyActions
+} from './blockly.js';
+

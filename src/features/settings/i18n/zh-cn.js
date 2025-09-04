@@ -588,6 +588,18 @@ export const zhCN = {
     unknownEditorType: '未知的编辑器类型，使用现有文件内容',
     saveError: '保存失败',
     executionResult: '执行结果',
+    fileTypeError: '文件类型错误',
+    crossFrameError: '跨窗口调用失败',
+    blocklyNotReady: 'Blockly 未准备就绪',
+    templateExportedSuccess: 'Json模板导出成功',
+    exportError: '导出失败',
+    noFileSelected: '未选择文件',
+    templateMergedSuccess: 'Json模板导入成功',
+    invalidJsonFormat: 'Json格式错误',
+    importError: '导入失败',
+    saveAsPython: '保存为Python文件',
+    saveAsJSON: '保存为Json模板文件',
+    importTemplate: '导入Json模板',
   },
 
   // 状态栏

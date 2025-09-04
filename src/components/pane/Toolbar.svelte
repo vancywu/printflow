@@ -33,6 +33,7 @@
     hasProject,
     dialog,
     currentLanguage,
+    blocklyActions,
   } from '../../core/stores/index.js';
 
   let fileCounter = 1;
@@ -96,6 +97,27 @@
           action: saveFile,
           shortcut: 'Ctrl+S',
         },
+        {
+          label: $t('toolbar.saveAsPython'),
+          icon: Save,
+          action: saveAsPython,
+          //快捷键设置待定#TODO
+          //shortcut: 'Ctrl+Shift+S',
+        },
+        {
+          label: $t('toolbar.saveAsJSON'),
+          icon: Save,
+          action: saveAsJSON,
+          //快捷键设置待定#TODO
+          //shortcut: 'Ctrl+Shift+S',
+        },
+              {
+            label: $t('toolbar.importTemplate'),
+            icon: Save,
+            action: importTemplate,
+            //快捷键设置待定#TODO
+            //shortcut: 'Ctrl+Shift+S',
+          },
       ],
     },
     {
@@ -293,6 +315,176 @@
     } catch (error) {
       console.error('保存文件时发生错误:', error);
       toast.error($t('toolbar.saveGeneralError') + ': ' + error.message);
+    }
+  }
+  /**
+   * 保存工作区为Python文件
+   * */
+  async function saveAsPython() {
+    //验证当前是否打开文件
+    if (!$activeFile||$activeFile.content.length===0) {
+      toast.warning($t('toolbar.noFileToSave'));
+      return;
+    }
+    //验证文件类型
+    if(!$activeFile.name.endsWith('.py')&&!$activeFile.name.endsWith('.bly')){
+      toast.warning($t('toolbar.fileTypeError'));
+      return;
+    }
+    //验证文件类型，如果是Python文件，直接提供下载当前文件内容,如果是bly文件，获取工作区的Python代码框内容，提供下载
+    if ($activeFile.name.endsWith('.py')) {
+      // 提供下载当前文件内容
+      const fileContent = $activeFile.content;
+      const blob = new Blob([fileContent], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = $activeFile.name;
+      a.click();
+      URL.revokeObjectURL(url);
+    }else if($activeFile.name.endsWith('bly')){
+      try {
+        // 添加iframe存在性检查
+        const blocklyFrame = document.querySelector('iframe[src*="/blockly/"]');
+        if (!blocklyFrame || !blocklyFrame.contentWindow?.BlocklyCodeAPI) {
+          toast.warning($t('toolbar.blocklyNotReady'));
+          console.error('Blockly frame状态:', {
+            frameExists: !!blocklyFrame,
+            APIExists: blocklyFrame?.contentWindow?.BlocklyCodeAPI
+          });
+          return;
+        }
+
+        // 通过iframe的contentWindow访问
+        const fileContent = await blocklyFrame.contentWindow.BlocklyCodeAPI.getPythonCode();
+        const blob = new Blob([fileContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = $activeFile.name.replace('.bly', '.py');
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        toast.error($t('toolbar.crossFrameError'));
+      }
+    }
+
+  }
+
+  /**
+   * 保存工作区所有块为JSON文件
+   * 注意：顶级块中包含子块信息，所以只需要导入顶级块，不需要导入子块，否则会出现块重复
+   * */
+  async function saveAsJSON() {
+    if (!$activeFile) {
+      toast.warning($t('toolbar.noFileToSave'));
+      return;
+    }
+    if(!$activeFile.name.endsWith('.bly')){
+      toast.warning($t('toolbar.fileTypeError'));
+      return;
+    }
+
+    try {
+      const blocklyFrame = document.querySelector('iframe[src*="/blockly/"]');
+      if (!blocklyFrame?.contentWindow?.Blockly?.Workspace) {
+        toast.warning($t('toolbar.blocklyNotReady'));
+        return;
+      }
+      const Blockly = blocklyFrame.contentWindow.Blockly;
+      const workspace = Blockly.getMainWorkspace();
+
+      // 获取当前工作区的所有块
+      const blocks = workspace.getAllBlocks(false);
+      const topLevelBlocks = blocks.filter(block => !block.getParent());
+      //把非顶级块去掉
+      topLevelBlocks.forEach(block => {
+        if (!block) {
+          block.dispose();
+        }
+      });
+      const workspaceData = blocklyActions.switchBlocksToJson(topLevelBlocks);
+
+      // 创建下载
+      const jsonString = JSON.stringify(workspaceData, null, 2);
+      const blob = new Blob([jsonString], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${$activeFile.name.replace(/\.[^/.]+$/, '')}_template.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      toast.success($t('toolbar.templateExportedSuccess'));
+    } catch (error) {
+      console.error('导出JSON失败:', error);
+      toast.error($t('toolbar.exportError') + ': ' + error.message);
+    }
+  }
+
+  /**
+   * 导入JSON文件模板
+   * 只需要导入顶级块，子块会自动导入
+   * */
+  async function importTemplate() {
+    if(!$activeFile||!$activeFile.name.endsWith('.bly')){
+      toast.warning($t('toolbar.fileTypeError'));
+      return;
+    }
+    try {
+      // 创建隐藏的input元素触发文件选择
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json';
+
+      // 等待用户选择文件
+      const file = await new Promise((resolve) => {
+        input.onchange = (e) => resolve(e.target.files[0]);
+        input.click();
+      });
+
+      if (!file) {
+        toast.warning($t('toolbar.noFileSelected'));
+        return;
+      }
+
+      // 读取文件内容
+      const contents = await file.text();
+
+      // 导入到Blockly
+      const blocklyFrame = document.querySelector('iframe[src*="/blockly/"]');
+      if (blocklyFrame?.contentWindow?.Blockly?.Workspace) {
+        const Blockly = blocklyFrame.contentWindow.Blockly;
+        const mainWorkspace = Blockly.getMainWorkspace();
+          const topLevelBlocks = blocklyActions.switchJsonToBlocks(contents);
+          let blockCount = 0;
+          // 修复：只处理顶级块
+          for (let i = 0; i < topLevelBlocks.length; i++) {
+            const block = topLevelBlocks[i];
+
+            console.log('正在处理块:', block.type);
+            try {
+              const state = Blockly.serialization.blocks.save(block);
+              Blockly.serialization.blocks.append(state, mainWorkspace);
+              blockCount++;
+            } catch (e) {
+              console.error('处理块时发生错误:', e);
+            }
+          }
+
+
+          // 强制重绘工作区
+          mainWorkspace.render();
+
+          // 添加计数到提示信息
+          toast.success($t('toolbar.templateMergedSuccess', { count: blockCount }));
+      }
+    } catch (error) {
+      console.error('导入JSON失败:', error);
+      const errorMsg = error instanceof SyntaxError
+              ? $t('toolbar.invalidJsonFormat')
+              : error.message;
+      toast.error($t('toolbar.importError') + ': ' + errorMsg);
     }
   }
 
