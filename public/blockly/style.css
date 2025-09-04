@@ -98,42 +98,24 @@ body {
 /* 拖拽手柄 */
 .resize-handle {
   position: absolute;
-  left: -5px;
+  left: -2px;
   top: 0;
   bottom: 0;
-  width: 10px;
-  background: transparent;
+  width: 4px;
   cursor: col-resize;
+  background: transparent;
+  border: none;
   z-index: 10;
   transition: background-color 0.2s ease;
 }
 
-.resize-handle::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: rgba(0, 0, 0, 0.1);
-  transform: translateX(-50%);
-  transition: all 0.2s ease;
-}
-
-.resize-handle:hover::before {
-  width: 3px;
-  background: #2196f3;
-  box-shadow: 0 0 0 1px rgba(33, 150, 243, 0.2);
+.resize-handle:hover,
+.resize-handle.resizing {
+  background: #007acc;
 }
 
 .resize-handle.resizing {
-  background: rgba(33, 150, 243, 0.1);
-}
-
-.resize-handle.resizing::before {
-  width: 3px;
-  background: #2196f3;
-  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.3);
+  box-shadow: 0 0 0 1px #007acc;
 }
 
 #codeEditor {
@@ -191,20 +173,11 @@ button::-moz-focus-inner {
 }
 
 /* 暗色主题拖拽手柄 */
-.dark-theme .resize-handle::before {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.dark-theme .resize-handle:hover::before {
+.dark-theme .resize-handle:hover,
+.dark-theme .resize-handle.resizing {
   background: #64b5f6;
-  box-shadow: 0 0 0 1px rgba(100, 181, 246, 0.2);
 }
 
 .dark-theme .resize-handle.resizing {
-  background: rgba(100, 181, 246, 0.1);
-}
-
-.dark-theme .resize-handle.resizing::before {
-  background: #64b5f6;
-  box-shadow: 0 0 0 2px rgba(100, 181, 246, 0.3);
+  box-shadow: 0 0 0 1px #64b5f6;
 }

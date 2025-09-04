@@ -34,18 +34,26 @@
   setContext('activeFile', activeFile);
   setContext('fileTree', fileTree);
   setContext('openSettings', openSettings);
-  
+
   // 终端面板引用
   let terminalPanel;
-  
+
   // 暴露终端API给子组件
   const terminalAPI = {
-    showTerminal: () => { if (terminalPanel) terminalPanel.visible = true; },
-    hideTerminal: () => { if (terminalPanel) terminalPanel.visible = false; },
-    toggleTerminal: () => { if (terminalPanel) terminalPanel.visible = !terminalPanel.visible; },
-    addResult: (filePath, result) => { if (terminalPanel) terminalPanel.addResult(filePath, result); }
+    showTerminal: () => {
+      if (terminalPanel) terminalPanel.visible = true;
+    },
+    hideTerminal: () => {
+      if (terminalPanel) terminalPanel.visible = false;
+    },
+    toggleTerminal: () => {
+      if (terminalPanel) terminalPanel.visible = !terminalPanel.visible;
+    },
+    addResult: (filePath, result) => {
+      if (terminalPanel) terminalPanel.addResult(filePath, result);
+    },
   };
-  
+
   setContext('terminalAPI', terminalAPI);
 
   // 用于存储工具栏关闭菜单的函数
@@ -204,7 +212,11 @@
     <Sidebar sidebarVisible={$sidebarVisible} {toggleSidebar} />
 
     <div class="editor-area">
-      <EditorArea />
+      <div class="editor-host">
+        <EditorArea />
+      </div>
+      <!-- 终端面板放置在编辑器区域下方 -->
+      <TerminalPanel bind:this={terminalPanel} />
     </div>
   </div>
 
@@ -231,5 +243,11 @@
 <!-- Toast通知容器 -->
 <ToastContainer />
 
-<!-- 终端面板 -->
-<TerminalPanel bind:this={terminalPanel} />
+<style>
+  .editor-host {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+</style>
