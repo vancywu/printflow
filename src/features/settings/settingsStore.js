@@ -59,8 +59,7 @@ export const settings = writable({
     interpreterType: 'local',
     pythonPath: '',
     condaPath: '',
-    condaEnv: 'base',
-    autoDetect: true
+    condaEnv: 'base'
   }
 });
 
@@ -157,8 +156,7 @@ export const settingsActions = {
         interpreterType: 'local',
         pythonPath: '',
         condaPath: '',
-        condaEnv: 'base',
-        autoDetect: true
+        condaEnv: 'base'
       }
     };
 

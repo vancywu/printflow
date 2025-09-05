@@ -101,10 +101,14 @@ async function executeCodeWithSelectedInterpreter(code, interpreterSettings) {
           });
         } else {
           // 合并标准输出和错误输出
-          const errorOutput = stderr ? `标准输出: ${stdout}\n错误输出: ${stderr}` : stdout;
+          const stdoutTrimmed = (stdout || '').trim();
+          const stderrTrimmed = (stderr || '').trim();
+          const errorOutput = stdoutTrimmed
+            ? (stderrTrimmed ? `${stdoutTrimmed}\n${stderrTrimmed}` : stdoutTrimmed)
+            : stderrTrimmed;
           resolve({
             success: false,
-            output: stdout,
+            output: stdoutTrimmed,
             error: errorOutput
           });
         }
@@ -153,28 +157,13 @@ function buildCommand(tempFilePath, interpreterSettings) {
   const pythonPath = interpreterSettings.pythonPath || '';
   const condaPath = interpreterSettings.condaPath || '';
   const condaEnv = interpreterSettings.condaEnv || 'base';
-  const autoDetect = interpreterSettings.autoDetect !== undefined ? interpreterSettings.autoDetect : true;
 
   // 判断是否为Windows系统
   const isWindows = os.platform() === 'win32';
 
-  if (autoDetect || interpreterType === 'local') {
-    // 使用本地Python解释器
-    if (pythonPath) {
-      // 如果指定了Python路径，使用它
-      return [pythonPath, tempFilePath];
-    } else {
-      // 否则使用系统默认Python
-      if (isWindows) {
-        return ['python', tempFilePath];
-      } else {
-        return ['python3', tempFilePath];
-      }
-    }
-  } else if (interpreterType === 'conda') {
+  if (interpreterType === 'conda') {
     // 使用Conda环境
     const condaExe = condaPath || (isWindows ? 'conda.exe' : 'conda');
-
     if (isWindows) {
       // Windows系统下的Conda命令格式
       return ['cmd', '/c', condaExe, 'run', '-n', condaEnv, 'python', tempFilePath];
@@ -182,14 +171,15 @@ function buildCommand(tempFilePath, interpreterSettings) {
       // 非Windows系统下的Conda命令格式
       return ['bash', '-c', `${condaExe} run -n ${condaEnv} python ${tempFilePath}`];
     }
-  } else {
-    // 默认使用系统Python
-    if (isWindows) {
-      return ['python', tempFilePath];
-    } else {
-      return ['python3', tempFilePath];
-    }
   }
+
+  // 使用本地Python解释器
+  if (pythonPath) {
+    return [pythonPath, tempFilePath];
+  }
+
+  // 未指定路径，使用系统默认Python
+  return [isWindows ? 'python' : 'python3', tempFilePath];
 }
 
 // 启动服务器

@@ -22,14 +22,16 @@ class PythonRunner {
 
       // 获取当前解释器设置
       const currentSettings = get(settings);
-      // 确保interpreterSettings是一个对象，包含所有必要的默认值
-      const interpreterSettings = Object.assign({
-        autoDetect: true,
-        interpreterType: 'local',
-        pythonPath: '',
-        condaPath: '',
-        condaEnv: 'base'
-      }, currentSettings.interpreter || {});
+      // 组装解释器设置
+      const interpreterSettings = Object.assign(
+        {
+          interpreterType: 'local',
+          pythonPath: '',
+          condaPath: '',
+          condaEnv: 'base',
+        },
+        currentSettings.interpreter || {},
+      );
 
       // 调用API执行代码，并传递解释器设置
       const result = await this.executeViaApi(code, interpreterSettings);

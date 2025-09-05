@@ -55,12 +55,5 @@ export const interpreterCategory = {
       default: 'base',
       placeholder: '例如: base 或 myenv'
     },
-    {
-      key: 'autoDetect',
-      get name() { return '自动检测'; },
-      get description() { return '尝试自动检测系统中的Python和Conda环境'; },
-      type: 'checkbox',
-      default: true
-    }
   ]
 };
