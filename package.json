@@ -17,8 +17,7 @@
     "build": "vite build && node scripts/obfuscate-blockly.cjs",
     "preview": "vite preview",
     "server": "node server/app.js",
-    "server:dev": "nodemon server/app.js",
-    "test:api": "node server/test-api.js"
+    "server:dev": "nodemon server/app.js"
   },
   "dependencies": {
     "@blockly/theme-dark": "^8.0.1",

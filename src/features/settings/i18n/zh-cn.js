@@ -591,15 +591,15 @@ export const zhCN = {
     fileTypeError: '文件类型错误',
     crossFrameError: '跨窗口调用失败',
     blocklyNotReady: 'Blockly 未准备就绪',
-    templateExportedSuccess: 'Json模板导出成功',
+    templateExportedSuccess: '工作区Json文件导出成功',
     exportError: '导出失败',
     noFileSelected: '未选择文件',
     templateMergedSuccess: 'Json模板导入成功',
     invalidJsonFormat: 'Json格式错误',
     importError: '导入失败',
-    saveAsPython: '保存为Python文件',
-    saveAsJSON: '保存为Json模板文件',
-    importTemplate: '导入Json模板',
+    saveAsPython: '导出Python代码',
+    saveAsJSON: '导出工作区Json文件',
+    importTemplate: '导入工作区Json文件',
   },
 
   // 状态栏
@@ -679,7 +679,7 @@ export const zhCN = {
   sidebar: {
     explorer: '资源管理器',
     search: '搜索',
-    git: 'Git',
+    git: '版本控制',
     debug: '运行和调试',
     extensions: '扩展',
     settings: '设置',

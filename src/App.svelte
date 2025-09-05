@@ -1,5 +1,6 @@
 <script>
   import { setContext, onMount, onDestroy } from 'svelte';
+  import { tick } from 'svelte';
   import Toolbar from './components/pane/Toolbar.svelte';
   import Sidebar from './components/pane/Sidebar.svelte';
   import EditorArea from './components/pane/EditorArea.svelte';
@@ -37,19 +38,22 @@
 
   // 终端面板引用
   let terminalPanel;
+  let terminalVisible = false;
 
   // 暴露终端API给子组件
   const terminalAPI = {
     showTerminal: () => {
-      if (terminalPanel) terminalPanel.visible = true;
+      terminalVisible = true;
     },
     hideTerminal: () => {
-      if (terminalPanel) terminalPanel.visible = false;
+      terminalVisible = false;
     },
     toggleTerminal: () => {
-      if (terminalPanel) terminalPanel.visible = !terminalPanel.visible;
+      terminalVisible = !terminalVisible;
     },
-    addResult: (filePath, result) => {
+    addResult: async (filePath, result) => {
+      terminalVisible = true;
+      await tick();
       if (terminalPanel) terminalPanel.addResult(filePath, result);
     },
   };
@@ -216,7 +220,11 @@
         <EditorArea />
       </div>
       <!-- 终端面板放置在编辑器区域下方 -->
-      <TerminalPanel bind:this={terminalPanel} />
+      <TerminalPanel
+        bind:this={terminalPanel}
+        bind:visible={terminalVisible}
+        on:show={() => (terminalVisible = true)}
+      />
     </div>
   </div>
 

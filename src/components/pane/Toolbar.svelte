@@ -1,7 +1,6 @@
 <!-- 工具栏组件 -->
 <script>
   import {
-    File,
     Save,
     Plus,
     Play,
@@ -11,11 +10,14 @@
     FolderPlus,
     FolderOpen,
     FolderX,
+    FileCode,
+    Braces,
+    Upload,
   } from 'lucide-svelte';
   import { getContext, onMount, onDestroy } from 'svelte';
   import { toast } from '../../core/stores/toast.js';
   import { t } from '../../features/settings/i18n/index.js';
-  
+
   // 获取终端API
   const terminalAPI = getContext('terminalAPI');
 
@@ -97,27 +99,6 @@
           action: saveFile,
           shortcut: 'Ctrl+S',
         },
-        {
-          label: $t('toolbar.saveAsPython'),
-          icon: Save,
-          action: saveAsPython,
-          //快捷键设置待定#TODO
-          //shortcut: 'Ctrl+Shift+S',
-        },
-        {
-          label: $t('toolbar.saveAsJSON'),
-          icon: Save,
-          action: saveAsJSON,
-          //快捷键设置待定#TODO
-          //shortcut: 'Ctrl+Shift+S',
-        },
-              {
-            label: $t('toolbar.importTemplate'),
-            icon: Save,
-            action: importTemplate,
-            //快捷键设置待定#TODO
-            //shortcut: 'Ctrl+Shift+S',
-          },
       ],
     },
     {
@@ -129,6 +110,27 @@
           icon: Play,
           action: runCode,
           shortcut: 'F5',
+        },
+        {
+          label: $t('toolbar.saveAsPython'),
+          icon: FileCode,
+          action: saveAsPython,
+          //快捷键设置待定#TODO
+          //shortcut: 'Ctrl+Shift+S',
+        },
+        {
+          label: $t('toolbar.saveAsJSON'),
+          icon: Braces,
+          action: saveAsJSON,
+          //快捷键设置待定#TODO
+          //shortcut: 'Ctrl+Shift+S',
+        },
+        {
+          label: $t('toolbar.importTemplate'),
+          icon: Upload,
+          action: importTemplate,
+          //快捷键设置待定#TODO
+          //shortcut: 'Ctrl+Shift+S',
         },
       ],
     },
@@ -194,6 +196,20 @@
       action();
     }
     closeAllMenus();
+  }
+
+  /**
+   * 获取Blockly iframe的window对象
+   * @returns {(Window & typeof globalThis & { BlocklyCodeAPI?: any, Blockly?: any }) | null}
+   */
+  function getBlocklyFrameWindow() {
+    const frame = document.querySelector('iframe[src*="/blockly/"]');
+    if (frame && frame instanceof HTMLIFrameElement) {
+      return /** @type {Window & typeof globalThis & { BlocklyCodeAPI?: any, Blockly?: any }} */ (
+        frame.contentWindow
+      );
+    }
+    return null;
   }
 
   async function newProject() {
@@ -322,12 +338,15 @@
    * */
   async function saveAsPython() {
     //验证当前是否打开文件
-    if (!$activeFile||$activeFile.content.length===0) {
+    if (!$activeFile || $activeFile.content.length === 0) {
       toast.warning($t('toolbar.noFileToSave'));
       return;
     }
     //验证文件类型
-    if(!$activeFile.name.endsWith('.py')&&!$activeFile.name.endsWith('.bly')){
+    if (
+      !$activeFile.name.endsWith('.py') &&
+      !$activeFile.name.endsWith('.bly')
+    ) {
       toast.warning($t('toolbar.fileTypeError'));
       return;
     }
@@ -342,21 +361,21 @@
       a.download = $activeFile.name;
       a.click();
       URL.revokeObjectURL(url);
-    }else if($activeFile.name.endsWith('bly')){
+    } else if ($activeFile.name.endsWith('.bly')) {
       try {
         // 添加iframe存在性检查
-        const blocklyFrame = document.querySelector('iframe[src*="/blockly/"]');
-        if (!blocklyFrame || !blocklyFrame.contentWindow?.BlocklyCodeAPI) {
+        const blocklyWin = getBlocklyFrameWindow();
+        if (!blocklyWin || !blocklyWin.BlocklyCodeAPI) {
           toast.warning($t('toolbar.blocklyNotReady'));
           console.error('Blockly frame状态:', {
-            frameExists: !!blocklyFrame,
-            APIExists: blocklyFrame?.contentWindow?.BlocklyCodeAPI
+            frameExists: !!blocklyWin,
+            APIExists: blocklyWin?.BlocklyCodeAPI,
           });
           return;
         }
 
         // 通过iframe的contentWindow访问
-        const fileContent = await blocklyFrame.contentWindow.BlocklyCodeAPI.getPythonCode();
+        const fileContent = await blocklyWin.BlocklyCodeAPI.getPythonCode();
         const blob = new Blob([fileContent], { type: 'text/plain' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -368,7 +387,6 @@
         toast.error($t('toolbar.crossFrameError'));
       }
     }
-
   }
 
   /**
@@ -380,29 +398,23 @@
       toast.warning($t('toolbar.noFileToSave'));
       return;
     }
-    if(!$activeFile.name.endsWith('.bly')){
+    if (!$activeFile.name.endsWith('.bly')) {
       toast.warning($t('toolbar.fileTypeError'));
       return;
     }
 
     try {
-      const blocklyFrame = document.querySelector('iframe[src*="/blockly/"]');
-      if (!blocklyFrame?.contentWindow?.Blockly?.Workspace) {
+      const blocklyWin = getBlocklyFrameWindow();
+      if (!blocklyWin?.Blockly?.Workspace) {
         toast.warning($t('toolbar.blocklyNotReady'));
         return;
       }
-      const Blockly = blocklyFrame.contentWindow.Blockly;
+      const Blockly = blocklyWin.Blockly;
       const workspace = Blockly.getMainWorkspace();
 
       // 获取当前工作区的所有块
       const blocks = workspace.getAllBlocks(false);
       const topLevelBlocks = blocks.filter(block => !block.getParent());
-      //把非顶级块去掉
-      topLevelBlocks.forEach(block => {
-        if (!block) {
-          block.dispose();
-        }
-      });
       const workspaceData = blocklyActions.switchBlocksToJson(topLevelBlocks);
 
       // 创建下载
@@ -427,7 +439,7 @@
    * 只需要导入顶级块，子块会自动导入
    * */
   async function importTemplate() {
-    if(!$activeFile||!$activeFile.name.endsWith('.bly')){
+    if (!$activeFile || !$activeFile.name.endsWith('.bly')) {
       toast.warning($t('toolbar.fileTypeError'));
       return;
     }
@@ -438,8 +450,11 @@
       input.accept = '.json';
 
       // 等待用户选择文件
-      const file = await new Promise((resolve) => {
-        input.onchange = (e) => resolve(e.target.files[0]);
+      const file = await new Promise(resolve => {
+        input.onchange = e => {
+          const target = /** @type {HTMLInputElement} */ (e.target);
+          resolve(target?.files && target.files[0] ? target.files[0] : null);
+        };
         input.click();
       });
 
@@ -452,38 +467,40 @@
       const contents = await file.text();
 
       // 导入到Blockly
-      const blocklyFrame = document.querySelector('iframe[src*="/blockly/"]');
-      if (blocklyFrame?.contentWindow?.Blockly?.Workspace) {
-        const Blockly = blocklyFrame.contentWindow.Blockly;
+      const blocklyWin = getBlocklyFrameWindow();
+      if (blocklyWin?.Blockly?.Workspace) {
+        const Blockly = blocklyWin.Blockly;
         const mainWorkspace = Blockly.getMainWorkspace();
-          const topLevelBlocks = blocklyActions.switchJsonToBlocks(contents);
-          let blockCount = 0;
-          // 修复：只处理顶级块
-          for (let i = 0; i < topLevelBlocks.length; i++) {
-            const block = topLevelBlocks[i];
+        const topLevelBlocks = blocklyActions.switchJsonToBlocks(contents);
+        let blockCount = 0;
+        // 修复：只处理顶级块
+        for (let i = 0; i < topLevelBlocks.length; i++) {
+          const block = topLevelBlocks[i];
 
-            console.log('正在处理块:', block.type);
-            try {
-              const state = Blockly.serialization.blocks.save(block);
-              Blockly.serialization.blocks.append(state, mainWorkspace);
-              blockCount++;
-            } catch (e) {
-              console.error('处理块时发生错误:', e);
-            }
+          console.log('正在处理块:', block.type);
+          try {
+            const state = Blockly.serialization.blocks.save(block);
+            Blockly.serialization.blocks.append(state, mainWorkspace);
+            blockCount++;
+          } catch (e) {
+            console.error('处理块时发生错误:', e);
           }
+        }
 
+        // 强制重绘工作区
+        mainWorkspace.render();
 
-          // 强制重绘工作区
-          mainWorkspace.render();
-
-          // 添加计数到提示信息
-          toast.success($t('toolbar.templateMergedSuccess', { count: blockCount }));
+        // 添加计数到提示信息
+        toast.success(
+          $t('toolbar.templateMergedSuccess', { count: blockCount }),
+        );
       }
     } catch (error) {
       console.error('导入JSON失败:', error);
-      const errorMsg = error instanceof SyntaxError
-              ? $t('toolbar.invalidJsonFormat')
-              : error.message;
+      const errorMsg =
+        error instanceof SyntaxError
+          ? $t('toolbar.invalidJsonFormat')
+          : error.message;
       toast.error($t('toolbar.importError') + ': ' + errorMsg);
     }
   }
@@ -692,7 +709,7 @@
         try {
           // 获取Python代码
           const pythonCode = await new Promise((resolve, reject) => {
-            const handleMessage = (event) => {
+            const handleMessage = event => {
               if (event.data?.type === 'python-code-data') {
                 window.removeEventListener('message', handleMessage);
                 const { success, code, error } = event.data.data;
@@ -706,9 +723,12 @@
             window.addEventListener('message', handleMessage);
 
             // 发送获取代码请求
-            editor.instance.contentWindow.postMessage({
-              type: 'get-python-code'
-            }, '*');
+            editor.instance.contentWindow.postMessage(
+              {
+                type: 'get-python-code',
+              },
+              '*',
+            );
 
             // 设置超时
             setTimeout(() => {
@@ -718,13 +738,15 @@
           });
 
           // 执行Python代码
-          const { pythonRunner } = await import('../../core/services/pythonRunner.js');
+          const { pythonRunner } = await import(
+            '../../core/services/pythonRunner.js'
+          );
           const result = await pythonRunner.runCode(pythonCode);
-          
+
           // 使用终端面板显示结果
           const filePath = $activeFile.path || $activeFile.name;
           terminalAPI.addResult(filePath, result);
-          
+
           if (result.error) {
             toast.error(result.error);
           } else if (result.output) {
@@ -736,13 +758,15 @@
         }
       } else if (fileName.endsWith('.py')) {
         try {
-          const { pythonRunner } = await import('../../core/services/pythonRunner.js');
+          const { pythonRunner } = await import(
+            '../../core/services/pythonRunner.js'
+          );
           const result = await pythonRunner.runCode($activeFile.content);
-          
+
           // 使用终端面板显示结果
           const filePath = $activeFile.path || $activeFile.name;
           terminalAPI.addResult(filePath, result);
-          
+
           if (result.error) {
             toast.error(result.error);
           } else if (result.output) {
@@ -761,13 +785,16 @@
             const filePath = $activeFile.path || $activeFile.name;
             terminalAPI.addResult(filePath, {
               success: true,
-              output: typeof executionResult === 'undefined' ? '代码执行成功，无输出' : String(executionResult)
+              output:
+                typeof executionResult === 'undefined'
+                  ? '代码执行成功，无输出'
+                  : String(executionResult),
             });
           } catch (error) {
             const filePath = $activeFile.path || $activeFile.name;
             terminalAPI.addResult(filePath, {
               success: false,
-              error: error.message
+              error: error.message,
             });
             throw error;
           }

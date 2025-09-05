@@ -19,7 +19,7 @@ class PythonRunner {
     try {
       // 在控制台显示要执行的代码
       console.log('执行Python代码:', code);
-      
+
       // 获取当前解释器设置
       const currentSettings = get(settings);
       // 确保interpreterSettings是一个对象，包含所有必要的默认值
@@ -30,10 +30,10 @@ class PythonRunner {
         condaPath: '',
         condaEnv: 'base'
       }, currentSettings.interpreter || {});
-      
+
       // 调用API执行代码，并传递解释器设置
       const result = await this.executeViaApi(code, interpreterSettings);
-      
+
       return result;
     } catch (error) {
       console.error('执行Python代码失败:', error);
@@ -41,41 +41,6 @@ class PythonRunner {
         success: false,
         output: '',
         error: error.message
-      };
-    }
-  }
-
-  /**
-   * 模拟执行Python代码(临时实现)
-   * @param {string} code 
-   * @returns {{success: boolean, output: string, error?: string}}
-   */
-  mockExecutePython(code) {
-    // 简单的结果模拟
-    try {
-      if (code.includes('print')) {
-        // 提取print语句中的内容
-        const match = code.match(/print\((.*?)\)/);
-        if (match) {
-          let output = match[1].trim();
-          // 去掉引号
-          output = output.replace(/^['"](.*)['"]$/, '$1');
-          return {
-            success: true,
-            output: output
-          };
-        }
-      }
-      
-      return {
-        success: true,
-        output: '代码执行成功，无输出'
-      };
-    } catch (error) {
-      return {
-        success: false,
-        output: '',
-        error: '执行失败: ' + error.message
       };
     }
   }
@@ -93,9 +58,9 @@ class PythonRunner {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ 
-          code, 
-          interpreterSettings 
+        body: JSON.stringify({
+          code,
+          interpreterSettings
         })
       });
 

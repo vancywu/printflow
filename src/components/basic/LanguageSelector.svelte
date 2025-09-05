@@ -78,6 +78,10 @@
     display: inline-block;
   }
 
+  .language-selector:hover {
+    background: rgba(255, 255, 255, 0.15);
+  }
+
   .selector-button {
     display: flex;
     align-items: center;

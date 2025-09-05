@@ -1,7 +1,9 @@
 <script>
-  import { onMount, onDestroy } from 'svelte';
+  import { onMount, onDestroy, createEventDispatcher } from 'svelte';
   import { X, RotateCcw, Terminal } from 'lucide-svelte';
   import { activeFile } from '../../core/stores/index.js';
+
+  const dispatch = createEventDispatcher();
 
   // 属性
   export let visible = false;
@@ -55,7 +57,7 @@
     }
 
     // 自动显示面板
-    visible = true;
+    dispatch('show');
   }
 
   // 清除历史记录
