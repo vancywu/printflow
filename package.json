@@ -20,13 +20,11 @@
     "server:dev": "nodemon server/app.js"
   },
   "dependencies": {
-    "@blockly/theme-dark": "^8.0.1",
     "@monaco-editor/loader": "^1.5.0",
-    "blockly": "^12.2.0",
-    "lucide-svelte": "^0.539.0",
-    "monaco-editor": "^0.52.2",
     "cors": "^2.8.5",
     "express": "^4.21.2",
+    "helmet": "^8.1.0",
+    "lucide-svelte": "^0.539.0",
     "uuid": "^11.0.3"
   },
   "devDependencies": {

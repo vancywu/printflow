@@ -419,9 +419,12 @@ export const en = {
     workspaceSaveWarning: 'Please ensure your work is saved, reloading will clear unsaved changes',
     directReload: 'Direct Reload',
     saveAndReload: 'Save and Reload',
+    refresh: 'Refresh',
+    saveAndRefresh: 'Save and Refresh',
     // Language change reload
     languageChanged: 'Language Changed',
     reloadNeeded: 'Editors need to be rebuilt to apply the new language',
+    browserRefreshNotice: 'Some changes take effect after refreshing the browser',
     // Combined reload
     settingsChanged: 'Settings Changed',
   },
@@ -549,8 +552,8 @@ export const en = {
     run: 'Run',
     debug: 'Debug',
     stop: 'Stop',
+    runPanel: 'Run Panel',
 
-    // Additional toolbar features
     about: 'BlocklyIDE v1.0\nA lightweight code editor based on Svelte',
     aboutTitle: 'BlocklyIDE - Click to view about information',
     newProject: 'New Project',
@@ -589,6 +592,18 @@ export const en = {
     unknownEditorType: 'Unknown editor type, using existing file content',
     saveError: 'Save failed',
     executionResult: 'Execution result',
+    fileTypeError: 'File type error',
+    crossFrameError: 'Cross-window call failed',
+    blocklyNotReady: 'Blockly not ready',
+    templateExportedSuccess: 'Workspace Json file exported successfully',
+    exportError: 'Export failed',
+    noFileSelected: 'No file selected',
+    templateMergedSuccess: 'Json template imported successfully',
+    invalidJsonFormat: 'Json format error',
+    importError: 'Import failed',
+    saveAsPython: 'Export Python code',
+    saveAsJSON: 'Export workspace Json file',
+    importTemplate: 'Import workspace Json file',
   },
 
   // Status bar
@@ -728,6 +743,11 @@ export const en = {
     lazyDirectory: 'lazy loading directory',
   },
 
+
+  // terminal panel
+  terminalPanel: {
+    title: 'Terminal Panel',
+  },
 
 
   // Language Selector

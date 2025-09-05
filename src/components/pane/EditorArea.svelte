@@ -12,6 +12,8 @@
   import { currentLanguage } from '../../core/stores/language.js';
   import { settings } from '../../features/settings/settingsStore.js';
   import { editorManager } from '../../core/services/editorManager.js';
+  import { autoSaveService } from '../../core/services/autoSaveService.js';
+  import { beforeUnloadService } from '../../core/services/beforeUnloadService.js';
   import { t } from '../../features/settings/i18n/index.js';
 
   // 编辑器容器元素
@@ -61,6 +63,16 @@
   // 监听设置变化，更新所有代码编辑器的配置
   $: if ($settings) {
     updateAllCodeEditorSettings();
+    // 自动保存开关/延迟变化后，更新已打开编辑器的自动保存状态
+    // 重新注册所有已打开文件的自动保存（不销毁实例）
+    try {
+      editorManager.editors.forEach(editor => {
+        if (editor && editor.file && typeof editor.save === 'function') {
+          // 重新注册（服务内部会根据当前设置启用/停用）
+          autoSaveService.enableAutoSave(editor.file.id, editor.save);
+        }
+      });
+    } catch {}
   }
 
   // 监听侧边栏宽度变化，触发编辑器重新布局
@@ -245,31 +257,48 @@
   // 组件挂载时的初始化
   onMount(() => {
     console.log('EditorArea 挂载完成');
+    // 启用设置的自动保存
+    autoSaveService.enableSettingsAutoSave();
+    // 初始化关闭前确认服务
+    beforeUnloadService.initialize();
   });
 
   // 组件销毁时的清理
   onDestroy(() => {
     console.log('EditorArea 销毁，清理所有编辑器');
     editorManager.destroyAllEditors();
+    // 清理自动保存服务
+    autoSaveService.cleanupAll();
+    // 销毁关闭前确认服务
+    beforeUnloadService.destroy();
   });
 
   // 文件操作函数
-  function closeFile(file) {
-    // 在关闭文件前销毁对应的编辑器
-    if (file) {
-      const editorTypes = [
-        editorManager.EDITOR_TYPES.CODE,
-        editorManager.EDITOR_TYPES.BLOCKLY,
-        editorManager.EDITOR_TYPES.SETTINGS,
-      ];
+  async function closeFile(file) {
+    if (!file) return;
 
-      editorTypes.forEach(type => {
-        const editorKey = `${file.id}_${type}`;
-        if (editorManager.editors.has(editorKey)) {
-          editorManager.destroyEditor(file, type);
-        }
-      });
+    // 检查文件是否有未保存的更改
+    if (file.modified) {
+      const shouldProceed =
+        await beforeUnloadService.checkBeforeAction('关闭文件');
+      if (!shouldProceed) {
+        return; // 用户取消了关闭操作
+      }
     }
+
+    // 在关闭文件前销毁对应的编辑器
+    const editorTypes = [
+      editorManager.EDITOR_TYPES.CODE,
+      editorManager.EDITOR_TYPES.BLOCKLY,
+      editorManager.EDITOR_TYPES.SETTINGS,
+    ];
+
+    editorTypes.forEach(type => {
+      const editorKey = `${file.id}_${type}`;
+      if (editorManager.editors.has(editorKey)) {
+        editorManager.destroyEditor(file, type);
+      }
+    });
 
     fileActions.closeFile(file);
   }
@@ -312,11 +341,14 @@
           }
         }}
       >
+        {#if file.modified}
+          <div class="unsaved-indicator"></div>
+        {/if}
         <svelte:component this={getFileIcon(file)} size={14} />
         <span>{file.name}</span>
         <button
           class="tab-close"
-          on:click|stopPropagation={() => closeFile(file)}
+          on:click|stopPropagation={async () => await closeFile(file)}
           title="关闭"
         >
           <X size={12} />
@@ -381,6 +413,15 @@
     border-right: 1px solid var(--theme-border);
     min-width: 0;
     flex-shrink: 0;
+  }
+
+  .unsaved-indicator {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--theme-accent);
+    flex-shrink: 0;
+    margin-right: 2px;
   }
 
   .tab:hover {
@@ -466,6 +507,7 @@
     align-items: center;
     justify-content: center;
     z-index: 1000;
+    -webkit-backdrop-filter: blur(2px);
     backdrop-filter: blur(2px);
   }
 

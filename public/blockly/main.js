@@ -1,6 +1,7 @@
 let workspace;
 let monacoEditor;
 let isSidebarVisible = true;
+let suppressChangeEvents = false; // 在程序化加载时抑制变更事件
 
 // 拖拽相关状态
 let isResizing = false;
@@ -76,10 +77,25 @@ async function initWorkspace() {
 
   // 变更通知父页面，同时更新Python代码
   workspace.addChangeListener((event) => {
-    if (event.type !== Blockly.Events.FINISHED_LOADING) {
-      window.parent.postMessage({ type: 'blockly-change' }, '*');
-      updatePythonCode();
+    // 程序化加载完成信号，解除抑制
+    if (event && event.type === Blockly.Events.FINISHED_LOADING) {
+      suppressChangeEvents = false;
+      return;
     }
+
+    // 抑制程序化加载阶段的事件
+    if (suppressChangeEvents) {
+      return;
+    }
+
+    // 忽略纯UI事件（选择、滚动、点击等），仅对数据变更响应
+    if (event && (event.isUiEvent || event.isUi)) {
+      return;
+    }
+
+    // 通知父页面发生变化（用于自动保存与未保存指示器）
+    window.parent.postMessage({ type: 'blockly-change' }, '*');
+    updatePythonCode();
   });
 
   // 注入完成后，立即进行一次尺寸与布局刷新，避免初始错位
@@ -112,6 +128,8 @@ window.addEventListener('message', (event) => {
   // 加载blocks数据
   if (type === 'load-blocks' && workspace && data?.blocks) {
     try {
+      // 抑制程序化加载产生的事件
+      suppressChangeEvents = true;
       // 清除当前工作区
       workspace.clear();
 
@@ -170,6 +188,8 @@ window.addEventListener('message', (event) => {
   if (type === 'load-bly-data' && workspace && data?.blyData) {
     try {
       if (validateBlyFile(data.blyData)) {
+        // 抑制程序化加载产生的事件
+        suppressChangeEvents = true;
         workspace.clear();
         Blockly.serialization.workspaces.load(data.blyData.workspace, workspace);
         workspace.cleanUp();
@@ -318,11 +338,22 @@ function initMonacoEditor() {
   const loaderScript = document.createElement('script');
   loaderScript.src = 'libs/monaco-editor/vs/loader.js';
   loaderScript.onload = function () {
-    // 禁用 Worker
+    // 配置 Monaco Environment - 返回空对象避免 AMD 加载问题
     window.MonacoEnvironment = {
       getWorker: function () {
-        return null;
-      }
+        return new Promise((resolve) => {
+          resolve({
+            postMessage: () => { },
+            addEventListener: () => { },
+            removeEventListener: () => { },
+            dispatchEvent: () => false,
+            terminate: () => { },
+            onerror: null,
+            onmessage: null,
+            onmessageerror: null,
+          });
+        });
+      },
     };
 
     // 配置Monaco Editor

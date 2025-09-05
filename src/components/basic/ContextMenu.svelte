@@ -124,6 +124,7 @@
     padding: 4px 0;
     z-index: 9999;
     font-size: 13px;
+    -webkit-user-select: none;
     user-select: none;
   }
 

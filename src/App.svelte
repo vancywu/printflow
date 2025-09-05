@@ -7,7 +7,7 @@
   import StatusBar from './components/pane/StatusBar.svelte';
   import Modal from './components/basic/Modal.svelte';
   import ToastContainer from './components/pane/ToastContainer.svelte';
-  import TerminalPanel from './components/pane/TerminalPanel.svelte';
+  import TerminalPanel from './components/panels/TerminalPanel.svelte';
 
   // 导入新的状态管理
   import {

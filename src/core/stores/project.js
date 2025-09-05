@@ -254,6 +254,16 @@ export const projectActions = {
    * 关闭当前项目
    */
   async closeProject() {
+    // 先关闭所有已打开的编辑文件
+    try {
+      const { openFiles, fileActions } = await import('./files.js');
+      let currentOpenFiles = [];
+      openFiles.subscribe(v => { currentOpenFiles = v || []; })();
+      for (const f of currentOpenFiles) {
+        try { fileActions.closeFile(f); } catch { }
+      }
+    } catch { }
+
     projectRoot.set(null);
     projectPath.set('');
     projectTree.set([]);

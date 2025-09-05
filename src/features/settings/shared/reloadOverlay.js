@@ -22,6 +22,7 @@ function addReloadStyles() {
       align-items: center; 
       justify-content: center; 
       z-index: 1000; 
+      -webkit-backdrop-filter: blur(4px); 
       backdrop-filter: blur(4px); 
     }
     .reload-modal { 

@@ -960,6 +960,7 @@
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
       sans-serif;
     font-size: 13px;
+    -webkit-user-select: none;
     user-select: none;
     position: relative;
     z-index: 1000;

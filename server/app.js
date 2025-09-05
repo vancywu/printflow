@@ -5,12 +5,14 @@ import path from 'path';
 import { spawn } from 'child_process';
 import os from 'os';
 import { v4 as uuidv4 } from 'uuid';
+import helmet from 'helmet';
 
 const app = express();
 
 // 中间件
 app.use(cors()); // 允许跨域请求
 app.use(express.json());
+app.use(helmet()); // 安全响应头
 
 // API路由：执行Python代码
 app.post('/api/python/run', async (req, res) => {

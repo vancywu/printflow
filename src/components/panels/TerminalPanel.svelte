@@ -2,6 +2,7 @@
   import { onMount, onDestroy, createEventDispatcher } from 'svelte';
   import { X, RotateCcw, Terminal } from 'lucide-svelte';
   import { activeFile } from '../../core/stores/index.js';
+  import { t } from '../../features/settings/i18n/index.js';
 
   const dispatch = createEventDispatcher();
 
@@ -43,7 +44,7 @@
     const newOutput = {
       id: Date.now(),
       timestamp,
-      filePath: filePath || '(无文件)',
+      filePath: filePath || $t('toolbar.noFileSelected'),
       success: result.success,
       output: result.output,
       error: result.error,
@@ -180,20 +181,20 @@
     <div class="terminal-header">
       <div class="terminal-title">
         <Terminal size={14} />
-        <span>终端</span>
+        <span>{$t('terminalPanel.title')}</span>
       </div>
       <div class="terminal-actions">
         <button
           class="action-button"
           on:click={clearHistory}
-          title="清除历史记录"
+          title={$t('runPanel.clearConsole')}
         >
           <RotateCcw size={14} />
         </button>
         <button
           class="action-button close-button"
           on:click={() => (visible = false)}
-          title="关闭终端"
+          title={$t('modal.close')}
         >
           <X size={14} />
         </button>
@@ -203,7 +204,7 @@
     <!-- 终端内容区域 -->
     <div class="terminal-content" bind:this={outputContainer}>
       {#if outputs.length === 0}
-        <div class="terminal-empty">没有运行结果</div>
+        <div class="terminal-empty">{$t('search.noResults')}</div>
       {:else}
         {#each outputs as output}
           <!-- 输出块 -->

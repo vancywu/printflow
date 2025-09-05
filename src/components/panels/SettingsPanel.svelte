@@ -22,7 +22,11 @@
   let currentSettings = {};
 
   // 获取所有设置分类
-  const categories = settingsActions.getSettingsCategories();
+  let categories = settingsActions.getSettingsCategories();
+  // 当翻译函数变更（语言切换）时，重新获取分类以更新名称与描述
+  $: if ($t) {
+    categories = settingsActions.getSettingsCategories();
+  }
 
   // 搜索结果
   let searchResults = [];
@@ -212,15 +216,21 @@
                 <div class="setting-item">
                   <div class="setting-header">
                     <span class="setting-name">{result.setting.name}</span>
-                    <span class="setting-description"                      >{result.setting.description}</span                    >
-                    <span class="setting-category-label"                      >{$t('common.category')}: {result.category.name}</span                    >
+                    <span class="setting-description"
+                      >{result.setting.description}</span
+                    >
+                    <span class="setting-category-label"
+                      >{$t('common.category')}: {result.category.name}</span
+                    >
                   </div>
                   <div class="setting-control-wrapper">
                     {#if result.setting.type === 'checkbox'}
                       <label class="checkbox-wrapper">
                         <input
                           type="checkbox"
-                          checked={categorySettings[result.setting.key] !==                          undefined                            ? categorySettings[result.setting.key]
+                          checked={categorySettings[result.setting.key] !==
+                          undefined
+                            ? categorySettings[result.setting.key]
                             : result.setting.default}
                           on:change={e =>
                             updateSetting(
@@ -235,7 +245,9 @@
                       </label>
                     {:else if result.setting.type === 'select'}
                       <CustomSelect
-                        value={categorySettings[result.setting.key] !== undefined                          ? categorySettings[result.setting.key]
+                        value={categorySettings[result.setting.key] !==
+                        undefined
+                          ? categorySettings[result.setting.key]
                           : result.setting.default}
                         options={result.setting.options}
                         on:change={e =>
@@ -250,18 +262,24 @@
                 </div>
               {:else}
                 <!-- 条件显示其他解释器设置项 -->
-                {#if (result.setting.key === 'pythonPath' && categorySettings.interpreterType === 'local') ||                    (result.setting.key === 'condaPath' && categorySettings.interpreterType === 'conda') ||                    (result.setting.key === 'condaEnv' && categorySettings.interpreterType === 'conda')}
+                {#if (result.setting.key === 'pythonPath' && categorySettings.interpreterType === 'local') || (result.setting.key === 'condaPath' && categorySettings.interpreterType === 'conda') || (result.setting.key === 'condaEnv' && categorySettings.interpreterType === 'conda')}
                   <div class="setting-item">
                     <div class="setting-header">
                       <span class="setting-name">{result.setting.name}</span>
-                      <span class="setting-description"                        >{result.setting.description}</span                      >
-                      <span class="setting-category-label"                        >{$t('common.category')}: {result.category.name}</span                      >
+                      <span class="setting-description"
+                        >{result.setting.description}</span
+                      >
+                      <span class="setting-category-label"
+                        >{$t('common.category')}: {result.category.name}</span
+                      >
                     </div>
                     <div class="setting-control-wrapper">
                       {#if result.setting.type === 'text'}
                         <input
                           type="text"
-                          value={categorySettings[result.setting.key] !== undefined                            ? categorySettings[result.setting.key]
+                          value={categorySettings[result.setting.key] !==
+                          undefined
+                            ? categorySettings[result.setting.key]
                             : result.setting.default}
                           placeholder={result.setting.placeholder || ''}
                           on:input={e =>
@@ -283,15 +301,21 @@
               <div class="setting-item">
                 <div class="setting-header">
                   <span class="setting-name">{result.setting.name}</span>
-                  <span class="setting-description"                    >{result.setting.description}</span                  >
-                  <span class="setting-category-label"                    >{$t('common.category')}: {result.category.name}</span                  >
+                  <span class="setting-description"
+                    >{result.setting.description}</span
+                  >
+                  <span class="setting-category-label"
+                    >{$t('common.category')}: {result.category.name}</span
+                  >
                 </div>
                 <div class="setting-control-wrapper">
                   {#if result.setting.type === 'checkbox'}
                     <label class="checkbox-wrapper">
                       <input
                         type="checkbox"
-                        checked={categorySettings[result.setting.key] !==                        undefined                          ? categorySettings[result.setting.key]
+                        checked={categorySettings[result.setting.key] !==
+                        undefined
+                          ? categorySettings[result.setting.key]
                           : result.setting.default}
                         on:change={e =>
                           updateSetting(
@@ -306,7 +330,8 @@
                     </label>
                   {:else if result.setting.type === 'select'}
                     <CustomSelect
-                      value={categorySettings[result.setting.key] !== undefined                        ? categorySettings[result.setting.key]
+                      value={categorySettings[result.setting.key] !== undefined
+                        ? categorySettings[result.setting.key]
                         : result.setting.default}
                       options={result.setting.options}
                       on:change={e =>
@@ -319,7 +344,8 @@
                   {:else if result.setting.type === 'number'}
                     <input
                       type="number"
-                      value={categorySettings[result.setting.key] !== undefined                        ? categorySettings[result.setting.key]
+                      value={categorySettings[result.setting.key] !== undefined
+                        ? categorySettings[result.setting.key]
                         : result.setting.default}
                       min={result.setting.min}
                       max={result.setting.max}
@@ -336,7 +362,8 @@
                   {:else if result.setting.type === 'text'}
                     <input
                       type="text"
-                      value={categorySettings[result.setting.key] !== undefined                        ? categorySettings[result.setting.key]
+                      value={categorySettings[result.setting.key] !== undefined
+                        ? categorySettings[result.setting.key]
                         : result.setting.default}
                       placeholder={result.setting.placeholder || ''}
                       on:input={e =>
@@ -359,8 +386,12 @@
         <div class="empty-settings">
           <p>{$t('settings.noResults')}</p>
         </div>
-      {:else if currentCategory}        <!-- 当前分类的设置 -->        <div class="settings-group">          <h3 class="group-title">{currentCategory.name}</h3>          <p class="group-description">{currentCategory.description}</p>
-          
+      {:else if currentCategory}
+        <!-- 当前分类的设置 -->
+        <div class="settings-group">
+          <h3 class="group-title">{currentCategory.name}</h3>
+          <p class="group-description">{currentCategory.description}</p>
+
           {#if currentCategory.id === 'interpreter'}
             <!-- 特殊处理解释器设置，根据解释器类型条件显示设置项 -->
             {#each currentCategory.settings as setting}
@@ -369,7 +400,9 @@
                 <div class="setting-item">
                   <div class="setting-header">
                     <span class="setting-name">{setting.name}</span>
-                    <span class="setting-description">{setting.description}</span>
+                    <span class="setting-description"
+                      >{setting.description}</span
+                    >
                   </div>
                   <div class="setting-control-wrapper">
                     {#if setting.type === 'checkbox'}
@@ -408,13 +441,13 @@
                 </div>
               {:else}
                 <!-- 条件显示其他设置项 -->
-                {#if (setting.key === 'pythonPath' && categorySettings.interpreterType === 'local') ||
-                    (setting.key === 'condaPath' && categorySettings.interpreterType === 'conda') ||
-                    (setting.key === 'condaEnv' && categorySettings.interpreterType === 'conda')}
+                {#if (setting.key === 'pythonPath' && categorySettings.interpreterType === 'local') || (setting.key === 'condaPath' && categorySettings.interpreterType === 'conda') || (setting.key === 'condaEnv' && categorySettings.interpreterType === 'conda')}
                   <div class="setting-item">
                     <div class="setting-header">
                       <span class="setting-name">{setting.name}</span>
-                      <span class="setting-description">{setting.description}</span>
+                      <span class="setting-description"
+                        >{setting.description}</span
+                      >
                     </div>
                     <div class="setting-control-wrapper">
                       {#if setting.type === 'text'}

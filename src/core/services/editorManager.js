@@ -5,6 +5,7 @@
 import { writable } from 'svelte/store';
 import { i18nActions } from '../../features/settings/i18n/index.js';
 import { setEditorCurrentLocale } from '../../features/settings/i18n/languageReload.js';
+import { autoSaveService } from './autoSaveService.js';
 
 class EditorManager {
   constructor() {
@@ -188,9 +189,31 @@ class EditorManager {
 
     // 配置Monaco Editor（含界面语言）
     const monacoLocale = this.getMonacoLocaleForCurrent();
+
+    // 配置 Monaco Environment - 返回空对象避免 AMD 加载问题
+    const anyWindow = /** @type {any} */ (window);
+    if (!anyWindow.MonacoEnvironment) {
+      anyWindow.MonacoEnvironment = {
+        getWorker: function () {
+          return new Promise((resolve) => {
+            resolve({
+              postMessage: () => { },
+              addEventListener: () => { },
+              removeEventListener: () => { },
+              dispatchEvent: () => false,
+              terminate: () => { },
+              onerror: null,
+              onmessage: null,
+              onmessageerror: null
+            });
+          });
+        }
+      };
+    }
+
     loader.config({
       paths: {
-        vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs',
+        vs: '/blockly/libs/monaco-editor/vs',
       },
       'vs/nls': {
         availableLanguages: { '*': monacoLocale },
@@ -225,9 +248,30 @@ class EditorManager {
         updateTimeout = setTimeout(async () => {
           const { fileActions } = await import('../stores/index.js');
           fileActions.updateFileContent(file.id, value);
+
+          // 触发自动保存
+          autoSaveService.triggerAutoSave(file.id);
         }, 300);
       }
     });
+
+    // 创建保存函数
+    const saveFunction = async () => {
+      try {
+        const content = editor.getValue();
+        // 如果文件有handle（本地文件），保存到本地
+        if (file.handle && file.handle.kind === 'file') {
+          const { fileActions } = await import('../stores/index.js');
+          await fileActions.saveFileToLocal(file);
+        }
+      } catch (error) {
+        console.error('自动保存文件失败:', error);
+        throw error;
+      }
+    };
+
+    // 启用自动保存
+    autoSaveService.enableAutoSave(file.id, saveFunction);
 
     // 返回编辑器实例包装对象
     return {
@@ -273,12 +317,17 @@ class EditorManager {
         editor.updateOptions(config);
       },
 
+      // 手动保存
+      save: saveFunction,
+
       // 布局调整
       layout: () => editor.layout(),
 
       // 销毁
       dispose: () => {
         clearTimeout(updateTimeout);
+        // 清理自动保存
+        autoSaveService.cleanup(file.id);
         editor.dispose();
       }
     };
@@ -342,6 +391,133 @@ class EditorManager {
       container.style.display = prevDisplay || '';
     } catch { }
 
+    // 创建Blockly保存函数
+    const saveBlocklyFunction = async () => {
+      try {
+        // 获取当前工作区数据
+        const workspaceData = await new Promise((resolve) => {
+          const handleMessage = (event) => {
+            if (event.source === iframe.contentWindow &&
+              event.data?.type === 'blocks-data') {
+              window.removeEventListener('message', handleMessage);
+              resolve(event.data.data.blocks);
+            }
+          };
+          window.addEventListener('message', handleMessage);
+
+          // 请求工作区数据
+          iframe.contentWindow.postMessage({ type: 'get-blocks' }, '*');
+
+          // 设置超时
+          setTimeout(() => {
+            window.removeEventListener('message', handleMessage);
+            resolve(null);
+          }, 5000);
+        });
+
+        if (workspaceData) {
+          // 准备保存的数据
+          let saveData;
+          if (this.isBlyFile(file.name)) {
+            // .bly文件格式
+            saveData = JSON.stringify({
+              type: 'blockly-workspace',
+              version: '1.0.0',
+              metadata: {
+                name: file.name,
+                description: '由Blockly IDE创建',
+                created: file.created || new Date().toISOString(),
+                modified: new Date().toISOString()
+              },
+              workspace: workspaceData
+            }, null, 2);
+          } else {
+            // 普通JSON文件
+            saveData = JSON.stringify(workspaceData, null, 2);
+          }
+
+          // 更新文件内容
+          file.content = saveData;
+
+          // 如果文件有handle（本地文件），保存到本地
+          if (file.handle && file.handle.kind === 'file') {
+            const { fileActions } = await import('../stores/index.js');
+            await fileActions.saveFileToLocal(file);
+          } else {
+            // 更新文件内容到内存
+            const { fileActions } = await import('../stores/index.js');
+            await fileActions.updateFileContent(file.id, saveData);
+          }
+        }
+      } catch (error) {
+        console.error('自动保存Blockly工作区失败:', error);
+        throw error;
+      }
+    };
+
+    // 启用自动保存
+    autoSaveService.enableAutoSave(file.id, saveBlocklyFunction);
+
+    // 监听Blockly工作区变化事件
+    let blocklyChangeTimer;
+    const handleBlocklyChange = (event) => {
+      if (event.source === iframe.contentWindow && event.data?.type === 'blockly-change') {
+        // 防抖合并频繁事件
+        if (blocklyChangeTimer) clearTimeout(blocklyChangeTimer);
+        blocklyChangeTimer = setTimeout(async () => {
+          try {
+            // 获取当前工作区序列化数据
+            const workspaceData = await new Promise((resolve) => {
+              const handleMessage = (e) => {
+                if (e.source === iframe.contentWindow && e.data?.type === 'blocks-data') {
+                  window.removeEventListener('message', handleMessage);
+                  resolve(e.data.data.blocks);
+                }
+              };
+              window.addEventListener('message', handleMessage);
+              iframe.contentWindow.postMessage({ type: 'get-blocks' }, '*');
+              setTimeout(() => {
+                window.removeEventListener('message', handleMessage);
+                resolve(null);
+              }, 3000);
+            });
+
+            if (workspaceData) {
+              // 构造与保存一致的内容字符串
+              let candidate;
+              if (this.isBlyFile(file.name)) {
+                candidate = JSON.stringify({
+                  type: 'blockly-workspace',
+                  version: '1.0.0',
+                  metadata: {
+                    name: file.name,
+                    description: '由Blockly IDE创建'
+                  },
+                  workspace: workspaceData
+                }, null, 2);
+              } else {
+                candidate = JSON.stringify(workspaceData, null, 2);
+              }
+
+              // 仅在确实发生内容变化时标记未保存
+              if (candidate !== file.content) {
+                import('../stores/index.js').then(({ fileActions }) => {
+                  fileActions.markFileAsModified(file.id);
+                });
+              }
+            }
+
+            // 始终尝试触发自动保存（服务内部会判断是否启用）
+            autoSaveService.triggerAutoSave(file.id);
+          } catch {
+            // 忽略比较失败
+            autoSaveService.triggerAutoSave(file.id);
+          }
+        }, 200);
+      }
+    };
+    window.addEventListener('message', handleBlocklyChange);
+
     // 返回Blockly编辑器实例包装对象
     return {
       type: this.EDITOR_TYPES.BLOCKLY,
@@ -387,6 +563,9 @@ class EditorManager {
         }, '*');
       },
 
+      // 手动保存
+      save: saveBlocklyFunction,
+
       // 触发布局更新
       layout: () => {
         // 向iframe发送重新布局的消息
@@ -397,6 +576,10 @@ class EditorManager {
 
       // 销毁
       dispose: () => {
+        // 移除事件监听器
+        window.removeEventListener('message', handleBlocklyChange);
+        // 清理自动保存
+        autoSaveService.cleanup(file.id);
         container.removeChild(iframe);
       }
     };

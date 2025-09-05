@@ -39,7 +39,7 @@
     <button
       class="terminal-toggle"
       on:click={toggleTerminal}
-      title={$t('toolbar.runPanel') || '终端'}
+      title={$t('terminalPanel.title')}
     >
       <TerminalIcon size={14} />
     </button>

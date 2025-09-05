@@ -83,24 +83,9 @@ async function reloadSingleEditorForLocale(container, newLocale) {
     return;
   }
 
+  // 代码编辑器在语言切换时不重载 而是提示用户需刷新浏览器
   if (editor.type === editorManager.EDITOR_TYPES.CODE) {
-    // 备份内容与模型语言
-    let codeValue = '';
-    let langId = 'plaintext';
-    try {
-      codeValue = editor.getContent ? editor.getContent() : editor.instance.getValue();
-      const model = editor.instance.getModel && editor.instance.getModel();
-      langId = (model && model.getLanguageId && model.getLanguageId()) || langId;
-    } catch { }
-
-    // 销毁并重建
-    try { editor.dispose(); } catch { }
-    container.innerHTML = '';
-    const newEditor = await editorManager.createCodeEditor(container, editor.file, langId);
-    try { newEditor.setContent(codeValue); } catch { }
-    editorManager.editors.set(editorKey, newEditor);
     setEditorCurrentLocale(container, newLocale);
-    try { newEditor.layout && newEditor.layout(); } catch { }
     return;
   }
 
@@ -125,16 +110,45 @@ export function showEditorsReloadPromptForLanguage(newLocale) {
           containerEl.dataset.languageInitialized = 'true';
         }
 
-        // 请求重载
+        // 根据容器对应的编辑器类型决定行为
+        const entry = editorManager.findEditorEntryByContainer(containerEl);
+        const editorType = entry && entry[1] && entry[1].type;
+        const isBlockly = editorType === editorManager.EDITOR_TYPES.BLOCKLY;
+        const isCode = editorType === editorManager.EDITOR_TYPES.CODE;
+
+        // 请求重载（每个容器独立配置）
         requestReload(container, RELOAD_TYPES.LANGUAGE, newLocale, {
-          onDirectReload: async (container, newLanguage) => {
-            await reloadSingleEditorForLocale(container, newLanguage);
-            // 更新编辑器的当前语言状态
-            updateCurrentState(container, RELOAD_TYPES.LANGUAGE, newLanguage);
+          // 代码编辑器显示“刷新”按钮并刷新浏览器 而Blockly重载自身
+          refreshLabels: !!isCode,
+          onDirectReload: async (container) => {
+            if (isCode) {
+              // 刷新整个页面以应用语言变化
+              window.location.reload();
+              return;
+            }
+            // Blockly重建工作区
+            await reloadSingleEditorForLocale(container, newLocale);
+            updateCurrentState(container, RELOAD_TYPES.LANGUAGE, newLocale);
           },
           onSaveReload: async (container, reloadData) => {
-            await saveContainerBlocklyWorkspace(container, reloadData);
-          }
+            if (isBlockly) {
+              await saveContainerBlocklyWorkspace(container, reloadData);
+              return;
+            }
+            if (isCode) {
+              try {
+                const entry = editorManager.findEditorEntryByContainer(container);
+                const editor = entry && entry[1];
+                if (editor && typeof editor.save === 'function') {
+                  await editor.save();
+                } else if (editor && editor.file) {
+                  // 兜底：保存到内存树
+                  const { fileActions } = await import('../../../core/stores/index.js');
+                  await fileActions.saveFileToTree(editor.file);
+                }
+              } catch { }
+            }
+          },
         });
       } catch (error) {
         console.warn('Failed to show editor reload prompt:', error);

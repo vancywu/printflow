@@ -169,10 +169,10 @@ class ReloadManager {
       return {
         overlayClass: 'lang-reload-overlay',
         titleKey: 'themes.languageChanged',
-        messageKey: 'themes.reloadNeeded',
+        messageKey: 'themes.browserRefreshNotice',
         warningKey: 'themes.workspaceSaveWarning',
-        directReloadKey: 'themes.directReload',
-        saveReloadKey: 'themes.saveAndReload'
+        directReloadKey: originalConfig && originalConfig.refreshLabels ? 'themes.refresh' : 'themes.directReload',
+        saveReloadKey: originalConfig && originalConfig.refreshLabels ? 'themes.saveAndRefresh' : 'themes.saveAndReload'
       };
     }
 

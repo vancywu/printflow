@@ -17,7 +17,7 @@ export const generalCategory = {
       get description() { return getTranslation('settings.items.theme.description'); },
       type: 'select',
       default: 'dark',
-      options: getThemeOptions()
+      get options() { return getThemeOptions(); }
     },
     {
       key: 'autoSave',
@@ -49,25 +49,13 @@ export const generalCategory = {
       get description() { return getTranslation('settings.items.language.description'); },
       type: 'select',
       default: 'zh-CN',
-      options: i18nActions.getSupportedLanguages().map(lang => ({
-        value: lang.code,
-        label: lang.nativeName,
-        description: `${lang.nativeName} interface`
-      }))
-    },
-    {
-      key: 'showStartupTips',
-      get name() { return getTranslation('settings.items.showStartupTips.name'); },
-      get description() { return getTranslation('settings.items.showStartupTips.description'); },
-      type: 'checkbox',
-      default: true
-    },
-    {
-      key: 'enableTelemetry',
-      get name() { return getTranslation('settings.items.enableTelemetry.name'); },
-      get description() { return getTranslation('settings.items.enableTelemetry.description'); },
-      type: 'checkbox',
-      default: false
+      get options() {
+        return i18nActions.getSupportedLanguages().map(lang => ({
+          value: lang.code,
+          label: lang.nativeName,
+          description: `${lang.nativeName} interface`
+        }));
+      }
     }
   ]
 };

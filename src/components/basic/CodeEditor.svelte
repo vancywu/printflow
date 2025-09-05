@@ -58,9 +58,31 @@
 
     // 配置 Monaco Editor
     const monacoLocale = getMonacoLocaleForCurrent($currentLocale);
+
+    // 配置 Monaco Environment - 返回空对象避免 AMD 加载问题
+    const anySelf = /** @type {any} */ (self);
+    if (!anySelf.MonacoEnvironment) {
+      anySelf.MonacoEnvironment = {
+        getWorker: function () {
+          return new Promise(resolve => {
+            resolve({
+              postMessage: () => {},
+              addEventListener: () => {},
+              removeEventListener: () => {},
+              dispatchEvent: () => false,
+              terminate: () => {},
+              onerror: null,
+              onmessage: null,
+              onmessageerror: null,
+            });
+          });
+        },
+      };
+    }
+
     loader.config({
       paths: {
-        vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs',
+        vs: '/blockly/libs/monaco-editor/vs',
       },
       'vs/nls': {
         availableLanguages: { '*': monacoLocale },

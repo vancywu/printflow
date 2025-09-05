@@ -13,9 +13,7 @@ export const settings = writable({
     autoSave: true,
     autoSaveDelay: 1000,
     confirmBeforeClose: true,
-    language: 'zh-CN',
-    showStartupTips: true,
-    enableTelemetry: false
+    language: 'zh-CN'
   },
   editor: {
     fontSize: 14,
@@ -110,9 +108,7 @@ export const settingsActions = {
         autoSave: true,
         autoSaveDelay: 1000,
         confirmBeforeClose: true,
-        language: 'zh-CN',
-        showStartupTips: true,
-        enableTelemetry: false
+        language: 'zh-CN'
       },
       editor: {
         fontSize: 14,
