@@ -57,7 +57,8 @@ export const settings = writable({
     interpreterType: 'local',
     pythonPath: '',
     condaPath: '',
-    condaEnv: 'base'
+    condaEnv: 'base',
+    _timestamp: Date.now()
   }
 });
 
@@ -88,12 +89,19 @@ export const settingsActions = {
   // 更新单个设置
   updateSetting: (categoryId, settingKey, value) => {
     settings.update(current => {
+      const newCategory = {
+        ...current[categoryId],
+        [settingKey]: value,
+      };
+
+      // 为interpreter分类添加时间戳用于缓存优化
+      if (categoryId === 'interpreter') {
+        newCategory._timestamp = Date.now();
+      }
+
       const newSettings = {
         ...current,
-        [categoryId]: {
-          ...current[categoryId],
-          [settingKey]: value,
-        },
+        [categoryId]: newCategory,
       };
       localStorage.setItem('blockly-ide-settings', JSON.stringify(newSettings));
       return newSettings;
@@ -152,7 +160,8 @@ export const settingsActions = {
         interpreterType: 'local',
         pythonPath: '',
         condaPath: '',
-        condaEnv: 'base'
+        condaEnv: 'base',
+        _timestamp: Date.now()
       }
     };
 

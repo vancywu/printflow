@@ -1,10 +1,7 @@
 import express from 'express';
 import cors from 'cors';
-import fs from 'fs';
-import path from 'path';
 import { spawn } from 'child_process';
 import os from 'os';
-import { v4 as uuidv4 } from 'uuid';
 import helmet from 'helmet';
 
 const app = express();
@@ -45,115 +42,78 @@ app.post('/api/python/run', async (req, res) => {
  */
 async function executeCodeWithSelectedInterpreter(code, interpreterSettings) {
   return new Promise((resolve) => {
-    // 创建临时文件来存储代码
-    const tempFileName = `temp_${uuidv4()}.py`;
-    const tempFilePath = path.join(os.tmpdir(), tempFileName);
+    const command = buildCommand(interpreterSettings);
 
-    try {
-      // 写入临时文件
-      fs.writeFileSync(tempFilePath, code, 'utf8');
+    let stdout = '';
+    let stderr = '';
 
-      console.log(`创建临时文件: ${tempFilePath}`);
+    // 设置可配置超时（默认5000毫秒，范围100毫秒-60000毫秒）
+    const configuredTimeoutMs = Number(interpreterSettings?.timeoutMs) || 5000;
+    const timeoutMs = Math.max(100, Math.min(60000, configuredTimeoutMs));
 
-      // 构建执行命令
-      const command = buildCommand(tempFilePath, interpreterSettings);
+    const child = spawn(command[0], command.slice(1), {
+      stdio: ['pipe', 'pipe', 'pipe'],
+      shell: false,
+      env: { ...process.env, PYTHONUNBUFFERED: '1' }
+    });
 
-      console.log(`执行命令: ${command.join(' ')}`);
+    // 收集标准输出/错误
+    child.stdout.on('data', (data) => {
+      stdout += data.toString();
+    });
+    child.stderr.on('data', (data) => {
+      stderr += data.toString();
+    });
 
-      // 执行命令并捕获输出
-      const child = spawn(command[0], command.slice(1), {
-        stdio: ['pipe', 'pipe', 'pipe'],
-        shell: os.platform() === 'win32' && (command[0] === 'cmd' || command[0] === 'bash')
-      });
+    // 把代码通过 stdin 传给 Python，并立即关闭写端
+    child.stdin.write(code ?? '');
+    child.stdin.end();
 
-      let stdout = '';
-      let stderr = '';
-
-      // 收集标准输出
-      child.stdout.on('data', (data) => {
-        stdout += data.toString();
-      });
-
-      // 收集错误输出
-      child.stderr.on('data', (data) => {
-        stderr += data.toString();
-      });
-
-      // 设置超时（5秒）
-      const timeout = setTimeout(() => {
-        child.kill();
-        cleanup();
-        resolve({
-          success: false,
-          output: '',
-          error: '代码执行超时5秒'
-        });
-      }, 5000);
-
-      // 进程结束处理
-      child.on('close', (code) => {
-        clearTimeout(timeout);
-        cleanup();
-
-        if (code === 0) {
-          const output = stdout || '代码执行成功，无输出';
-          resolve({
-            success: true,
-            output: output
-          });
-        } else {
-          // 合并标准输出和错误输出
-          const stdoutTrimmed = (stdout || '').trim();
-          const stderrTrimmed = (stderr || '').trim();
-          const errorOutput = stdoutTrimmed
-            ? (stderrTrimmed ? `${stdoutTrimmed}\n${stderrTrimmed}` : stdoutTrimmed)
-            : stderrTrimmed;
-          resolve({
-            success: false,
-            output: stdoutTrimmed,
-            error: errorOutput
-          });
-        }
-      });
-
-      // 进程错误处理
-      child.on('error', (error) => {
-        clearTimeout(timeout);
-        cleanup();
-        resolve({
-          success: false,
-          output: '',
-          error: `进程执行错误: ${error.message}`
-        });
-      });
-
-    } catch (error) {
-      cleanup();
+    const timeout = setTimeout(() => {
+      child.kill();
       resolve({
         success: false,
         output: '',
-        error: `文件操作错误: ${error.message}`
+        error: `代码执行超时${timeoutMs}毫秒`
       });
-    }
+    }, timeoutMs);
 
-    // 清理临时文件的函数
-    function cleanup() {
-      try {
-        if (fs.existsSync(tempFilePath)) {
-          fs.unlinkSync(tempFilePath);
-          console.log(`删除临时文件: ${tempFilePath}`);
-        }
-      } catch (cleanupError) {
-        console.warn(`清理临时文件失败: ${cleanupError.message}`);
+    child.on('close', (exitCode) => {
+      clearTimeout(timeout);
+      if (exitCode === 0) {
+        resolve({
+          success: true,
+          output: stdout || '代码执行成功，无输出'
+        });
+      } else {
+        const stdoutTrimmed = (stdout || '').trim();
+        const stderrTrimmed = (stderr || '').trim();
+        const errorOutput = stdoutTrimmed
+          ? (stderrTrimmed ? `${stdoutTrimmed}\n${stderrTrimmed}` : stdoutTrimmed)
+          : stderrTrimmed;
+        resolve({
+          success: false,
+          output: stdoutTrimmed,
+          error: errorOutput
+        });
       }
-    }
+    });
+
+    child.on('error', (error) => {
+      clearTimeout(timeout);
+      resolve({
+        success: false,
+        output: '',
+        error: `进程执行错误: ${error.message}`
+      });
+    });
   });
 }
 
 /**
  * 根据解释器设置构建执行命令
  */
-function buildCommand(tempFilePath, interpreterSettings) {
+function buildCommand(interpreterSettings) {
   // 获取解释器设置参数
   const interpreterType = interpreterSettings.interpreterType || 'local';
   const pythonPath = interpreterSettings.pythonPath || '';
@@ -163,25 +123,26 @@ function buildCommand(tempFilePath, interpreterSettings) {
   // 判断是否为Windows系统
   const isWindows = os.platform() === 'win32';
 
+  // 统一使用从 stdin 执行脚本：python -u -
+  const pythonArgs = ['-u', '-'];
+
   if (interpreterType === 'conda') {
     // 使用Conda环境
     const condaExe = condaPath || (isWindows ? 'conda.exe' : 'conda');
-    if (isWindows) {
-      // Windows系统下的Conda命令格式
-      return ['cmd', '/c', condaExe, 'run', '-n', condaEnv, 'python', tempFilePath];
-    } else {
-      // 非Windows系统下的Conda命令格式
-      return ['bash', '-c', `${condaExe} run -n ${condaEnv} python ${tempFilePath}`];
-    }
+    const args = ['run', '--no-capture-output', '-n', condaEnv];
+
+    // 如果指定了 pythonPath，则优先使用，否则使用默认 python
+    const pythonExecutable = pythonPath || 'python';
+    return [condaExe, ...args, pythonExecutable, ...pythonArgs];
   }
 
   // 使用本地Python解释器
   if (pythonPath) {
-    return [pythonPath, tempFilePath];
+    return [pythonPath, ...pythonArgs];
   }
 
   // 未指定路径，使用系统默认Python
-  return [isWindows ? 'python' : 'python3', tempFilePath];
+  return [isWindows ? 'python' : 'python3', ...pythonArgs];
 }
 
 // 启动服务器

@@ -141,8 +141,19 @@ window.addEventListener('message', (event) => {
 
       // 在加载新内容后立刻刷新一次布局，保证文本与网格正确对齐
       try { Blockly.svgResize(workspace); } catch { }
+
+      // 加载完成后，延迟解除事件抑制并更新代码
+      setTimeout(() => {
+        suppressChangeEvents = false;
+        // 触发代码更新
+        updatePythonCode();
+      }, 100);
     } catch (e) {
       console.error('加载 blocks 失败:', e);
+      // 即使出错也要确保解除事件抑制
+      setTimeout(() => {
+        suppressChangeEvents = false;
+      }, 100);
     }
   }
 
@@ -193,6 +204,14 @@ window.addEventListener('message', (event) => {
         workspace.clear();
         Blockly.serialization.workspaces.load(data.blyData.workspace, workspace);
         workspace.cleanUp();
+
+        // 加载完成后，延迟解除事件抑制并更新代码
+        setTimeout(() => {
+          suppressChangeEvents = false;
+          // 触发代码更新
+          updatePythonCode();
+        }, 100);
+
         window.parent.postMessage({
           type: 'bly-loaded',
           data: {
@@ -205,6 +224,10 @@ window.addEventListener('message', (event) => {
         throw new Error('无效的.bly文件格式');
       }
     } catch (error) {
+      // 即使出错也要确保解除事件抑制
+      setTimeout(() => {
+        suppressChangeEvents = false;
+      }, 100);
       window.parent.postMessage({
         type: 'bly-loaded',
         data: { success: false, error: error.message }
@@ -235,11 +258,24 @@ window.addEventListener('message', (event) => {
     try {
       const key = data?.key || 'default-bly-project';
       const projectData = loadBlyProject(workspace, key);
+
+      // 如果成功加载了项目数据，触发代码更新
+      if (projectData && projectData.success) {
+        setTimeout(() => {
+          suppressChangeEvents = false;
+          updatePythonCode();
+        }, 100);
+      }
+
       window.parent.postMessage({
         type: 'bly-project-loaded',
         data: projectData || { success: false, error: '未找到保存的项目' }
       }, '*');
     } catch (error) {
+      // 即使出错也要确保解除事件抑制
+      setTimeout(() => {
+        suppressChangeEvents = false;
+      }, 100);
       window.parent.postMessage({
         type: 'bly-project-loaded',
         data: { success: false, error: error.message }

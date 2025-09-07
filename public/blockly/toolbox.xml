@@ -484,41 +484,11 @@
 
     <!-- 打印前检查类别 -->
     <category name="导入与检查" colour="300">
-      <block type="import_lib">
-        <value name="LOG_INSTANCE">
-          <shadow type="variables_get">
-            <field name="VAR">log</field>
-          </shadow>
-        </value>
-      </block>
-      <block type="check_flow">
-        <value name="LOG_INSTANCE">
-          <shadow type="variables_get">
-            <field name="VAR">log</field>
-          </shadow>
-        </value>
-      </block>
-      <block type="check_build_plat">
-        <value name="LOG_INSTANCE">
-          <shadow type="variables_get">
-            <field name="VAR">log</field>
-          </shadow>
-        </value>
-      </block>
-      <block type="check_recoater">
-        <value name="LOG_INSTANCE">
-          <shadow type="variables_get">
-            <field name="VAR">log</field>
-          </shadow>
-        </value>
-      </block>
-      <block type="check_powder_bed">
-        <value name="LOG_INSTANCE">
-          <shadow type="variables_get">
-            <field name="VAR">log</field>
-          </shadow>
-        </value>
-      </block>
+      <block type="import_lib"></block>
+      <block type="check_flow"></block>
+      <block type="check_build_plat"></block>
+      <block type="check_recoater"></block>
+      <block type="check_powder_bed"></block>
     </category>
 
     <!-- 运动轴组件类别 -->

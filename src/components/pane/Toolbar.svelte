@@ -709,9 +709,16 @@
         try {
           // 获取Python代码
           const pythonCode = await new Promise((resolve, reject) => {
+            // 预检iframe状态
+            if (!editor.instance?.contentWindow) {
+              reject(new Error('Blockly编辑器未就绪'));
+              return;
+            }
+
             const handleMessage = event => {
               if (event.data?.type === 'python-code-data') {
                 window.removeEventListener('message', handleMessage);
+                clearTimeout(timeoutId);
                 const { success, code, error } = event.data.data;
                 if (success) {
                   resolve(code);
@@ -720,21 +727,23 @@
                 }
               }
             };
+
             window.addEventListener('message', handleMessage);
 
             // 发送获取代码请求
             editor.instance.contentWindow.postMessage(
               {
                 type: 'get-python-code',
+                timestamp: Date.now(), // 添加时间戳用于调试
               },
               '*',
             );
 
             // 设置超时
-            setTimeout(() => {
+            const timeoutId = setTimeout(() => {
               window.removeEventListener('message', handleMessage);
-              reject(new Error('获取Python代码超时'));
-            }, 5000);
+              reject(new Error('获取Python代码超时2秒'));
+            }, 2000);
           });
 
           // 执行Python代码
