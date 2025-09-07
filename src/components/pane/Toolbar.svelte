@@ -1,0 +1,1116 @@
+<!-- 工具栏组件 -->
+<script>
+  import {
+    Save,
+    Plus,
+    Play,
+    ChevronDown,
+    Sidebar,
+    Info,
+    FolderPlus,
+    FolderOpen,
+    FolderX,
+    FileCode,
+    Braces,
+    Upload,
+  } from 'lucide-svelte';
+  import { getContext, onMount, onDestroy } from 'svelte';
+  import { toast } from '../../core/stores/toast.js';
+  import { t } from '../../features/settings/i18n/index.js';
+
+  // 获取终端API
+  const terminalAPI = getContext('terminalAPI');
+
+  export let toggleSidebar;
+  /** @type {((fn: () => void) => void) | null} */
+  export let onMenuClose = null; // 导出关闭菜单的回调函数
+
+  // 获取全局状态
+  import {
+    openFiles,
+    activeFile,
+    fileTree,
+    fileActions,
+    projectActions,
+    hasProject,
+    dialog,
+    currentLanguage,
+    blocklyActions,
+  } from '../../core/stores/index.js';
+
+  let fileCounter = 1;
+
+  // 编辑器管理器
+  import { editorManager } from '../../core/services/editorManager.js';
+
+  // 检查是否是 .bly 文件
+  function isBlyFile(fileName) {
+    return fileName && fileName.toLowerCase().endsWith('.bly');
+  }
+
+  // 菜单状态管理
+  let openMenus = {
+    file: false,
+    run: false,
+    view: false,
+    help: false,
+  };
+
+  // 菜单配置
+  $: menus = [
+    {
+      id: 'file',
+      title: $t('menu.file'),
+      items: [
+        {
+          label: $t('toolbar.newProject'),
+          icon: FolderPlus,
+          action: newProject,
+          shortcut: 'Ctrl+Shift+P',
+        },
+        {
+          label: $t('toolbar.openProject'),
+          icon: FolderOpen,
+          action: openProject,
+          shortcut: 'Ctrl+Shift+O',
+        },
+        {
+          label: $t('toolbar.closeProject'),
+          icon: FolderX,
+          action: closeProject,
+          shortcut: 'Ctrl+Shift+W',
+        },
+        { label: '---', icon: null, action: null, shortcut: '' }, // 分隔线
+        {
+          label: $t('toolbar.newFile'),
+          icon: Plus,
+          action: newFile,
+          shortcut: 'Ctrl+N',
+        },
+        {
+          label: $t('toolbar.newFolder'),
+          icon: FolderPlus,
+          action: newFolder,
+          shortcut: 'Ctrl+Shift+N',
+        },
+        {
+          label: $t('toolbar.saveFile'),
+          icon: Save,
+          action: saveFile,
+          shortcut: 'Ctrl+S',
+        },
+      ],
+    },
+    {
+      id: 'run',
+      title: $t('menu.tools'),
+      items: [
+        {
+          label: $t('toolbar.runCode'),
+          icon: Play,
+          action: runCode,
+          shortcut: 'F5',
+        },
+        {
+          label: $t('toolbar.saveAsPython'),
+          icon: FileCode,
+          action: saveAsPython,
+          //快捷键设置待定#TODO
+          //shortcut: 'Ctrl+Shift+S',
+        },
+        {
+          label: $t('toolbar.saveAsJSON'),
+          icon: Braces,
+          action: saveAsJSON,
+          //快捷键设置待定#TODO
+          //shortcut: 'Ctrl+Shift+S',
+        },
+        {
+          label: $t('toolbar.importTemplate'),
+          icon: Upload,
+          action: importTemplate,
+          //快捷键设置待定#TODO
+          //shortcut: 'Ctrl+Shift+S',
+        },
+      ],
+    },
+    {
+      id: 'view',
+      title: $t('menu.view'),
+      items: [
+        {
+          label: $t('sidebar.closeSidebar'),
+          icon: Sidebar,
+          action: toggleSidebar,
+          shortcut: 'Ctrl+B',
+        },
+      ],
+    },
+    {
+      id: 'help',
+      title: $t('menu.help'),
+      items: [
+        {
+          label: $t('help.about'),
+          icon: Info,
+          action: showAbout,
+          shortcut: '',
+        },
+      ],
+    },
+  ];
+
+  function toggleMenu(menuId) {
+    // 关闭其他菜单，打开当前菜单
+    openMenus = {
+      file: menuId === 'file' ? !openMenus.file : false,
+      run: menuId === 'run' ? !openMenus.run : false,
+      view: menuId === 'view' ? !openMenus.view : false,
+      help: menuId === 'help' ? !openMenus.help : false,
+    };
+  }
+
+  function closeAllMenus() {
+    openMenus = {
+      file: false,
+      run: false,
+      view: false,
+      help: false,
+    };
+  }
+
+  // 导出关闭菜单功能给父组件
+  export function closeMenus() {
+    closeAllMenus();
+  }
+
+  // 在组件挂载时通知父组件关闭菜单的函数
+  onMount(() => {
+    if (onMenuClose && typeof onMenuClose === 'function') {
+      onMenuClose(closeMenus);
+    }
+  });
+
+  function executeAction(action) {
+    if (action) {
+      action();
+    }
+    closeAllMenus();
+  }
+
+  /**
+   * 获取Blockly iframe的window对象
+   * @returns {(Window & typeof globalThis & { BlocklyCodeAPI?: any, Blockly?: any }) | null}
+   */
+  function getBlocklyFrameWindow() {
+    const frame = document.querySelector('iframe[src*="/blockly/"]');
+    if (frame && frame instanceof HTMLIFrameElement) {
+      return /** @type {Window & typeof globalThis & { BlocklyCodeAPI?: any, Blockly?: any }} */ (
+        frame.contentWindow
+      );
+    }
+    return null;
+  }
+
+  async function newProject() {
+    const result = await projectActions.newProject();
+    if (result.success) {
+      toast.success(result.message);
+    } else {
+      toast.error(result.message);
+    }
+  }
+
+  async function openProject() {
+    const result = await projectActions.openProject();
+    if (result.success) {
+      toast.success(result.message);
+    } else {
+      toast.error(result.message);
+    }
+  }
+
+  function newFile() {
+    const fileName = `untitled-${fileCounter}`;
+    fileActions.createNewFile(fileName, '');
+    fileCounter++;
+  }
+
+  async function newFolder() {
+    if (!$hasProject) {
+      toast.warning($t('toolbar.needProject'));
+      return;
+    }
+
+    try {
+      const folderName = await dialog.prompt(
+        $t('toolbar.enterFolderName'),
+        '',
+        $t('toolbar.newFolder'),
+        $t('fileExplorer.folderItem'),
+      );
+      if (!folderName || !folderName.trim()) {
+        return;
+      }
+
+      // 验证文件夹名称
+      const trimmedName = folderName.trim();
+      if (!/^[a-zA-Z0-9_\-\u4e00-\u9fa5]+$/.test(trimmedName)) {
+        toast.warning($t('toolbar.folderNameValidation'));
+        return;
+      }
+
+      const result = await projectActions.createFolder('', trimmedName);
+      if (result.success) {
+        toast.success(result.message);
+      } else {
+        toast.error($t('toolbar.createFolderError') + ': ' + result.message);
+      }
+    } catch (error) {
+      console.error('创建文件夹时发生错误:', error);
+      toast.error(
+        $t('toolbar.createFolderGeneralError') + ': ' + error.message,
+      );
+    }
+  }
+
+  async function saveFile() {
+    if (!$activeFile) {
+      toast.warning($t('toolbar.noFileToSave'));
+      return;
+    }
+
+    console.log('保存文件:', $activeFile.name);
+
+    try {
+      // 获取当前活动的编辑器实例
+      const currentEditor = editorManager.getEditor(
+        $activeFile,
+        $currentLanguage,
+      );
+
+      // 根据编辑器类型获取最新内容
+      let updatedContent = $activeFile.content;
+
+      if (currentEditor) {
+        switch (currentEditor.type) {
+          case editorManager.EDITOR_TYPES.CODE:
+            // 代码编辑器：直接获取内容
+            updatedContent = currentEditor.getContent();
+            break;
+
+          case editorManager.EDITOR_TYPES.BLOCKLY:
+            // Blockly编辑器：获取工作区数据并格式化
+            const workspaceData = await currentEditor.getWorkspaceData();
+            if (workspaceData) {
+              updatedContent = await formatBlocklyContent(
+                $activeFile.name,
+                workspaceData,
+                $activeFile.content,
+              );
+            }
+            break;
+
+          case editorManager.EDITOR_TYPES.SETTINGS:
+            // 设置面板不需要保存
+            console.log($t('toolbar.settingsNotSaved'));
+            return;
+
+          default:
+            console.warn($t('toolbar.unknownEditorType'));
+        }
+      }
+
+      // 更新文件内容到store
+      if (updatedContent !== $activeFile.content) {
+        fileActions.updateFileContent($activeFile.id, updatedContent);
+      }
+
+      // 执行实际的文件保存操作
+      await performFileSave($activeFile);
+    } catch (error) {
+      console.error('保存文件时发生错误:', error);
+      toast.error($t('toolbar.saveGeneralError') + ': ' + error.message);
+    }
+  }
+  /**
+   * 保存工作区为Python文件
+   * */
+  async function saveAsPython() {
+    //验证当前是否打开文件
+    if (!$activeFile || $activeFile.content.length === 0) {
+      toast.warning($t('toolbar.noFileToSave'));
+      return;
+    }
+    //验证文件类型
+    if (
+      !$activeFile.name.endsWith('.py') &&
+      !$activeFile.name.endsWith('.bly')
+    ) {
+      toast.warning($t('toolbar.fileTypeError'));
+      return;
+    }
+    //验证文件类型，如果是Python文件，直接提供下载当前文件内容,如果是bly文件，获取工作区的Python代码框内容，提供下载
+    if ($activeFile.name.endsWith('.py')) {
+      // 提供下载当前文件内容
+      const fileContent = $activeFile.content;
+      const blob = new Blob([fileContent], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = $activeFile.name;
+      a.click();
+      URL.revokeObjectURL(url);
+    } else if ($activeFile.name.endsWith('.bly')) {
+      try {
+        // 添加iframe存在性检查
+        const blocklyWin = getBlocklyFrameWindow();
+        if (!blocklyWin || !blocklyWin.BlocklyCodeAPI) {
+          toast.warning($t('toolbar.blocklyNotReady'));
+          console.error('Blockly frame状态:', {
+            frameExists: !!blocklyWin,
+            APIExists: blocklyWin?.BlocklyCodeAPI,
+          });
+          return;
+        }
+
+        // 通过iframe的contentWindow访问
+        const fileContent = await blocklyWin.BlocklyCodeAPI.getPythonCode();
+        const blob = new Blob([fileContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = $activeFile.name.replace('.bly', '.py');
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        toast.error($t('toolbar.crossFrameError'));
+      }
+    }
+  }
+
+  /**
+   * 保存工作区所有块为JSON文件
+   * 注意：顶级块中包含子块信息，所以只需要导入顶级块，不需要导入子块，否则会出现块重复
+   * */
+  async function saveAsJSON() {
+    if (!$activeFile) {
+      toast.warning($t('toolbar.noFileToSave'));
+      return;
+    }
+    if (!$activeFile.name.endsWith('.bly')) {
+      toast.warning($t('toolbar.fileTypeError'));
+      return;
+    }
+
+    try {
+      const blocklyWin = getBlocklyFrameWindow();
+      if (!blocklyWin?.Blockly?.Workspace) {
+        toast.warning($t('toolbar.blocklyNotReady'));
+        return;
+      }
+      const Blockly = blocklyWin.Blockly;
+      const workspace = Blockly.getMainWorkspace();
+
+      // 获取当前工作区的所有块
+      const blocks = workspace.getAllBlocks(false);
+      const topLevelBlocks = blocks.filter(block => !block.getParent());
+      const workspaceData = blocklyActions.switchBlocksToJson(topLevelBlocks);
+
+      // 创建下载
+      const jsonString = JSON.stringify(workspaceData, null, 2);
+      const blob = new Blob([jsonString], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${$activeFile.name.replace(/\.[^/.]+$/, '')}_template.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      toast.success($t('toolbar.templateExportedSuccess'));
+    } catch (error) {
+      console.error('导出JSON失败:', error);
+      toast.error($t('toolbar.exportError') + ': ' + error.message);
+    }
+  }
+
+  /**
+   * 导入JSON文件模板
+   * 只需要导入顶级块，子块会自动导入
+   * */
+  async function importTemplate() {
+    if (!$activeFile || !$activeFile.name.endsWith('.bly')) {
+      toast.warning($t('toolbar.fileTypeError'));
+      return;
+    }
+    try {
+      // 创建隐藏的input元素触发文件选择
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json';
+
+      // 等待用户选择文件
+      const file = await new Promise(resolve => {
+        input.onchange = e => {
+          const target = /** @type {HTMLInputElement} */ (e.target);
+          resolve(target?.files && target.files[0] ? target.files[0] : null);
+        };
+        input.click();
+      });
+
+      if (!file) {
+        toast.warning($t('toolbar.noFileSelected'));
+        return;
+      }
+
+      // 读取文件内容
+      const contents = await file.text();
+
+      // 导入到Blockly
+      const blocklyWin = getBlocklyFrameWindow();
+      if (blocklyWin?.Blockly?.Workspace) {
+        const Blockly = blocklyWin.Blockly;
+        const mainWorkspace = Blockly.getMainWorkspace();
+        const topLevelBlocks = blocklyActions.switchJsonToBlocks(contents);
+        let blockCount = 0;
+        // 修复：只处理顶级块
+        for (let i = 0; i < topLevelBlocks.length; i++) {
+          const block = topLevelBlocks[i];
+
+          console.log('正在处理块:', block.type);
+          try {
+            const state = Blockly.serialization.blocks.save(block);
+            Blockly.serialization.blocks.append(state, mainWorkspace);
+            blockCount++;
+          } catch (e) {
+            console.error('处理块时发生错误:', e);
+          }
+        }
+
+        // 强制重绘工作区
+        mainWorkspace.render();
+
+        // 添加计数到提示信息
+        toast.success(
+          $t('toolbar.templateMergedSuccess', { count: blockCount }),
+        );
+      }
+    } catch (error) {
+      console.error('导入JSON失败:', error);
+      const errorMsg =
+        error instanceof SyntaxError
+          ? $t('toolbar.invalidJsonFormat')
+          : error.message;
+      toast.error($t('toolbar.importError') + ': ' + errorMsg);
+    }
+  }
+
+  /**
+   * 格式化Blockly内容为适当的文件格式
+   */
+  async function formatBlocklyContent(
+    fileName,
+    workspaceData,
+    existingContent,
+  ) {
+    // 检查是否是.bly文件
+    if (isBlyFile(fileName)) {
+      // 构建.bly文件格式
+      let existingMetadata = {};
+
+      // 尝试从现有内容中提取元数据
+      try {
+        const existingContentParsed = JSON.parse(existingContent || '{}');
+        if (existingContentParsed.metadata) {
+          existingMetadata = existingContentParsed.metadata;
+          // 更新修改时间
+          existingMetadata.modifiedAt = new Date().toISOString();
+        }
+      } catch {
+        // 如果解析失败，使用默认元数据
+      }
+
+      // 如果没有现有元数据，创建默认元数据
+      if (!existingMetadata.name) {
+        existingMetadata = {
+          name: fileName.replace('.bly', '') || '未命名项目',
+          description: '',
+          createdAt: new Date().toISOString(),
+          modifiedAt: new Date().toISOString(),
+          author: '',
+          tags: [],
+          blocklyVersion: 'unknown',
+        };
+      }
+
+      const blyData = {
+        version: '1.0',
+        type: 'blockly-workspace',
+        metadata: existingMetadata,
+        workspace: workspaceData,
+      };
+
+      return JSON.stringify(blyData, null, 2);
+    } else {
+      // 普通的Blockly JSON格式
+      return JSON.stringify(workspaceData, null, 2);
+    }
+  }
+
+  /**
+   * 执行文件保存操作
+   */
+  async function performFileSave(file) {
+    // 如果是项目文件，直接保存到本地
+    if (file.handle) {
+      const result = await fileActions.saveFileToLocal(file);
+      if (result.success) {
+        toast.success($t('toolbar.fileSavedLocally'));
+      } else {
+        toast.error($t('toolbar.saveError') + ': ' + result.message);
+      }
+    }
+    // 如果是新文件且有打开的项目，提示是否保存到项目
+    else if (file.isNew && $hasProject) {
+      try {
+        const saveToProject = await dialog.confirm(
+          $t('toolbar.saveToProject'),
+          $t('file.saveFile'),
+          $t('toolbar.savedToProject'),
+          $t('toolbar.saveLocation'),
+        );
+
+        if (saveToProject) {
+          // 保存到项目文件系统
+          try {
+            const result = await projectActions.createFile(
+              '',
+              file.name,
+              file.content,
+            );
+            if (result.success) {
+              // 更新文件状态，移除新文件标记并关联项目文件
+              const projectFile = {
+                ...file,
+                isNew: false,
+                modified: false,
+                path: result.finalName,
+                handle: result.handle,
+              };
+
+              openFiles.update(files =>
+                files.map(f => (f.id === file.id ? projectFile : f)),
+              );
+
+              activeFile.update(current =>
+                current?.id === file.id ? projectFile : current,
+              );
+
+              toast.success(
+                $t('toolbar.savedToProject') + `: ${result.finalName}`,
+              );
+            } else {
+              toast.error(
+                $t('toolbar.saveToProjectFailed') + ': ' + result.message,
+              );
+            }
+          } catch (error) {
+            console.error('保存到项目时发生错误:', error);
+            toast.error(
+              $t('toolbar.saveToProjectError') + ': ' + error.message,
+            );
+          }
+        } else {
+          // 选择保存位置
+          try {
+            const result = await fileActions.saveNewFile(file);
+            if (result.success) {
+              toast.success(result.message);
+            } else {
+              toast.error($t('toolbar.saveError') + ': ' + result.message);
+            }
+          } catch (error) {
+            console.error('选择位置保存失败:', error);
+            if (error.message.includes('用户取消')) {
+              // 用户取消操作，不显示错误
+              toast.info($t('toolbar.cancelSave'));
+            } else if (
+              error.message.includes('不支持') ||
+              error.message.includes('安全上下文')
+            ) {
+              await dialog.error(
+                $t('toolbar.saveFeatureUnavailable') +
+                  ': ' +
+                  error.message +
+                  '\n\n' +
+                  $t('toolbar.saveFeatureRecommendation'),
+              );
+            } else {
+              toast.error(
+                $t('toolbar.saveGeneralError') + ': ' + error.message,
+              );
+            }
+          }
+        }
+      } catch {
+        // 用户取消了操作
+      }
+    }
+    // 如果是新文件且没有项目，选择保存位置
+    else if (file.isNew) {
+      try {
+        const result = await fileActions.saveNewFile(file);
+        if (result.success) {
+          toast.success(result.message);
+        } else {
+          toast.error($t('toolbar.saveError') + ': ' + result.message);
+        }
+      } catch (error) {
+        console.error('选择位置保存失败:', error);
+        if (error.message.includes('用户取消')) {
+          // 用户取消操作，不显示错误
+          toast.info($t('toolbar.cancelSave'));
+        } else if (
+          error.message.includes('不支持') ||
+          error.message.includes('安全上下文')
+        ) {
+          toast.error(
+            $t('toolbar.saveFeatureUnavailable') +
+              ': ' +
+              error.message +
+              '\n\n' +
+              $t('toolbar.saveFeatureRecommendation'),
+          );
+        } else {
+          toast.error($t('toolbar.saveGeneralError') + ': ' + error.message);
+        }
+      }
+    }
+    // 其他情况保存到内存
+    else {
+      fileActions.saveFileToTree(file);
+      toast.success($t('toolbar.saveToMemory'));
+    }
+  }
+
+  async function runCode() {
+    if ($activeFile) {
+      console.log('运行代码:', $activeFile.name);
+
+      const fileName = $activeFile.name.toLowerCase();
+      if (fileName.endsWith('.bly')) {
+        // 获取对应的编辑器实例
+        const editor = editorManager.getEditor($activeFile, $currentLanguage);
+        if (!editor || !editor.instance) {
+          toast.error('找不到Blockly编辑器实例');
+          return;
+        }
+
+        try {
+          // 获取Python代码
+          const pythonCode = await new Promise((resolve, reject) => {
+            // 预检iframe状态
+            if (!editor.instance?.contentWindow) {
+              reject(new Error('Blockly编辑器未就绪'));
+              return;
+            }
+
+            const handleMessage = event => {
+              if (event.data?.type === 'python-code-data') {
+                window.removeEventListener('message', handleMessage);
+                clearTimeout(timeoutId);
+                const { success, code, error } = event.data.data;
+                if (success) {
+                  resolve(code);
+                } else {
+                  reject(new Error(error));
+                }
+              }
+            };
+
+            window.addEventListener('message', handleMessage);
+
+            // 发送获取代码请求
+            editor.instance.contentWindow.postMessage(
+              {
+                type: 'get-python-code',
+                timestamp: Date.now(), // 添加时间戳用于调试
+              },
+              '*',
+            );
+
+            // 设置超时
+            const timeoutId = setTimeout(() => {
+              window.removeEventListener('message', handleMessage);
+              reject(new Error('获取Python代码超时2秒'));
+            }, 2000);
+          });
+
+          // 执行Python代码
+          const { pythonRunner } = await import(
+            '../../core/services/pythonRunner.js'
+          );
+          const result = await pythonRunner.runCode(pythonCode);
+
+          // 使用终端面板显示结果
+          const filePath = $activeFile.path || $activeFile.name;
+          terminalAPI.addResult(filePath, result);
+
+          if (result.error) {
+            toast.error(result.error);
+          } else if (result.output) {
+            // 不再使用console.log，而是通过终端面板显示
+          }
+        } catch (error) {
+          console.error('代码执行错误:', error);
+          toast.error('执行失败: ' + error.message);
+        }
+      } else if (fileName.endsWith('.py')) {
+        try {
+          const { pythonRunner } = await import(
+            '../../core/services/pythonRunner.js'
+          );
+          const result = await pythonRunner.runCode($activeFile.content);
+
+          // 使用终端面板显示结果
+          const filePath = $activeFile.path || $activeFile.name;
+          terminalAPI.addResult(filePath, result);
+
+          if (result.error) {
+            toast.error(result.error);
+          } else if (result.output) {
+            // 不再使用console.log，而是通过终端面板显示
+          }
+        } catch (error) {
+          console.error('代码执行错误:', error);
+          toast.error('执行失败: ' + error.message);
+        }
+      } else if (fileName.endsWith('.js')) {
+        try {
+          // JavaScript代码执行
+          try {
+            const executionResult = eval($activeFile.content);
+            // 使用终端面板显示结果
+            const filePath = $activeFile.path || $activeFile.name;
+            terminalAPI.addResult(filePath, {
+              success: true,
+              output:
+                typeof executionResult === 'undefined'
+                  ? '代码执行成功，无输出'
+                  : String(executionResult),
+            });
+          } catch (error) {
+            const filePath = $activeFile.path || $activeFile.name;
+            terminalAPI.addResult(filePath, {
+              success: false,
+              error: error.message,
+            });
+            throw error;
+          }
+        } catch (error) {
+          console.error('代码执行错误:', error);
+          toast.error($t('toolbar.codeExecutionError') + ': ' + error.message);
+        }
+      } else {
+        toast.warning('不支持执行当前类型的文件');
+      }
+    } else {
+      toast.warning($t('toolbar.selectFile'));
+    }
+  }
+
+  async function closeProject() {
+    if (!$hasProject) {
+      toast.warning($t('toolbar.noOpenProject'));
+      return;
+    }
+
+    try {
+      const confirmClose = await dialog.confirm(
+        $t('toolbar.confirmCloseProject'),
+        $t('toolbar.closeProject'),
+        $t('common.ok'),
+        $t('common.cancel'),
+      );
+
+      if (confirmClose) {
+        const result = await projectActions.closeProject();
+        if (result.success) {
+          toast.success(result.message);
+        } else {
+          toast.error($t('toolbar.closeProjectFailed') + ': ' + result.message);
+        }
+      }
+    } catch (error) {
+      console.error('关闭项目时发生错误:', error);
+      toast.error(
+        $t('toolbar.closeProjectError') +
+          ': ' +
+          (error?.message || '用户取消或未知错误'),
+      );
+    }
+  }
+
+  async function showAbout() {
+    await dialog.alert($t('toolbar.about'), $t('help.about'));
+  }
+
+  // 键盘快捷键处理
+  function handleKeydown(event) {
+    if (event.ctrlKey) {
+      switch (event.key) {
+        case 'n':
+          event.preventDefault();
+          if (event.shiftKey) {
+            newFolder();
+          } else {
+            newFile();
+          }
+          break;
+        case 'p':
+          if (event.shiftKey) {
+            event.preventDefault();
+            newProject();
+          }
+          break;
+        case 'o':
+          if (event.shiftKey) {
+            event.preventDefault();
+            openProject();
+          }
+          break;
+        case 'w':
+          if (event.shiftKey) {
+            event.preventDefault();
+            closeProject();
+          }
+          break;
+        case 's':
+          event.preventDefault();
+          saveFile();
+          break;
+        case 'b':
+          event.preventDefault();
+          toggleSidebar();
+          break;
+      }
+    } else if (event.key === 'F5') {
+      event.preventDefault();
+      runCode();
+    }
+  }
+</script>
+
+<!-- svelte-ignore a11y-click-events-have-key-events -->
+<!-- svelte-ignore a11y-no-static-element-interactions -->
+<div class="menubar" on:click={closeAllMenus} on:keydown={handleKeydown}>
+  <!-- 网站图标 -->
+  <!-- svelte-ignore a11y-click-events-have-key-events -->
+  <!-- svelte-ignore a11y-no-static-element-interactions -->
+  <div
+    class="site-logo"
+    title={$t('toolbar.aboutTitle')}
+    on:click|stopPropagation={showAbout}
+  >
+    <img src="/icons/icon_128.png" alt="BlocklyIDE" class="logo-icon" />
+    <span class="logo-text">BlocklyIDE</span>
+  </div>
+
+  {#each menus as menu}
+    <!-- svelte-ignore a11y-click-events-have-key-events -->
+    <!-- svelte-ignore a11y-no-static-element-interactions -->
+    <div class="menu-item" on:click|stopPropagation={() => toggleMenu(menu.id)}>
+      <span class="menu-title">
+        {menu.title}
+        <ChevronDown
+          size={12}
+          class="chevron {openMenus[menu.id] ? 'rotated' : ''}"
+        />
+      </span>
+
+      {#if openMenus[menu.id]}
+        <!-- svelte-ignore a11y-click-events-have-key-events -->
+        <!-- svelte-ignore a11y-no-static-element-interactions -->
+        <div class="dropdown-menu" on:click|stopPropagation>
+          {#each menu.items as item}
+            {#if item.label === '---'}
+              <!-- 分隔线 -->
+              <div class="menu-separator"></div>
+            {:else}
+              <!-- svelte-ignore a11y-click-events-have-key-events -->
+              <!-- svelte-ignore a11y-no-static-element-interactions -->
+              <div
+                class="menu-option"
+                on:click={() => executeAction(item.action)}
+              >
+                <div class="option-content">
+                  <svelte:component this={item.icon} size={14} />
+                  <span class="option-label">{item.label}</span>
+                </div>
+                {#if item.shortcut}
+                  <span class="shortcut">{item.shortcut}</span>
+                {/if}
+              </div>
+            {/if}
+          {/each}
+        </div>
+      {/if}
+    </div>
+  {/each}
+</div>
+
+<style>
+  .menubar {
+    display: flex;
+    align-items: center;
+    background: var(--theme-panelBackground);
+    border-bottom: 1px solid var(--theme-border);
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+      sans-serif;
+    font-size: 13px;
+    -webkit-user-select: none;
+    user-select: none;
+    position: relative;
+    z-index: 1000;
+  }
+
+  .site-logo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-right: 1px solid var(--theme-border);
+    margin-right: 8px;
+  }
+
+  .site-logo:hover {
+    background-color: var(--theme-hover);
+  }
+
+  .logo-icon {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+  }
+
+  .logo-text {
+    color: var(--theme-text);
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .menu-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .menu-title {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px;
+    color: var(--theme-text);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .menu-title:hover {
+    background-color: var(--theme-hover);
+  }
+
+  .menu-item:focus-within .menu-title,
+  .menu-item .menu-title:focus {
+    background-color: var(--theme-accent);
+    color: white;
+  }
+
+  :global(.chevron) {
+    transition: transform 0.2s ease;
+  }
+
+  :global(.chevron.rotated) {
+    transform: rotate(180deg);
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: var(--theme-panelBackground);
+    border: 1px solid var(--theme-border);
+    border-radius: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    min-width: 240px;
+    white-space: nowrap;
+    padding: 4px 0;
+    z-index: 1001;
+  }
+
+  .menu-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    color: var(--theme-text);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    gap: 24px;
+  }
+
+  .menu-option:hover {
+    background-color: var(--theme-hover);
+  }
+
+  .menu-separator {
+    height: 1px;
+    background-color: var(--theme-border);
+    margin: 4px 8px;
+  }
+
+  .option-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .option-label {
+    font-size: 13px;
+  }
+
+  .shortcut {
+    font-size: 11px;
+    color: var(--theme-secondaryText);
+  }
+
+  /* 响应式调整 */
+  @media (max-width: 768px) {
+    .menubar {
+      font-size: 12px;
+    }
+
+    .site-logo {
+      padding: 6px 8px;
+    }
+
+    .logo-text {
+      display: none;
+    }
+
+    .menu-title {
+      padding: 6px 8px;
+    }
+
+    .dropdown-menu {
+      min-width: 200px;
+    }
+
+    .shortcut {
+      display: none;
+    }
+  }
+</style>
