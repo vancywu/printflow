@@ -199,14 +199,26 @@
   }
 
   /**
-   * 获取Blockly iframe的window对象
+   * 获取当前活动Blockly iframe的window对象
    * @returns {(Window & typeof globalThis & { BlocklyCodeAPI?: any, Blockly?: any }) | null}
    */
   function getBlocklyFrameWindow() {
-    const frame = document.querySelector('iframe[src*="/blockly/"]');
-    if (frame && frame instanceof HTMLIFrameElement) {
+    // 获取所有Blockly iframe并按可见状态排序
+    const frames = Array.from(document.querySelectorAll('iframe[src*="/blockly/"]'))
+            .filter(frame => {
+              // 检查iframe是否可见（通过offsetParent判断元素是否在渲染树中）
+              return frame.offsetParent !== null && frame instanceof HTMLIFrameElement;
+            });
+
+    // 优先返回可见的iframe，否则返回第一个找到的
+    if (frames.length > 0) {
+      const activeFrame = frames.find(frame =>
+              frame.style.display !== 'none' &&
+              frame.getAttribute('src')?.includes('/blockly/')
+      ) || frames[0];
+
       return /** @type {Window & typeof globalThis & { BlocklyCodeAPI?: any, Blockly?: any }} */ (
-        frame.contentWindow
+              activeFrame.contentWindow
       );
     }
     return null;
@@ -350,17 +362,13 @@
       toast.warning($t('toolbar.fileTypeError'));
       return;
     }
+    let fileName;
+    let content;
     //验证文件类型，如果是Python文件，直接提供下载当前文件内容,如果是bly文件，获取工作区的Python代码框内容，提供下载
     if ($activeFile.name.endsWith('.py')) {
       // 提供下载当前文件内容
-      const fileContent = $activeFile.content;
-      const blob = new Blob([fileContent], { type: 'text/plain' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = $activeFile.name;
-      a.click();
-      URL.revokeObjectURL(url);
+      fileName = $activeFile.name;
+      content = $activeFile.content;
     } else if ($activeFile.name.endsWith('.bly')) {
       try {
         // 添加iframe存在性检查
@@ -375,14 +383,10 @@
         }
 
         // 通过iframe的contentWindow访问
-        const fileContent = await blocklyWin.BlocklyCodeAPI.getPythonCode();
-        const blob = new Blob([fileContent], { type: 'text/plain' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = $activeFile.name.replace('.bly', '.py');
-        a.click();
-        URL.revokeObjectURL(url);
+        content = await blocklyWin.BlocklyCodeAPI.getPythonCode();
+        fileName = $activeFile.name.replace('.bly', '.py');
+        await fileActions.saveFileToPath(fileName, content);
+        toast.success($t('toolbar.saveAsPythonSuccess'));
       } catch (error) {
         toast.error($t('toolbar.crossFrameError'));
       }
@@ -419,13 +423,7 @@
 
       // 创建下载
       const jsonString = JSON.stringify(workspaceData, null, 2);
-      const blob = new Blob([jsonString], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${$activeFile.name.replace(/\.[^/.]+$/, '')}_template.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      await fileActions.saveFileToPath($activeFile.name.replace('.bly', '.json'), jsonString);
 
       toast.success($t('toolbar.templateExportedSuccess'));
     } catch (error) {
@@ -476,8 +474,6 @@
         // 修复：只处理顶级块
         for (let i = 0; i < topLevelBlocks.length; i++) {
           const block = topLevelBlocks[i];
-
-          console.log('正在处理块:', block.type);
           try {
             const state = Blockly.serialization.blocks.save(block);
             Blockly.serialization.blocks.append(state, mainWorkspace);
@@ -486,7 +482,6 @@
             console.error('处理块时发生错误:', e);
           }
         }
-
         // 强制重绘工作区
         mainWorkspace.render();
 

@@ -1,6 +1,9 @@
 /**
  * 运动轴模块的Blockly块定义
  */
+function wrapWithComments(code, blockType) {
+  return `#BLOCKLY START:${blockType}#${code}#BLOCKLY END:${blockType}#`;
+}
 
 // 定义创建轴对象块
 Blockly.Blocks['printer_axis_creat'] = {
@@ -340,7 +343,7 @@ Blockly.Python.forBlock['printer_axis_creat'] = function (block) {
     Blockly.VARIABLE_CATEGORY_NAME);
   var axisType = block.getFieldValue('AXIS_TYPE');
   var code = varName + ' = ' + axisType + '.m_axis\n';
-  return code;
+  return wrapWithComments(code, 'printer_axis_creat');
 };
 // 获取轴对象
 Blockly.Python.forBlock['printer_axis_get'] = function (block) {
@@ -380,7 +383,7 @@ Blockly.Python.forBlock['printer_axis_move_far'] = function (block) {
   var axis = Blockly.Python.valueToCode(block, 'AXIS', Blockly.Python.ORDER_MEMBER) || 'printerAxis';
   var speed = Blockly.Python.valueToCode(block, 'SPEED', Blockly.Python.ORDER_ATOMIC) || '0';
   var code = axis + '.moveFar(' + speed + ')\n';
-  return code;
+  return wrapWithComments(code, 'printer_axis_move_far');
 };
 
 // 向远端运动(带距离)
@@ -389,7 +392,7 @@ Blockly.Python.forBlock['printer_axis_move_far_distance'] = function (block) {
   var speed = Blockly.Python.valueToCode(block, 'SPEED', Blockly.Python.ORDER_ATOMIC) || '0';
   var distance = Blockly.Python.valueToCode(block, 'DISTANCE', Blockly.Python.ORDER_ATOMIC) || '0';
   var code = axis + '.moveFar(' + speed + ', ' + distance + ')\n';
-  return code;
+  return wrapWithComments(code, 'printer_axis_move_far_distance');
 };
 
 // 向原点运动(不带距离)
@@ -397,7 +400,7 @@ Blockly.Python.forBlock['printer_axis_move_origin'] = function (block) {
   var axis = Blockly.Python.valueToCode(block, 'AXIS', Blockly.Python.ORDER_MEMBER) || 'printerAxis';
   var speed = Blockly.Python.valueToCode(block, 'SPEED', Blockly.Python.ORDER_ATOMIC) || '0';
   var code = axis + '.moveOrigin(' + speed + ')\n';
-  return code;
+  return wrapWithComments(code, 'printer_axis_move_origin');
 };
 
 // 向原点运动(带距离)
@@ -406,7 +409,7 @@ Blockly.Python.forBlock['printer_axis_move_origin_distance'] = function (block) 
   var speed = Blockly.Python.valueToCode(block, 'SPEED', Blockly.Python.ORDER_ATOMIC) || '0';
   var distance = Blockly.Python.valueToCode(block, 'DISTANCE', Blockly.Python.ORDER_ATOMIC) || '0';
   var code = axis + '.moveOrigin(' + speed + ', ' + distance + ')\n';
-  return code;
+  return wrapWithComments(code, 'printer_axis_move_origin_distance');
 };
 
 // 向上运动(不带距离)
@@ -414,7 +417,7 @@ Blockly.Python.forBlock['printer_axis_move_up'] = function (block) {
   var axis = Blockly.Python.valueToCode(block, 'AXIS', Blockly.Python.ORDER_MEMBER) || 'printerAxis';
   var speed = Blockly.Python.valueToCode(block, 'SPEED', Blockly.Python.ORDER_ATOMIC) || '0';
   var code = axis + '.moveUp(' + speed + ')\n';
-  return code;
+  return wrapWithComments(code, 'printer_axis_move_up');
 };
 
 // 向上运动(带距离)
@@ -423,7 +426,7 @@ Blockly.Python.forBlock['printer_axis_move_up_distance'] = function (block) {
   var speed = Blockly.Python.valueToCode(block, 'SPEED', Blockly.Python.ORDER_ATOMIC) || '0';
   var distance = Blockly.Python.valueToCode(block, 'DISTANCE', Blockly.Python.ORDER_ATOMIC) || '0';
   var code = axis + '.moveUp(' + speed + ', ' + distance + ')\n';
-  return code;
+  return wrapWithComments(code, 'printer_axis_move_up_distance');
 };
 
 // 向下运动(不带距离)
@@ -431,7 +434,7 @@ Blockly.Python.forBlock['printer_axis_move_down'] = function (block) {
   var axis = Blockly.Python.valueToCode(block, 'AXIS', Blockly.Python.ORDER_MEMBER) || 'printerAxis';
   var speed = Blockly.Python.valueToCode(block, 'SPEED', Blockly.Python.ORDER_ATOMIC) || '0';
   var code = axis + '.moveDown(' + speed + ')\n';
-  return code;
+  return wrapWithComments(code, 'printer_axis_move_down');
 };
 
 // 向下运动(带距离)
@@ -440,14 +443,14 @@ Blockly.Python.forBlock['printer_axis_move_down_distance'] = function (block) {
   var speed = Blockly.Python.valueToCode(block, 'SPEED', Blockly.Python.ORDER_ATOMIC) || '0';
   var distance = Blockly.Python.valueToCode(block, 'DISTANCE', Blockly.Python.ORDER_ATOMIC) || '0';
   var code = axis + '.moveDown(' + speed + ', ' + distance + ')\n';
-  return code;
+  return wrapWithComments(code, 'printer_axis_move_down_distance');
 };
 
 // 停止运动
 Blockly.Python.forBlock['printer_axis_stop'] = function (block) {
   var axis = Blockly.Python.valueToCode(block, 'AXIS', Blockly.Python.ORDER_MEMBER) || 'printerAxis';
   var code = axis + '.stop()\n';
-  return code;
+  return wrapWithComments(code, 'printer_axis_stop');
 };
 
 //库预设参数的引用块

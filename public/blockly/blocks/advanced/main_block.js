@@ -1,6 +1,9 @@
 /**
  * Python主函数块定义
  */
+function wrapWithComments(code, blockType) {
+  return `#BLOCKLY START:${blockType}#${code}#BLOCKLY END:${blockType}#`;
+}
 
 // Python主函数入口点块
 Blockly.Blocks['python_main'] = {
@@ -20,7 +23,6 @@ Blockly.Blocks['python_main'] = {
 
 Blockly.Python.forBlock['python_main'] = function (block) {
   const mainCode = Blockly.Python.statementToCode(block, 'MAIN_CODE') || '    pass\n';
-
-  // 生成Python主入口点代码
-  return "if __name__ == '__main__':\n" + mainCode;
+  let code = "if __name__ == '__main__':\n" + mainCode;
+  return wrapWithComments(code,'python_main');
 }; 

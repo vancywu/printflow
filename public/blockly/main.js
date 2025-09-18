@@ -10,6 +10,10 @@ let sidebarWidth = 350; // 默认宽度
 const sidebarMinWidth = 200; // 最小宽度
 const sidebarMaxWidth = 600; // 最大宽度
 
+// 在全局变量区域添加
+let highlightDecoration = null;
+let currentHighlightBlockId = null;
+
 // 深色主题
 const DARK_THEME = Blockly.Theme.defineTheme('custom-dark', {
   name: 'custom-dark',
@@ -87,12 +91,49 @@ async function initWorkspace() {
     if (suppressChangeEvents) {
       return;
     }
+    //console.log('workspace change event:', event);
+    if (event  && event.type === 'selected') {
+      //console.log('selected block id:', event.newElementId);
+      const blockId = event.newElementId;
+      const blockPositions = window.blockPositions || {};
+
+      // 清除旧的高亮
+      if (monacoEditor && highlightDecoration) {
+        monacoEditor.deltaDecorations(highlightDecoration, []);
+        highlightDecoration = null;
+      }
+
+      if (blockId && blockPositions[blockId]) {
+        const { start, end } = blockPositions[blockId];
+        currentHighlightBlockId = blockId;
+
+        // 添加新装饰器（需要确保monaco已加载）
+        if (monacoEditor && window.monaco) {
+          // console.log(start,end);
+          highlightDecoration = monacoEditor.deltaDecorations([], [
+            {
+              range: new window.monaco.Range(start, 1, end, 1),
+              options: {
+                isWholeLine: true,
+                className: 'selectionHighlight', // 使用官方选择高亮样式
+                minimap: {
+                  color: { id: 'editor.selectionHighlightBackground' },
+                  position: 1 // 显示在右侧
+                }
+              }
+            }
+          ]);
+
+        }
+      } else {
+        currentHighlightBlockId = null;
+      }
+    }
 
     // 忽略纯UI事件（选择、滚动、点击等），仅对数据变更响应
     if (event && (event.isUiEvent || event.isUi)) {
       return;
     }
-
     // 通知父页面发生变化（用于自动保存与未保存指示器）
     window.parent.postMessage({ type: 'blockly-change' }, '*');
     updatePythonCode();
@@ -482,12 +523,177 @@ function generatePythonCode() {
 
   try {
     // 使用Blockly内置Python生成器
-    const code = Blockly.Python.workspaceToCode(workspace);
-    return code || getUIMessage('START_CREATING');
+    //const code = Blockly.Python.workspaceToCode(workspace);
+    const { cleanCode, blockPositions } = generateBlocksRange(workspace);
+    window.blockPositions = blockPositions;
+    return cleanCode || getUIMessage('START_CREATING');
   } catch (error) {
     console.error('代码生成失败:', error);
     return getUIMessage('CODE_GENERATION_ERROR', error.message);
   }
+}
+function generateBlocksRange(workspace) {
+  // 获取整个工作区的python代码
+  // 用正则表达式来匹配所有的定位注释
+  // function wrapWithComments(code, blockType) {//这是注释的生成格式
+  //     return `#BLOCKLY START:${blockType}#${code}#BLOCKLY END:${blockType}#`;
+  // }
+  //将blockType作为键值，将在代码块中的上下限存入Map<String,vector<Pair<Integer,Integer>>>中
+  // 其中Pair<Integer,Integer>表示代码块的起始位置和结束位置
+  //而且一个块可能用了多个，所以每一种块都需要vector存下所有的位置
+
+  //然后遍历工作区中所有的块，按照块的类型，得到vector<Pair<Integer,Integer>>，然后再按照同种块，不同先后顺序，得到块id和位置的唯一对应关系，存入Map<String,Pair<Integer,Integer>>中
+  //返回块id和位置的唯一对应关系Map<String,Pair<Integer,Integer>>和去掉定位注释的python代码
+
+  let code = Blockly.Python.workspaceToCode(workspace);
+  const lines = code.split('\n');
+  const blockMap = new Map();
+  const stack = [];
+
+  // 直接修改原始行数组
+  for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+    let line = lines[lineIdx];
+    let newLine = line;
+    let offset = 0;
+
+    // 处理当前行中的所有标记
+    while (true) {
+      const startIndex = newLine.indexOf('#BLOCKLY START:', offset);
+      const endIndex = newLine.indexOf('#BLOCKLY END:', offset);
+
+      let markerPos = -1;
+      let isStart = false;
+
+      // 确定最先出现的标记
+      if (startIndex !== -1 && (endIndex === -1 || startIndex < endIndex)) {
+        markerPos = startIndex;
+        isStart = true;
+      } else if (endIndex !== -1) {
+        markerPos = endIndex;
+        isStart = false;
+      }
+
+      if (markerPos === -1) break;
+
+      if (isStart) {
+        // 处理开始标记
+        const prefixLength = 15; // "#BLOCKLY START:".length
+        const endTagIndex = newLine.indexOf('#', markerPos + prefixLength);
+        // 直接截取类型部分
+        const blockType = newLine.substring(markerPos + prefixLength, endTagIndex);
+        stack.push({ type: blockType, line: lineIdx + 1 });
+
+        // 替换标记为空字符串
+        newLine = newLine.substring(0, markerPos) + newLine.substring(endTagIndex + 1);
+        offset = markerPos;
+      } else {
+        // 处理结束标记
+        const prefixLength = 13; // "#BLOCKLY END:".length
+        const endTagIndex = newLine.indexOf('#', markerPos + prefixLength);
+        // 直接截取类型部分
+        const blockType = newLine.substring(markerPos + prefixLength, endTagIndex);
+
+        if (!stack.length || stack[stack.length-1].type !== blockType) {
+          throw new Error(`Unmatched END tag for ${blockType} at line ${lineIdx+1}`);
+        }
+
+        const started = stack.pop();
+        if (!blockMap.has(blockType)) {
+          blockMap.set(blockType, []);
+        }
+        blockMap.get(blockType).push({
+          start: started.line,
+          end: lineIdx + 1
+        });
+
+        // 替换标记为空字符串
+        newLine = newLine.substring(0, markerPos) + newLine.substring(endTagIndex + 1);
+        offset = markerPos;
+      }
+    }
+
+    // 保留原始行（仅修改内容）
+    lines[lineIdx] = newLine;
+    if(lines[lineIdx].length===0){
+      lines[lineIdx]+=' ';
+    }
+  }
+
+  // 排序逻辑保持不变
+  for (const [type, positions] of blockMap) {
+    positions.sort((a, b) => a.start - b.start);
+  }
+  //将blockly块id和位置一一对应，步骤：
+  //预处理出来所有顶级块（无父节点）
+  //创建一个Map<String,vector<String>> ,key是块类型，value是所有该类型块的id，按照遍历到的先后顺序排序
+  //遍历所有顶级块,将出现的所有块类型和块id存入Map<String,vector<String>>中
+  //将现在得到的Map和之前处理代码时候得到的Map进行一一对应，得到Map<String,String>块id和位置的唯一对应关系
+  // 返回最终的Map<String,String>块id和位置的唯一对应关系
+
+  const idToPositions = new Map();
+  const allBlocks = [];
+  // 第一阶段：获取所有顶级块（无父块的块）
+  const topBlocks = workspace.getTopBlocks(false);
+  // console.log('顶级块数量:', topBlocks.length, '详情:', topBlocks);
+
+  const collectSubBlocks = (block) => {
+    allBlocks.push(block);
+    // console.log('收集块:', block.id, block.type);
+    // 获取直接子块（不包含嵌套子块）
+    const children = block.getChildren(false);
+    children.forEach(child => {
+      // console.log('处理子块:', child.id, '属于父块:', block.id);
+      collectSubBlocks(child);
+    });
+  };
+
+  // 遍历所有顶级块
+  topBlocks.forEach(topBlock => {
+    // console.log('开始处理顶级块:', topBlock.id);
+    collectSubBlocks(topBlock);
+  });
+
+  // console.log('总收集块数量:', allBlocks.length);
+
+  const typeToIds = new Map();
+  allBlocks.forEach(block => {
+    const type = block.type;
+    if (!typeToIds.has(type)) {
+      typeToIds.set(type, []);
+    }
+    typeToIds.get(type).push(block.id);
+  });
+  // console.log('typeToIds',typeToIds);
+  for (const [type, ids] of typeToIds.entries()) {
+    const positions = blockMap.get(type) || [];
+    // console.log('正在处理类型:', type, '找到位置:', positions, '对应IDs:', ids);
+
+    if (positions.length === 0) {
+      // console.warn(`类型 ${type} 在代码注释中未找到对应位置`);
+      // console.log('blockMap',blockMap);
+      continue;
+    }
+
+    // 添加更严格的长度校验
+    if (positions.length !== ids.length) {
+      // console.warn(`类型 ${type} 位置数量(${positions.length})与块数量(${ids.length})不匹配`,
+      //     '位置:', positions, 'IDs:', ids);
+      continue;
+    }
+
+    // 建立映射关系时添加索引输出
+    positions.forEach((pos, index) => {
+      // console.log(`映射 ${type}[${index}] -> ${ids[index]}`, pos);
+      idToPositions.set(ids[index], pos);
+    });
+  }
+  // console.log('blockMap',blockMap);
+  // console.log('topBlocks',workspace.getTopBlocks(false));
+  // console.log('idToPositions',idToPositions);
+  return {
+    cleanCode: lines.join('\n'),
+    blockPositions: Object.fromEntries(idToPositions)
+  };
 }
 
 // 更新Python代码显示

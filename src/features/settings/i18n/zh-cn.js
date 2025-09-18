@@ -602,6 +602,7 @@ export const zhCN = {
     importError: '导入失败',
     saveAsPython: '导出Python代码',
     saveAsJSON: '导出工作区Json文件',
+    saveAsPythonSuccess: 'Python代码导出成功',
     importTemplate: '导入工作区Json文件',
   },
 

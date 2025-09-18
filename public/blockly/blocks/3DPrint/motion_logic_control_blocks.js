@@ -2,6 +2,10 @@
  * 实现规范控制块集部分
  */
 
+function wrapWithComments(code, blockType) {
+  return `#BLOCKLY START:${blockType}#${code}#BLOCKLY END:${blockType}#`;
+}
+
 //运动逻辑控制块 - onMarkStart
 Blockly.Blocks['onMarkStart0'] = {
   init: function () {
@@ -316,7 +320,7 @@ self.first_layer= True
 self.scanning_t = None
 self.log.info("[0] self.first_layer: %s, scanning_t: %s" % (self.first_layer, self.scanning_t))
 `
-  return code;
+  return wrapWithComments(code, 'onMarkStart0');
 };
 
 Blockly.Python.forBlock['onMarkStart1'] = function (block) {
@@ -339,7 +343,7 @@ while True:
 self.log.info("[1] recoater moving leave")
 self.log.info("-"*40)
 `
-  return code;
+  return wrapWithComments(code, 'onMarkStart1');
 };
 
 Blockly.Python.forBlock['onMarkStart2'] = function (block) {
@@ -369,7 +373,7 @@ while True:
 self.log.info("[2] powderbed moving leave")
 self.log.info("-"*40)
 `
-  return code;
+  return wrapWithComments(code, 'onMarkStart2');
 };
 
 Blockly.Python.forBlock['onMarkStart3'] = function (block) {
@@ -398,7 +402,7 @@ while True:
     
 self.log.info("[3] recoater moving leave")
 `
-  return code;
+  return wrapWithComments(code, 'onMarkStart3');
 };
 
 Blockly.Python.forBlock['onMarkStart4'] = function (block) {
@@ -406,7 +410,7 @@ Blockly.Python.forBlock['onMarkStart4'] = function (block) {
 self.log.info("onMarkStart leave------------")
 return True
 `
-  return code;
+  return wrapWithComments(code, 'onMarkStart4');
 };
 
 //python代码生成逻辑
@@ -418,7 +422,7 @@ self.log.info("onLayerStart enter------------")
 
 self.log.info("[0] self.first_layer: %s, scanning_t: %s" % (self.first_layer, self.scanning_t))
 `
-  return code;
+  return wrapWithComments(code, 'onLayerStart0');
 };
 
 Blockly.Python.forBlock['onLayerStart1'] = function (block) {
@@ -453,7 +457,7 @@ if not self.first_layer :
 
 self.log.info("-" * 40)
 `
-  return code;
+  return wrapWithComments(code, 'onLayerStart1');
 };
 
 Blockly.Python.forBlock['onLayerStart2'] = function (block) {
@@ -485,7 +489,7 @@ if travel2 > 0 :
 self.log.info("[2] recoater moving leave")
 self.log.info("-" * 40)
 `
-  return code;
+  return wrapWithComments(code, 'onLayerStart2');
 };
 
 Blockly.Python.forBlock['onLayerStart3'] = function (block) {
@@ -517,7 +521,7 @@ while True:
 self.log.info("[3] buildPlat moving leave")
 self.log.info("-" * 40)
 `
-  return code;
+  return wrapWithComments(code, 'onLayerStart3');
 };
 
 Blockly.Python.forBlock['onLayerStart4'] = function (block) {
@@ -549,7 +553,7 @@ if travel2 > 0 :
 
 self.log.info("-" * 40)
 `
-  return code;
+  return wrapWithComments(code, 'onLayerStart4');
 };
 
 Blockly.Python.forBlock['onLayerStart5'] = function (block) {
@@ -579,7 +583,7 @@ while True:
 self.log.info("[5] buildPlat moving leave")
 self.log.info("-" * 40)
 `
-  return code;
+  return wrapWithComments(code, 'onLayerStart5');
 };
 
 Blockly.Python.forBlock['onLayerStart6'] = function (block) {
@@ -596,7 +600,7 @@ self.log.info("[6] run scanning thread leave")
 self.log.info("onLayerStart leave------------")
 return True
 `
-  return code;
+  return wrapWithComments(code, 'onLayerStart6');
 };
 
 Blockly.Python.forBlock['onLayerStart7'] = function (block) {
@@ -604,12 +608,12 @@ Blockly.Python.forBlock['onLayerStart7'] = function (block) {
 self.log.info("onLayerStart leave------------")
 return True
 `
-  return code;
+  return wrapWithComments(code, 'onLayerStart7');
 };
 
 Blockly.Python.forBlock['onLayerScanning0_define'] = function (block) {
   var code = 'self.log.info("onLayerScanning enter------------")\n';
-  return code;
+  return wrapWithComments(code, 'onLayerScanning0_define');
 };
 
 Blockly.Python.forBlock['onLayerScanning1_define'] = function (block) {
@@ -632,7 +636,7 @@ Blockly.Python.forBlock['onLayerScanning1_define'] = function (block) {
     '    time.sleep(0.1)\n' +
     'self.log.info("[1] powderbed moving leave")\n' +
     'self.log.info("-" * 40)\n';
-  return code;
+  return wrapWithComments(code, 'onLayerScanning1_define');
 };
 
 Blockly.Python.forBlock['onLayerScanning2_define'] = function (block) {
@@ -651,7 +655,7 @@ Blockly.Python.forBlock['onLayerScanning2_define'] = function (block) {
     '    time.sleep(0.1)\n' +
     'self.log.info("[2] recoater moving leave")\n' +
     'self.log.info("-" * 40)\n';
-  return code;
+  return wrapWithComments(code, 'onLayerScanning2_define');
 };
 
 Blockly.Python.forBlock['onLayerScanning3_define'] = function (block) {
@@ -674,7 +678,7 @@ Blockly.Python.forBlock['onLayerScanning3_define'] = function (block) {
     '    time.sleep(0.1)\n' +
     'self.log.info("[3] powderbed moving leave")\n' +
     'self.log.info("-" * 40)\n';
-  return code;
+  return wrapWithComments(code, 'onLayerScanning3_define');
 };
 
 Blockly.Python.forBlock['onLayerScanning4_define'] = function (block) {
@@ -695,43 +699,43 @@ Blockly.Python.forBlock['onLayerScanning4_define'] = function (block) {
     '            return False\n' +
     '    time.sleep(0.1)\n' +
     'self.log.info("[4] recoater moving leave")\n';
-  return code;
+  return wrapWithComments(code, 'onLayerScanning4_define');
 };
 
 Blockly.Python.forBlock['onLayerScanning5_define'] = function (block) {
   var code = 'self.log.info("onLayerScanning leave------------")\n' +
     'return True\n';
-  return code;
+  return wrapWithComments(code, 'onLayerScanning5_define');
 };
 
 Blockly.Python.forBlock['onLayerFinish0_define'] = function (block) {
   var code = 'self.log.info("onLayerFinish enter------------")\n' +
     'self.log.info("[0] self.scanning_t: %s" % (self.scanning_t))\n';
-  return code;
+  return wrapWithComments(code, 'onLayerFinish0_define');
 };
 
 Blockly.Python.forBlock['onLayerFinish1_define'] = function (block) {
   var code = 'if self.scanning_t:\n' +
     '    self.scanning_t.join(timeout = 15)\n' +
     '    self.log.info("[1] scanning thread timeout.")\n';
-  return code;
+  return wrapWithComments(code, 'onLayerFinish1_define');
 };
 
 Blockly.Python.forBlock['onLayerFinish2_define'] = function (block) {
   var code = 'self.log.info("onLayerFinish leave------------")\n' +
     'return True\n';
-  return code;
+  return wrapWithComments(code, 'onLayerFinish2_define');
 };
 
 Blockly.Python.forBlock['onMarkStop0_define'] = function (block) {
   var code = 'self.log.info("onMarkStop enter------------")\n';
-  return code;
+  return wrapWithComments(code, 'onMarkStop0_define');
 };
 
 Blockly.Python.forBlock['onMarkStop1_define'] = function (block) {
   var code = 'self.log.info("onMarkStop leave------------")\n' +
     'return True\n';
-  return code;
+  return wrapWithComments(code, 'onMarkStop1_define');
 };
 
 Blockly.Python.forBlock['isReachedPosition_define'] = function (block) {
@@ -746,5 +750,5 @@ def isReachedPosition(self, distance, travel):
     self.log.info("    is reached position: %s = |%f - %f| <= %f" % (isReached, distance, travel, EPSILON))
     return isReached
 `
-  return code;
+  return wrapWithComments(code, 'isReachedPosition_define');
 };

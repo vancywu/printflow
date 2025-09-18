@@ -2,6 +2,9 @@
  * 日志模块的Blockly块定义
  * 包含创建Log对象和各级别日志输出方法
  */
+function wrapWithComments(code, blockType) {
+  return `#BLOCKLY START:${blockType}#${code}#BLOCKLY END:${blockType}#`;
+}
 
 // 定义创建日志对象块
 Blockly.Blocks['log_create'] = {
@@ -119,7 +122,7 @@ Blockly.Python.forBlock['log_create'] = function (block) {
 
   // 使用P3dDevRTDS模块创建Log实例
   var code = varName + ' = P3dDevRTDS.Log(' + module + ', ' + title + ')\n';
-  return code;
+  return wrapWithComments(code, 'log_create');
 };
 
 // Python代码生成器
@@ -127,13 +130,14 @@ Blockly.Python.forBlock['log_info'] = function (block) {
   var logInstance = Blockly.Python.valueToCode(block, 'LOG_INSTANCE', Blockly.Python.ORDER_MEMBER) || 'log';
   var message = Blockly.Python.valueToCode(block, 'MESSAGE', Blockly.Python.ORDER_ATOMIC) || '""';
   var useFormat = block.getFieldValue('USE_FORMAT');
-
+  let code;
   if (useFormat === 'YES') {
     var args = Blockly.Python.valueToCode(block, 'ARGS', Blockly.Python.ORDER_ATOMIC) || '()';
-    return logInstance + '.info(' + message + ' % ' + args + ')\n';
+    code = logInstance + '.info(' + message + ' % ' + args + ')\n';
   } else {
-    return logInstance + '.info(' + message + ')\n';
+    code = logInstance + '.info(' + message + ')\n';
   }
+  return wrapWithComments(code, 'log_info');
 };
 
 Blockly.Python.forBlock['log_debug'] = function (block) {
@@ -141,7 +145,7 @@ Blockly.Python.forBlock['log_debug'] = function (block) {
   var message = Blockly.Python.valueToCode(block, 'MESSAGE', Blockly.Python.ORDER_ATOMIC) || '""';
 
   var code = logInstance + '.debug(' + message + ')\n';
-  return code;
+  return wrapWithComments(code, 'log_debug');
 };
 
 Blockly.Python.forBlock['log_warning'] = function (block) {
@@ -149,7 +153,7 @@ Blockly.Python.forBlock['log_warning'] = function (block) {
   var message = Blockly.Python.valueToCode(block, 'MESSAGE', Blockly.Python.ORDER_ATOMIC) || '""';
 
   var code = logInstance + '.warning(' + message + ')\n';
-  return code;
+  return wrapWithComments(code, 'log_warning');
 };
 
 Blockly.Python.forBlock['log_error'] = function (block) {
@@ -157,7 +161,7 @@ Blockly.Python.forBlock['log_error'] = function (block) {
   var message = Blockly.Python.valueToCode(block, 'MESSAGE', Blockly.Python.ORDER_ATOMIC) || '""';
 
   var code = logInstance + '.error(' + message + ')\n';
-  return code;
+  return wrapWithComments(code, 'log_error');
 };
 
 Blockly.Python.forBlock['log_get_variable'] = function (block) {
@@ -165,7 +169,6 @@ Blockly.Python.forBlock['log_get_variable'] = function (block) {
   var varName = Blockly.Python.nameDB_.getName(
     block.getFieldValue('VAR_NAME'),
     Blockly.VARIABLE_CATEGORY_NAME);
-
   return [varName, Blockly.Python.ORDER_ATOMIC];
 };
 
@@ -207,6 +210,6 @@ Blockly.Python.forBlock['log_info_format'] = function (block) {
   var arg1 = Blockly.Python.valueToCode(block, 'ARG1', Blockly.Python.ORDER_ATOMIC) || 'None';
   var arg2 = Blockly.Python.valueToCode(block, 'ARG2', Blockly.Python.ORDER_ATOMIC) || 'None';
   var arg3 = Blockly.Python.valueToCode(block, 'ARG3', Blockly.Python.ORDER_ATOMIC) || 'None';
-
-  return logInstance + '.info(' + format + ' % (' + [arg0, arg1, arg2, arg3].join(', ') + '))\n';
+  let code = logInstance + '.info(' + format + ' % (' + [arg0, arg1, arg2, arg3].join(', ') + '))\n';
+  return wrapWithComments(code, 'log_info_format');
 };

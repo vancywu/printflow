@@ -239,5 +239,55 @@ export const fileActions = {
 
       return remainingFiles;
     });
+  },
+  // 保存文件到指定路径（带文件名自定义）
+  saveFileToPath: async (fileName, content) => {
+    try {
+      // 根据后缀确定MIME类型
+      let mimeType, ext;
+      if (fileName.endsWith('.json')) {
+        mimeType = 'application/json';
+        ext = '.json';
+      } else if (fileName.endsWith('.py')) {
+        mimeType = 'text/x-python';
+        ext = '.py';
+      } else {
+        throw new Error('仅支持 .json 和 .py 文件类型');
+      }
+
+      // 强制锁定文件类型
+      const handle = await window.showSaveFilePicker({
+        suggestedName: fileName,
+        types: [{
+          description: 'Files',
+          accept: { [mimeType]: [ext] } // 动态设置MIME类型和扩展名
+        }]
+      });
+
+      // 验证实际保存路径的后缀
+      if (!handle.name.endsWith(ext)) {
+        throw new Error(`文件后缀必须为 ${ext}`);
+      }
+
+      const writable = await handle.createWritable();
+      await writable.write(content);
+      await writable.close();
+
+      return {
+        success: true,
+        message: '文件保存成功',
+        handle: {
+          name: handle.name,
+          kind: handle.kind,
+          isFile: true
+        }
+      };
+    } catch (error) {
+      if (error.name === 'AbortError') {
+        return { success: false, message: '用户取消了保存操作' };
+      }
+      // console.error('文件保存失败:', error);
+      return { success: false, message: error.message };
+    }
   }
 };

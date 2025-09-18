@@ -1,5 +1,5 @@
 import {toast} from "@core/stores/toast.js";
-import {t} from "@features/settings/i18n/index.js";
+
 
 /**
  * 将块集合转换为Json字符串
@@ -21,7 +21,7 @@ export const blocklyActions = {
             const block = blocks[i];
             if (!block) continue;
 
-            console.log('正在处理块:', block.type);
+            // console.log('正在处理块:', block.type);
             try {
                 const state = Blockly.serialization.blocks.save(block);
                 Blockly.serialization.blocks.append(state, tempWorkspace);
@@ -47,7 +47,7 @@ export const blocklyActions = {
         const tempWorkspace = new Blockly.Workspace();
         // 加载模板到临时工作区
         Blockly.serialization.workspaces.load(workspaceData, tempWorkspace);
-        console.log('临时工作区块数量:', tempWorkspace.getAllBlocks(false).length); // 添加块数量日志
+        // console.log('临时工作区块数量:', tempWorkspace.getAllBlocks(false).length); // 添加块数量日志
         let blockCount = 0;
         // 获取所有块并复制到主工作区
         const blocks = tempWorkspace.getAllBlocks(false);
@@ -61,7 +61,5 @@ export const blocklyActions = {
             }
         });
         return topLevelBlocks;
-
     }
-
 };
