@@ -3,6 +3,7 @@ import cors from 'cors';
 import { spawn } from 'child_process';
 import os from 'os';
 import helmet from 'helmet';
+import path from 'path';
 
 const app = express();
 
@@ -41,6 +42,18 @@ app.post('/api/python/run', async (req, res) => {
  * 使用用户选择的解释器执行代码
  */
 async function executeCodeWithSelectedInterpreter(code, interpreterSettings) {
+  // 动态导入安全检查模块
+  const { checkCodeSafety } = await import('./safetyChecker.js');
+  
+  // 检查代码安全性
+  if (!checkCodeSafety(code)) {
+    return Promise.resolve({
+      success: false,
+      output: '',
+      error: '代码包含不安全的操作，无法执行'
+    });
+  }
+  
   return new Promise((resolve) => {
     const command = buildCommand(interpreterSettings);
 
@@ -145,11 +158,28 @@ function buildCommand(interpreterSettings) {
   return [isWindows ? 'python' : 'python3', ...pythonArgs];
 }
 
+// 配置静态文件服务（仅在生产环境中启用）
+if (process.env.NODE_ENV === 'production') {
+  // 静态文件目录
+  const staticDir = path.join(__dirname, '../dist');
+  
+  // 提供静态文件服务
+  app.use(express.static(staticDir));
+  
+  // SPA路由 fallback
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(staticDir, 'index.html'));
+  });
+}
+
 // 启动服务器
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`服务器运行在端口 ${PORT}`);
   console.log(`API端点: http://localhost:${PORT}/api/python/run`);
+  if (process.env.NODE_ENV === 'production') {
+    console.log('静态文件服务已启用');
+  }
 });
 
 export default app;
