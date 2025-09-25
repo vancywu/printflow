@@ -20,9 +20,11 @@
     "server:dev": "nodemon server/app.js"
   },
   "dependencies": {
+    "@electron/remote": "^2.1.3",
     "@monaco-editor/loader": "^1.5.0",
     "cors": "^2.8.5",
     "express": "^4.21.2",
+    "file-selector": "^2.1.2",
     "helmet": "^8.1.0",
     "lucide-svelte": "^0.539.0",
     "uuid": "^11.0.3"

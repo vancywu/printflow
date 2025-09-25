@@ -2,11 +2,10 @@
  * 日志模块的Blockly块定义
  * 包含创建Log对象和各级别日志输出方法
  */
-function wrapWithComments(code, blockType) {
-  return `#BLOCKLY START:${blockType}#${code}#BLOCKLY END:${blockType}#`;
-}
+
 
 // 定义创建日志对象块
+
 Blockly.Blocks['log_create'] = {
   init: function () {
     this.appendDummyInput()

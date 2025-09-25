@@ -2,10 +2,6 @@
  * 实现规范控制块集部分
  */
 
-function wrapWithComments(code, blockType) {
-  return `#BLOCKLY START:${blockType}#${code}#BLOCKLY END:${blockType}#`;
-}
-
 //运动逻辑控制块 - onMarkStart
 Blockly.Blocks['onMarkStart0'] = {
   init: function () {

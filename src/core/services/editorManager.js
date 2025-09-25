@@ -111,7 +111,7 @@ class EditorManager {
    */
   async getOrCreateEditor(file, currentLanguage, parentContainer) {
     const editorType = this.getEditorType(file, currentLanguage);
-    const editorKey = `${file.id}_${editorType}`;
+    const editorKey = `${file.id}:${editorType}`;
 
     // 如果编辑器已存在，直接返回
     if (this.editors.has(editorKey)) {
@@ -737,7 +737,7 @@ class EditorManager {
    */
   switchToEditor(file, currentLanguage) {
     const editorType = this.getEditorType(file, currentLanguage);
-    const editorKey = `${file.id}_${editorType}`;
+    const editorKey = `${file.id}:${editorType}`;
 
     // 隐藏所有编辑器
     this.containers.forEach((container) => {
@@ -765,7 +765,7 @@ class EditorManager {
    */
   getEditor(file, currentLanguage) {
     const editorType = this.getEditorType(file, currentLanguage);
-    const editorKey = `${file.id}_${editorType}`;
+    const editorKey = `${file.id}:${editorType}`;
     return this.editors.get(editorKey);
   }
 
@@ -774,7 +774,7 @@ class EditorManager {
    */
   destroyEditor(file, currentLanguage) {
     const editorType = this.getEditorType(file, currentLanguage);
-    const editorKey = `${file.id}_${editorType}`;
+    const editorKey = `${file.id}:${editorType}`;
 
     const editor = this.editors.get(editorKey);
     const container = this.containers.get(editorKey);
@@ -825,7 +825,7 @@ class EditorManager {
     const fileIdsToDelete = new Set();
 
     this.editors.forEach((editor, key) => {
-      const fileId = key.split('_')[0];
+      const fileId = key.split(':')[0];
       if (!openFileIds.includes(fileId)) {
         keysToDelete.push(key);
         fileIdsToDelete.add(fileId);

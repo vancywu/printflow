@@ -1,6 +1,3 @@
-function wrapWithComments(code, blockType) {
-  return `#BLOCKLY START:${blockType}#${code}#BLOCKLY END:${blockType}#`;
-}
 
 //检查自定义块
 Blockly.Blocks['check_flow'] = {

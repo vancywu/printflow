@@ -1,10 +1,6 @@
 /**
  * Python 面向对象积木
  */
-function wrapWithComments(code, blockType) {
-  return `#BLOCKLY START:${blockType}#${code}#BLOCKLY END:${blockType}#`;
-}
-
 // ------------------------
 // 工具函数
 // ------------------------

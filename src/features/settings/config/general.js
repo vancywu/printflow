@@ -56,22 +56,6 @@ export const generalCategory = {
           description: `${lang.nativeName} interface`
         }));
       }
-    },
-    {
-      key: 'pyExportPath',
-      get name() { return getTranslation('settings.items.pyExportPath.name'); },
-      get description() { return getTranslation('settings.items.pyExportPath.description'); },
-      type: 'text',
-      default: '',
-      placeholder: getTranslation('settings.items.pathPlaceholder')
-    },
-    {
-      key: 'jsonExportPath',
-      get name() { return getTranslation('settings.items.jsonExportPath.name'); },
-      get description() { return getTranslation('settings.items.jsonExportPath.description'); },
-      type: 'text',
-      default: '',
-      placeholder: getTranslation('settings.items.pathPlaceholder')
     }
   ]
 };

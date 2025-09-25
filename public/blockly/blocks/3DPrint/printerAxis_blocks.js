@@ -1,9 +1,6 @@
 /**
  * 运动轴模块的Blockly块定义
  */
-function wrapWithComments(code, blockType) {
-  return `#BLOCKLY START:${blockType}#${code}#BLOCKLY END:${blockType}#`;
-}
 
 // 定义创建轴对象块
 Blockly.Blocks['printer_axis_creat'] = {

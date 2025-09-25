@@ -2,10 +2,6 @@
  * 实现打印流
  * 打印流是一个控制打印操作的类，包含了打印开始、停止、层扫描开始和层扫描结束等方法。
  */
-function wrapWithComments(code, blockType) {
-  return `#BLOCKLY START:${blockType}#${code}#BLOCKLY END:${blockType}#`;
-}
-
 Blockly.Python.provideFunction_ = function (name, code) {
   //在每一行元素后添加回车
   if (Blockly.Python.definitions_[name] === undefined) {

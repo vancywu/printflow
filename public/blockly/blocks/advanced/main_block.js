@@ -1,9 +1,6 @@
 /**
  * Python主函数块定义
  */
-function wrapWithComments(code, blockType) {
-  return `#BLOCKLY START:${blockType}#${code}#BLOCKLY END:${blockType}#`;
-}
 
 // Python主函数入口点块
 Blockly.Blocks['python_main'] = {
