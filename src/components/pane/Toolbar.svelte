@@ -908,13 +908,13 @@
   <!-- svelte-ignore a11y-click-events-have-key-events -->
   <!-- svelte-ignore a11y-no-static-element-interactions -->
   <div
-    class="site-logo"
-    title={$t('toolbar.aboutTitle')}
-    on:click|stopPropagation={showAbout}
-  >
-    <img src="/icons/icon_128.png" alt="BlocklyIDE" class="logo-icon" />
-    <span class="logo-text">BlocklyIDE</span>
-  </div>
+      class="site-logo"
+      title={$t('toolbar.aboutTitle')}
+      on:click|stopPropagation={showAbout}
+    >
+      <img src="/icons/logo.png" alt="PrintFlow3D 流程建模软件" class="logo-icon" />
+      <span class="logo-text">PrintFlow3D 流程建模软件</span>
+    </div>
 
   {#each menus as menu}
     <!-- svelte-ignore a11y-click-events-have-key-events -->
@@ -991,8 +991,8 @@
   }
 
   .logo-icon {
-    width: 16px;
-    height: 16px;
+    width: 30px;
+    height: 30px;
     object-fit: contain;
   }
 

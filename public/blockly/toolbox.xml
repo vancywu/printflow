@@ -1,4 +1,4 @@
-<!-- Blockly工作区的定义 -->
+<!-- 可视化编程工作区的定义 -->
 <xml id="toolbox" style="display: none">
   <!-- 基础类别 -->
   <category name="基础" colour="200">

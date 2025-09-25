@@ -425,7 +425,7 @@ class EditorManager {
               version: '1.0.0',
               metadata: {
                 name: file.name,
-                description: '由Blockly IDE创建',
+                description: '由PrintFlow3D创建',
                 created: file.created || new Date().toISOString(),
                 modified: new Date().toISOString()
               },
@@ -491,7 +491,7 @@ class EditorManager {
                   version: '1.0.0',
                   metadata: {
                     name: file.name,
-                    description: '由Blockly IDE创建'
+                    description: '由PrintFlow3D创建'
                   },
                   workspace: workspaceData
                 }, null, 2);

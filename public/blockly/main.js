@@ -181,7 +181,7 @@ window.addEventListener('message', (event) => {
   if (type === 'export-bly' && workspace) {
     try {
       const metadata = data?.metadata || {};
-      const filename = data?.filename || 'blockly-project.bly';
+      const filename = data?.filename || 'printflow3d-project.bly';
       const blyData = exportWorkspaceToBlyFile(workspace, metadata, filename);
       window.parent.postMessage({
         type: 'bly-exported',

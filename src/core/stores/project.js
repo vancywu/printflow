@@ -16,7 +16,7 @@ import { dialog } from './modal.js';
 import { i18nActions } from '../../features/settings/i18n/index.js';
 
 // 持久化相关常量
-const PROJECT_STORAGE_KEY = 'blockly-ide-last-project';
+const PROJECT_STORAGE_KEY = 'printflow3d-last-project';
 
 // 项目持久化服务
 const projectPersistence = {
@@ -134,7 +134,7 @@ const projectPersistence = {
  */
 function openProjectDB() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('BlocklyIDE-Projects', 1);
+    const request = indexedDB.open('PrintFlow3D-Projects', 1);
 
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);

@@ -1,9 +1,9 @@
 {
-  "name": "blockly-ide",
+  "name": "printflow3d",
   "private": true,
-  "version": "1.0.0",
-  "description": "BlocklyIDE - 一个基于Svelte的轻量级代码编辑器",
-  "author": "BlocklyIDE Team",
+  "version": "0.0.0",
+  "description": "PrintFlow3D - 一款用于3D打印的轻量级低代码平台",
+  "author": "PrintFlow3D Team",
   "keywords": [
     "ide",
     "editor",

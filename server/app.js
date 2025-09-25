@@ -61,7 +61,7 @@ async function executeCodeWithSelectedInterpreter(code, interpreterSettings) {
     let stderr = '';
 
     // 设置可配置超时（默认5000毫秒，范围100毫秒-60000毫秒）
-    const configuredTimeoutMs = Number(interpreterSettings?.timeoutMs) || 5000;
+    const configuredTimeoutMs = Number(interpreterSettings?.timeoutMs) || 60000;
     const timeoutMs = Math.max(100, Math.min(60000, configuredTimeoutMs));
 
     const child = spawn(command[0], command.slice(1), {
