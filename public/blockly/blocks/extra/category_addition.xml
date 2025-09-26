@@ -1,0 +1,5 @@
+<!-- 增加类别的按钮 -->
+<xml id="toolbox" style="display: none">
+  <!-- 类别添加按钮 -->
+  <button text="＋添加类别" callbackKey="category_addition_button"></button>
+</xml>

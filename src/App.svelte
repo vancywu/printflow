@@ -35,6 +35,7 @@
   setContext('activeFile', activeFile);
   setContext('fileTree', fileTree);
   setContext('openSettings', openSettings);
+  setContext('openBlockEditor', openBlockEditor);
 
   // 终端面板引用
   let terminalPanel;
@@ -182,6 +183,7 @@
     const existingSettings = $openFiles.find(
       file => file.id === '__settings__',
     );
+    console.log(existingSettings);
     if (existingSettings) {
       // 如果已经打开，直接切换到设置页面
       activeFile.set(existingSettings);
@@ -189,6 +191,32 @@
       // 如果没有打开，添加到打开文件列表
       openFiles.update(files => [...files, settingsFile]);
       activeFile.set(settingsFile);
+    }
+  }
+
+    // 显示块编辑页面
+  function openBlockEditor() {
+    // 创建页面文件对象
+    const blockEditFile = {
+      id: '__blockEdit__',
+      name: $t('menu.blockEditor'),
+      type: 'blockedit',
+      content: '',
+      isSpecial: true,
+    };
+
+    // 检查是否已经打开页面
+    const existingBlockEdit = $openFiles.find(
+      file => file.id === '__blockEdit__',
+    );
+    console.log(existingBlockEdit);
+    if (existingBlockEdit) {
+      // 如果已经打开，直接切换到页面
+      activeFile.set(existingBlockEdit);
+    } else {
+      // 如果没有打开，添加到打开文件列表
+      openFiles.update(files => [...files, blockEditFile]);
+      activeFile.set(blockEditFile);
     }
   }
 

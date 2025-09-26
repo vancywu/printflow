@@ -28,7 +28,8 @@ class EditorManager {
     this.EDITOR_TYPES = {
       CODE: 'code',
       BLOCKLY: 'blockly',
-      SETTINGS: 'settings'
+      SETTINGS: 'settings',
+      BLOCKEDIT: 'blockedit'
     };
 
     // 监听Blockly相关事件
@@ -41,6 +42,7 @@ class EditorManager {
   getEditorType(file, currentLanguage) {
     if (!file) return null;
     if (file.type === 'settings') return this.EDITOR_TYPES.SETTINGS;
+    if (file.type === 'blockedit') return this.EDITOR_TYPES.BLOCKEDIT;
 
     // 优先使用文件的编辑器类型偏好
     if (this.fileEditorPreferences.has(file.id)) {
@@ -150,6 +152,9 @@ class EditorManager {
           break;
         case this.EDITOR_TYPES.SETTINGS:
           editorInstance = await this.createSettingsEditor(container);
+          break;
+        case this.EDITOR_TYPES.BLOCKEDIT:
+          editorInstance = await this.createBlocksEditEditor(container);
           break;
         default:
           throw new Error(`未知的编辑器类型: ${editorType}`);
@@ -680,14 +685,37 @@ class EditorManager {
    * 创建设置编辑器实例
    */
   async createSettingsEditor(container) {
-    // 设置编辑器是一个特殊的Svelte组件，这里只是占位
-    // 实际实现会在EditorArea中处理
     return {
       type: this.EDITOR_TYPES.SETTINGS,
       instance: null,
 
       dispose: () => {
         // 设置面板不需要特殊销毁逻辑
+      }
+    };
+  }
+
+  /**
+   * 创建设置Block编辑器实例
+   */
+  async createBlocksEditEditor(container) {
+    // 在设置编辑器实例中嵌入 index.html 网页
+    const iframe = document.createElement('iframe');
+    iframe.src = '../../../public/blockfactory/index.html';
+    iframe.style.cssText = `
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: white;
+      display: block;
+    `;
+    container.appendChild(iframe);
+
+    return {
+      type: this.EDITOR_TYPES.BLOCKEDIT,
+      instance: iframe,
+      dispose: () => {
+        container.removeChild(iframe);
       }
     };
   }

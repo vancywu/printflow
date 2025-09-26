@@ -1,0 +1,2 @@
+<!-- +号按钮 -->
+<button text="添加自定义块＋" callbackKey="plus_button"></button>
