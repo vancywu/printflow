@@ -371,18 +371,40 @@
             frameExists: !!blocklyWin,
             APIExists: blocklyWin?.BlocklyCodeAPI,
           });
+          
+          // 如果Blockly框架不可用，尝试直接保存文件内容
+          const blob = new Blob([$activeFile.content], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = $activeFile.name;
+          a.click();
+          URL.revokeObjectURL(url);
           return;
         }
 
-        // 通过iframe的contentWindow访问
-        const fileContent = await blocklyWin.BlocklyCodeAPI.getPythonCode();
-        const blob = new Blob([fileContent], { type: 'text/plain' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = $activeFile.name.replace('.bly', '.py');
-        a.click();
-        URL.revokeObjectURL(url);
+        // 尝试获取完整的工作区数据（.bly格式）
+        try {
+          // 先尝试直接保存文件内容（已经是.bly格式）
+          const blob = new Blob([$activeFile.content], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = $activeFile.name;
+          a.click();
+          URL.revokeObjectURL(url);
+        } catch (e) {
+          console.error('直接保存.bly文件失败，尝试替代方案:', e);
+          // 备用方案：获取Python代码并保存
+          const fileContent = await blocklyWin.BlocklyCodeAPI.getPythonCode();
+          const blob = new Blob([fileContent], { type: 'text/plain' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = $activeFile.name.replace('.bly', '.py');
+          a.click();
+          URL.revokeObjectURL(url);
+        }
       } catch (error) {
         toast.error($t('toolbar.crossFrameError'));
       }

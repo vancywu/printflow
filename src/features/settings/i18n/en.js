@@ -486,6 +486,7 @@ export const en = {
       loadDirectoryFailed: 'Failed to load directory',
       refreshProjectFailed: 'Failed to refresh project',
       parentDirectoryNotFound: 'Parent directory not found',
+      createBlankFailed: 'Failed to create blank project',
     },
 
     // Folder operations

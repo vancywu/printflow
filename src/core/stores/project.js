@@ -227,6 +227,27 @@ export const projectActions = {
       }
 
       const dirHandle = await openDirectoryPicker();
+      return this.openProjectWithHandle(dirHandle);
+    } catch (error) {
+      console.error(i18nActions.getTranslation('project.operations.openProjectFailed') + ':', error);
+      return {
+        success: false,
+        message: error.message || i18nActions.getTranslation('project.operations.openProjectFailed')
+      };
+    }
+  },
+
+  /**
+   * 使用已有的目录句柄打开项目
+   * @param {FileSystemDirectoryHandle} dirHandle - 目录句柄
+   */
+  async openProjectWithHandle(dirHandle) {
+    try {
+      const status = getFileSystemAccessStatus();
+      if (!status.supported) {
+        throw new Error(status.message);
+      }
+
       const structure = await readDirectoryStructure(dirHandle);
 
       projectRoot.set(dirHandle);
@@ -237,7 +258,7 @@ export const projectActions = {
       // 保存项目信息到持久化存储
       await projectPersistence.saveProject(dirHandle, dirHandle.name);
 
-      return {
+      return { 
         success: true,
         message: i18nActions.getTranslation('project.operations.projectOpenedSuccess', { name: dirHandle.name })
       };

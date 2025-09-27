@@ -486,6 +486,7 @@ export const zhCN = {
       loadDirectoryFailed: '加载目录失败',
       refreshProjectFailed: '刷新项目失败',
       parentDirectoryNotFound: '找不到父目录',
+      createBlankFailed: '创建空白工程失败',
     },
 
     // 文件夹操作

@@ -123,6 +123,12 @@ export async function showSaveFilePicker(suggestedName = 'untitled.txt', options
       suggestedName,
       types: options.types || [
         {
+          description: 'Blockly建模文件',
+          accept: {
+            'application/json': ['.bly'],
+          },
+        },
+        {
           description: '文本文件',
           accept: {
             'text/plain': ['.txt'],
