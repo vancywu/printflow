@@ -700,7 +700,9 @@ class EditorManager {
    */
   async createBlocksEditEditor(container) {
     // 在设置编辑器实例中嵌入 index.html 网页
+    /** @type {HTMLIFrameElement} */
     const iframe = document.createElement('iframe');
+    iframe.id = 'blocklyEditorIframe';
     iframe.src = '../../../public/blockfactory/index.html';
     iframe.style.cssText = `
       width: 100%;

@@ -143,6 +143,13 @@ export function applyTheme(themeId) {
   // 设置数据属性，方便CSS选择器使用
   root.setAttribute('data-theme', themeId);
 
+  // 获取 iframe 窗口对象
+  const iframe = document.getElementById('blocklyEditorIframe');
+  if (iframe && iframe.contentWindow) {
+    const childWindow = iframe.contentWindow;
+    childWindow.postMessage({payload: theme.id}, '*');
+  }
+
   // 使用新的重载管理器来处理重载请求
   showBlocklyReloadPrompt(themeId);
 

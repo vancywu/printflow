@@ -234,7 +234,7 @@
   blockToDom$$module$build$src$core$xml = function (a, b) {
     if (a.isInsertionMarker()) return (b = a.getChildren(!1)[0]) ? blockToDom$$module$build$src$core$xml(b) : new DocumentFragment; const c = $.createElement$$module$build$src$core$utils$xml(a.isShadow() ? "shadow" : "block"); c.setAttribute("type", a.type); b || (c.id = a.id); if (a.mutationToDom) { var d = a.mutationToDom(); d && (d.hasChildNodes() || d.hasAttributes()) && c.appendChild(d) } allFieldsToDom$$module$build$src$core$xml(a, c); if (d = a.getCommentText()) {
       var e = a.getIcon(IconType$$module$build$src$core$icons$icon_types.COMMENT),
-      f = e.getBubbleSize(); e = e.bubbleIsVisible(); var g = $.createElement$$module$build$src$core$utils$xml("comment"); g.appendChild($.createTextNode$$module$build$src$core$utils$xml(d)); g.setAttribute("pinned", `${e}`); g.setAttribute("h", String(f.height)); g.setAttribute("w", String(f.width)); c.appendChild(g)
+        f = e.getBubbleSize(); e = e.bubbleIsVisible(); var g = $.createElement$$module$build$src$core$utils$xml("comment"); g.appendChild($.createTextNode$$module$build$src$core$utils$xml(d)); g.setAttribute("pinned", `${e}`); g.setAttribute("h", String(f.height)); g.setAttribute("w", String(f.width)); c.appendChild(g)
     } a.data && (d = $.createElement$$module$build$src$core$utils$xml("data"), d.appendChild($.createTextNode$$module$build$src$core$utils$xml(a.data)), c.appendChild(d)); for (d = 0; d < a.inputList.length; d++) {
       f = a.inputList[d];
       var h = void 0; e = !0; if (f.type !== $.inputTypes$$module$build$src$core$inputs$input_types.DUMMY && f.type !== $.inputTypes$$module$build$src$core$inputs$input_types.END_ROW) {
@@ -720,7 +720,7 @@
     ContextMenuRegistry$$module$build$src$core$contextmenu_registry.registry.register({
       displayText(a) { var b = a.block; a = b.getDescendants(!1).length; (b = b.getNextBlock()) && (a -= b.getDescendants(!1).length); return 1 === a ? $.Msg$$module$build$src$core$msg.DELETE_BLOCK : $.Msg$$module$build$src$core$msg.DELETE_X_BLOCKS.replace("%1", `${a}`) }, preconditionFn(a) { return !a.block.isInFlyout && a.block.isDeletable() ? "enabled" : "hidden" }, callback(a) {
         a.block &&
-        a.block.checkAndDelete()
+          a.block.checkAndDelete()
       }, scopeType: ContextMenuRegistry$$module$build$src$core$contextmenu_registry.ScopeType.BLOCK, id: "blockDelete", weight: 6
     })
   };
@@ -875,13 +875,13 @@
       this.oldHostMetrics && Scrollbar$$module$build$src$core$scrollbar.metricsAreEquivalent(a, this.oldHostMetrics) || (this.horizontal ? this.resizeHorizontal(a) : this.resizeVertical(a), this.oldHostMetrics = a, this.updateMetrics())
     } requiresViewResize(a) { return this.oldHostMetrics ? this.oldHostMetrics.viewWidth !== a.viewWidth || this.oldHostMetrics.viewHeight !== a.viewHeight || this.oldHostMetrics.absoluteLeft !== a.absoluteLeft || this.oldHostMetrics.absoluteTop !== a.absoluteTop : !0 } resizeHorizontal(a) {
       this.requiresViewResize(a) ?
-      this.resizeViewHorizontal(a) : this.resizeContentHorizontal(a)
+        this.resizeViewHorizontal(a) : this.resizeContentHorizontal(a)
     } resizeViewHorizontal(a) { var b = a.viewWidth - 2 * this.margin; this.pair && (b -= Scrollbar$$module$build$src$core$scrollbar.scrollbarThickness); this.setScrollbarLength(Math.max(0, b)); b = a.absoluteLeft + this.margin; this.pair && this.workspace.RTL && (b += Scrollbar$$module$build$src$core$scrollbar.scrollbarThickness); this.setPosition(b, a.absoluteTop + a.viewHeight - Scrollbar$$module$build$src$core$scrollbar.scrollbarThickness - this.margin); this.resizeContentHorizontal(a) } resizeContentHorizontal(a) {
       if (a.viewWidth >=
         a.scrollWidth) this.setHandleLength(this.scrollbarLength), this.setHandlePosition(0), this.pair || this.setVisible(!1); else { this.pair || this.setVisible(!0); var b = this.scrollbarLength * a.viewWidth / a.scrollWidth; b = this.constrainHandleLength(b); this.setHandleLength(b); b = a.scrollWidth - a.viewWidth; var c = this.scrollbarLength - this.handleLength; a = (a.viewLeft - a.scrollLeft) / b * c; a = this.constrainHandlePosition(a); this.setHandlePosition(a); this.ratio = c / b }
     } resizeVertical(a) {
       this.requiresViewResize(a) ? this.resizeViewVertical(a) :
-      this.resizeContentVertical(a)
+        this.resizeContentVertical(a)
     } resizeViewVertical(a) { let b = a.viewHeight - 2 * this.margin; this.pair && (b -= Scrollbar$$module$build$src$core$scrollbar.scrollbarThickness); this.setScrollbarLength(Math.max(0, b)); this.setPosition(this.workspace.RTL ? a.absoluteLeft + this.margin : a.absoluteLeft + a.viewWidth - Scrollbar$$module$build$src$core$scrollbar.scrollbarThickness - this.margin, a.absoluteTop + this.margin); this.resizeContentVertical(a) } resizeContentVertical(a) {
       if (a.viewHeight >= a.scrollHeight) this.setHandleLength(this.scrollbarLength),
         this.setHandlePosition(0), this.pair || this.setVisible(!1); else { this.pair || this.setVisible(!0); var b = this.scrollbarLength * a.viewHeight / a.scrollHeight; b = this.constrainHandleLength(b); this.setHandleLength(b); b = a.scrollHeight - a.viewHeight; var c = this.scrollbarLength - this.handleLength; a = (a.viewTop - a.scrollTop) / b * c; a = this.constrainHandlePosition(a); this.setHandlePosition(a); this.ratio = c / b }
@@ -969,7 +969,7 @@
   module$build$src$core$variables.renameVariable = $.renameVariable$$module$build$src$core$variables; var WorkspaceComment$$module$build$src$core$workspace_comment = class {
     constructor(a, b, c, d, e) { this.workspace = a; this.editable = this.movable = this.deletable = !0; this.disposed_ = !1; this.isComment = !0; this.id = e && !a.getCommentById(e) ? e : genUid$$module$build$src$core$utils$idgenerator(); a.addTopComment(this); this.xy_ = new Coordinate$$module$build$src$core$utils$coordinate(0, 0); this.height_ = c; this.width_ = d; this.RTL = a.RTL; this.content_ = b; WorkspaceComment$$module$build$src$core$workspace_comment.fireCreateEvent(this) } dispose() {
       this.disposed_ ||
-      (isEnabled$$module$build$src$core$events$utils() && fire$$module$build$src$core$events$utils(new (get$$module$build$src$core$events$utils(COMMENT_DELETE$$module$build$src$core$events$utils))(this)), this.workspace.removeTopComment(this), this.disposed_ = !0)
+        (isEnabled$$module$build$src$core$events$utils() && fire$$module$build$src$core$events$utils(new (get$$module$build$src$core$events$utils(COMMENT_DELETE$$module$build$src$core$events$utils))(this)), this.workspace.removeTopComment(this), this.disposed_ = !0)
     } getHeight() { return this.height_ } setHeight(a) { this.height_ = a } getWidth() { return this.width_ } setWidth(a) { this.width_ = a } getRelativeToSurfaceXY() { return new Coordinate$$module$build$src$core$utils$coordinate(this.xy_.x, this.xy_.y) } moveBy(a, b) {
       const c = new (get$$module$build$src$core$events$utils(COMMENT_MOVE$$module$build$src$core$events$utils))(this);
       this.xy_.translate(a, b); c.recordNew(); fire$$module$build$src$core$events$utils(c)
@@ -1094,7 +1094,7 @@
   module$build$src$core$xml.variablesToDom = variablesToDom$$module$build$src$core$xml; module$build$src$core$xml.workspaceToDom = workspaceToDom$$module$build$src$core$xml; var module$build$src$core$interfaces$i_serializable = {}; module$build$src$core$interfaces$i_serializable.isSerializable = isSerializable$$module$build$src$core$interfaces$i_serializable; var DeserializationError$$module$build$src$core$serialization$exceptions = class extends Error { }, MissingBlockType$$module$build$src$core$serialization$exceptions = class extends DeserializationError$$module$build$src$core$serialization$exceptions { constructor(a) { super("Expected to find a 'type' property, defining the block type"); this.state = a } }, MissingConnection$$module$build$src$core$serialization$exceptions = class extends DeserializationError$$module$build$src$core$serialization$exceptions {
     constructor(a,
       b, c) {
-        super(`The block ${b.toDevString()} is missing a(n) ${a}
+      super(`The block ${b.toDevString()} is missing a(n) ${a}
 connection`); this.block = b; this.state = c
     }
   }, BadConnectionCheck$$module$build$src$core$serialization$exceptions = class extends DeserializationError$$module$build$src$core$serialization$exceptions {
@@ -1176,8 +1176,8 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
           this, this.handleMouseLeave, !0); this.onKeyDownHandler = conditionalBind$$module$build$src$core$browser_events(b, "keydown", this, this.handleKeyEvent); a.appendChild(b); return b
     } getElement() { return this.element } focus() { const a = this.getElement(); a && (a.focus({ preventScroll: !0 }), addClass$$module$build$src$core$utils$dom(a, "blocklyFocused")) } blur() { const a = this.getElement(); a && (a.blur(), removeClass$$module$build$src$core$utils$dom(a, "blocklyFocused")) } setRole(a) { this.roleName = a } dispose() {
       this.mouseOverHandler &&
-      (unbind$$module$build$src$core$browser_events(this.mouseOverHandler), this.mouseOverHandler = null); this.clickHandler && (unbind$$module$build$src$core$browser_events(this.clickHandler), this.clickHandler = null); this.mouseEnterHandler && (unbind$$module$build$src$core$browser_events(this.mouseEnterHandler), this.mouseEnterHandler = null); this.mouseLeaveHandler && (unbind$$module$build$src$core$browser_events(this.mouseLeaveHandler), this.mouseLeaveHandler = null); this.onKeyDownHandler && (unbind$$module$build$src$core$browser_events(this.onKeyDownHandler),
-        this.onKeyDownHandler = null); for (let a = 0, b; b = this.menuItems[a]; a++)b.dispose(); this.element = null
+        (unbind$$module$build$src$core$browser_events(this.mouseOverHandler), this.mouseOverHandler = null); this.clickHandler && (unbind$$module$build$src$core$browser_events(this.clickHandler), this.clickHandler = null); this.mouseEnterHandler && (unbind$$module$build$src$core$browser_events(this.mouseEnterHandler), this.mouseEnterHandler = null); this.mouseLeaveHandler && (unbind$$module$build$src$core$browser_events(this.mouseLeaveHandler), this.mouseLeaveHandler = null); this.onKeyDownHandler && (unbind$$module$build$src$core$browser_events(this.onKeyDownHandler),
+          this.onKeyDownHandler = null); for (let a = 0, b; b = this.menuItems[a]; a++)b.dispose(); this.element = null
     } getMenuItem(a) { const b = this.getElement(); for (; a && a !== b;) { if (a.classList.contains("blocklyMenuItem")) for (let c = 0, d; d = this.menuItems[c]; c++)if (d.getElement() === a) return d; a = a.parentElement } return null } setHighlighted(a) {
       var b = this.highlightedItem; b && (b.setHighlighted(!1), this.highlightedItem = null); a && (a.setHighlighted(!0), this.highlightedItem = a, b = this.getElement(), scrollIntoContainerView$$module$build$src$core$utils$style(a.getElement(),
         b), setState$$module$build$src$core$utils$aria(b, State$$module$build$src$core$utils$aria.ACTIVEDESCENDANT, a.getId()))
@@ -1200,10 +1200,10 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
           setRole$$module$build$src$core$utils$aria(a, this.roleName); setState$$module$build$src$core$utils$aria(a, State$$module$build$src$core$utils$aria.SELECTED, this.checkable && this.checked || !1); setState$$module$build$src$core$utils$aria(a, State$$module$build$src$core$utils$aria.DISABLED, !this.enabled); return a
     } dispose() { this.element = null } getElement() { return this.element } getId() { return this.element.id } getValue() { let a; return null != (a = this.opt_value) ? a : null } setRightToLeft(a) { this.rightToLeft = a } setRole(a) {
       this.roleName =
-      a
+        a
     } setCheckable(a) { this.checkable = a } setChecked(a) { this.checked = a } setHighlighted(a) { this.highlight = a; const b = this.getElement(); b && this.isEnabled() && (a ? (addClass$$module$build$src$core$utils$dom(b, "blocklyMenuItemHighlight"), addClass$$module$build$src$core$utils$dom(b, "goog-menuitem-highlight")) : (removeClass$$module$build$src$core$utils$dom(b, "blocklyMenuItemHighlight"), removeClass$$module$build$src$core$utils$dom(b, "goog-menuitem-highlight"))) } isEnabled() { return this.enabled } setEnabled(a) {
       this.enabled =
-      a
+        a
     } performAction() { this.isEnabled() && this.actionHandler && this.actionHandler(this) } onAction(a, b) { this.actionHandler = a.bind(b) }
   }, module$build$src$core$menuitem = {}; module$build$src$core$menuitem.MenuItem = MenuItem$$module$build$src$core$menuitem; var owner$$module$build$src$core$widgetdiv = null, dispose$$module$build$src$core$widgetdiv = null, containerClassName$$module$build$src$core$widgetdiv = "blocklyWidgetDiv", rendererClassName$$module$build$src$core$widgetdiv = "", themeClassName$$module$build$src$core$widgetdiv = "", containerDiv$$module$build$src$core$widgetdiv, module$build$src$core$widgetdiv = {}; module$build$src$core$widgetdiv.createDom = createDom$$module$build$src$core$widgetdiv; module$build$src$core$widgetdiv.getDiv = getDiv$$module$build$src$core$widgetdiv;
   module$build$src$core$widgetdiv.hide = hide$$module$build$src$core$widgetdiv; module$build$src$core$widgetdiv.hideIfOwner = hideIfOwner$$module$build$src$core$widgetdiv; module$build$src$core$widgetdiv.isVisible = isVisible$$module$build$src$core$widgetdiv; module$build$src$core$widgetdiv.positionWithAnchor = positionWithAnchor$$module$build$src$core$widgetdiv; module$build$src$core$widgetdiv.repositionForWindowResize = repositionForWindowResize$$module$build$src$core$widgetdiv;
@@ -1258,7 +1258,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
   module$build$src$core$tooltip.getTooltipOfObject = getTooltipOfObject$$module$build$src$core$tooltip; module$build$src$core$tooltip.hide = hide$$module$build$src$core$tooltip; module$build$src$core$tooltip.isVisible = isVisible$$module$build$src$core$tooltip; module$build$src$core$tooltip.setCustomTooltip = setCustomTooltip$$module$build$src$core$tooltip; module$build$src$core$tooltip.unbindMouseEvents = unbindMouseEvents$$module$build$src$core$tooltip; module$build$src$core$tooltip.unblock = unblock$$module$build$src$core$tooltip; var WorkspaceDragger$$module$build$src$core$workspace_dragger = class {
     constructor(a) { this.workspace = a; this.horizontalScrollEnabled_ = this.workspace.isMovableHorizontally(); this.verticalScrollEnabled_ = this.workspace.isMovableVertically(); this.startScrollXY_ = new Coordinate$$module$build$src$core$utils$coordinate(a.scrollX, a.scrollY) } dispose() { this.workspace = null } startDrag() { getSelected$$module$build$src$core$common() && getSelected$$module$build$src$core$common().unselect() } endDrag(a) { this.drag(a) } drag(a) {
       a =
-      Coordinate$$module$build$src$core$utils$coordinate.sum(this.startScrollXY_, a); if (this.horizontalScrollEnabled_ && this.verticalScrollEnabled_) this.workspace.scroll(a.x, a.y); else if (this.horizontalScrollEnabled_) this.workspace.scroll(a.x, this.workspace.scrollY); else if (this.verticalScrollEnabled_) this.workspace.scroll(this.workspace.scrollX, a.y); else throw new TypeError("Invalid state.");
+        Coordinate$$module$build$src$core$utils$coordinate.sum(this.startScrollXY_, a); if (this.horizontalScrollEnabled_ && this.verticalScrollEnabled_) this.workspace.scroll(a.x, a.y); else if (this.horizontalScrollEnabled_) this.workspace.scroll(a.x, this.workspace.scrollY); else if (this.verticalScrollEnabled_) this.workspace.scroll(this.workspace.scrollX, a.y); else throw new TypeError("Invalid state.");
     }
   }, module$build$src$core$workspace_dragger = {}; module$build$src$core$workspace_dragger.WorkspaceDragger = WorkspaceDragger$$module$build$src$core$workspace_dragger; var ZOOM_IN_MULTIPLIER$$module$build$src$core$gesture = 5, ZOOM_OUT_MULTIPLIER$$module$build$src$core$gesture = 6, Gesture$$module$build$src$core$gesture = class {
     constructor(a, b) {
@@ -1314,7 +1314,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         new Coordinate$$module$build$src$core$utils$coordinate(a.pageX, a.pageY) : null
     } isMultiTouch() { return this.isMultiTouch_ } cancel() { this.isEnding_ || (longStop$$module$build$src$core$touch(), this.bubbleDragger ? this.bubbleDragger.endBubbleDrag(this.mostRecentEvent, this.currentDragDeltaXY) : this.blockDragger ? this.blockDragger.endDrag(this.mostRecentEvent, this.currentDragDeltaXY) : this.workspaceDragger && this.workspaceDragger.endDrag(this.currentDragDeltaXY), this.dispose()) } handleRightClick(a) {
       this.targetBlock ?
-      (this.bringBlockToFront(), this.targetBlock.workspace.hideChaff(!!this.flyout), this.targetBlock.showContextMenu(a)) : this.startBubble ? this.startBubble.showContextMenu(a) : this.startWorkspace_ && !this.flyout && (this.startWorkspace_.hideChaff(), this.startWorkspace_.showContextMenu(a)); a.preventDefault(); a.stopPropagation(); this.dispose()
+        (this.bringBlockToFront(), this.targetBlock.workspace.hideChaff(!!this.flyout), this.targetBlock.showContextMenu(a)) : this.startBubble ? this.startBubble.showContextMenu(a) : this.startWorkspace_ && !this.flyout && (this.startWorkspace_.hideChaff(), this.startWorkspace_.showContextMenu(a)); a.preventDefault(); a.stopPropagation(); this.dispose()
     } handleWsStart(a, b) {
       if (this.gestureHasStarted) throw Error("Tried to call gesture.handleWsStart, but the gesture had already been started."); this.setStartWorkspace(b); this.mostRecentEvent =
         a; this.doStart(a)
@@ -1331,7 +1331,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       } else { if (!this.startWorkspace_) throw Error("Cannot do a block click because the start workspace is undefined"); const a = new (get$$module$build$src$core$events$utils(CLICK$$module$build$src$core$events$utils))(this.startBlock, this.startWorkspace_.id, "block"); fire$$module$build$src$core$events$utils(a) } this.bringBlockToFront(); $.setGroup$$module$build$src$core$events$utils(!1)
     } doWorkspaceClick(a) {
       a =
-      this.creatorWorkspace; getSelected$$module$build$src$core$common() && getSelected$$module$build$src$core$common().unselect(); this.fireWorkspaceClick(this.startWorkspace_ || a)
+        this.creatorWorkspace; getSelected$$module$build$src$core$common() && getSelected$$module$build$src$core$common().unselect(); this.fireWorkspaceClick(this.startWorkspace_ || a)
     } bringBlockToFront() { this.targetBlock && !this.flyout && this.targetBlock.bringToFront() } setStartField(a) { if (this.gestureHasStarted) throw Error("Tried to call gesture.setStartField, but the gesture had already been started."); this.startField || (this.startField = a) } setStartIcon(a) {
       if (this.gestureHasStarted) throw Error("Tried to call gesture.setStartIcon, but the gesture had already been started.");
       this.startIcon || (this.startIcon = a)
@@ -1348,7 +1348,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
   }, module$build$src$core$gesture = {}; module$build$src$core$gesture.Gesture = Gesture$$module$build$src$core$gesture; var Grid$$module$build$src$core$grid = class {
     constructor(a, b) { this.pattern = a; this.scale = 1; let c; this.spacing = null != (c = b.spacing) ? c : 0; let d; this.length = null != (d = b.length) ? d : 1; this.line2 = (this.line1 = a.firstChild) && this.line1.nextSibling; let e; this.snapToGrid = null != (e = b.snap) ? e : !1 } setSpacing(a) { this.spacing = a; this.update(this.scale) } setLength(a) { this.length = a; this.update(this.scale) } setSnapToGrid(a) { this.snapToGrid = a } shouldSnap() { return this.snapToGrid } getSpacing() { return this.spacing } getPatternId() { return this.pattern.id } update(a) {
       this.scale =
-      a; var b = this.spacing * a; this.pattern.setAttribute("width", `${b}`); this.pattern.setAttribute("height", `${b}`); b = Math.floor(this.spacing / 2) + .5; let c = b - this.length / 2, d = b + this.length / 2; b *= a; c *= a; d *= a; this.setLineAttributes(this.line1, a, c, d, b, b); this.setLineAttributes(this.line2, a, b, b, c, d)
+        a; var b = this.spacing * a; this.pattern.setAttribute("width", `${b}`); this.pattern.setAttribute("height", `${b}`); b = Math.floor(this.spacing / 2) + .5; let c = b - this.length / 2, d = b + this.length / 2; b *= a; c *= a; d *= a; this.setLineAttributes(this.line1, a, c, d, b, b); this.setLineAttributes(this.line2, a, b, b, c, d)
     } setLineAttributes(a, b, c, d, e, f) { a && (a.setAttribute("stroke-width", `${b}`), a.setAttribute("x1", `${c}`), a.setAttribute("y1", `${e}`), a.setAttribute("x2", `${d}`), a.setAttribute("y2", `${f}`)) } moveTo(a, b) {
       this.pattern.setAttribute("x",
         `${a}`); this.pattern.setAttribute("y", `${b}`)
@@ -1370,7 +1370,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
   MarkerManager$$module$build$src$core$marker_manager.LOCAL_MARKER = "local_marker_1"; var module$build$src$core$marker_manager = {}; module$build$src$core$marker_manager.MarkerManager = MarkerManager$$module$build$src$core$marker_manager; var module$build$src$core$utils$object = {}; module$build$src$core$utils$object.deepMerge = deepMerge$$module$build$src$core$utils$object; var Theme$$module$build$src$core$theme = class {
     constructor(a, b, c, d) { this.name = a; this.startHats = !1; this.blockStyles = b || Object.create(null); this.categoryStyles = c || Object.create(null); this.componentStyles = d || Object.create(null); this.fontStyle = Object.create(null); register$$module$build$src$core$registry(Type$$module$build$src$core$registry.THEME, a, this, !0) } getClassName() { return this.name + "-theme" } setBlockStyle(a, b) { this.blockStyles[a] = b } setCategoryStyle(a, b) { this.categoryStyles[a] = b } getComponentStyle(a) {
       a =
-      this.componentStyles[a]; if (!a) return null; if ("string" === typeof a) { const b = this.getComponentStyle(a); if (b) return b } return `${a}`
+        this.componentStyles[a]; if (!a) return null; if ("string" === typeof a) { const b = this.getComponentStyle(a); if (b) return b } return `${a}`
     } setComponentStyle(a, b) { this.componentStyles[a] = b } setFontStyle(a) { this.fontStyle = a } setStartHats(a) { this.startHats = a } static defineTheme(a, b) {
       a = a.toLowerCase(); const c = new Theme$$module$build$src$core$theme(a); let d = b.base; if (d) {
         if ("string" === typeof d) { let e; d = null != (e = getObject$$module$build$src$core$registry(Type$$module$build$src$core$registry.THEME, d)) ? e : void 0 } d instanceof
@@ -1420,7 +1420,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       this.value_ = "DEFAULT_VALUE" in new.target.prototype ? new.target.prototype.DEFAULT_VALUE : this.DEFAULT_VALUE; this.size_ = new Size$$module$build$src$core$utils$size(0, 0); a !== Field$$module$build$src$core$field.SKIP_SETUP && (c && this.configure_(c), this.setValue(a), b && this.setValidator(b))
     } configure_(a) { a.tooltip && this.setTooltip(replaceMessageReferences$$module$build$src$core$utils$parsing(a.tooltip)) } setSourceBlock(a) { if (this.sourceBlock_) throw Error("Field already bound to a block"); this.sourceBlock_ = a } getConstants() {
       !this.constants_ &&
-      this.sourceBlock_ && !this.sourceBlock_.isDeadOrDying() && this.sourceBlock_.workspace.rendered && (this.constants_ = this.sourceBlock_.workspace.getRenderer().getConstants()); return this.constants_
+        this.sourceBlock_ && !this.sourceBlock_.isDeadOrDying() && this.sourceBlock_.workspace.rendered && (this.constants_ = this.sourceBlock_.workspace.getRenderer().getConstants()); return this.constants_
     } getSourceBlock() { return this.sourceBlock_ } init() {
       this.fieldGroup_ || (this.fieldGroup_ = createSvgElement$$module$build$src$core$utils$dom(Svg$$module$build$src$core$utils$svg.G, {}), this.isVisible() || (this.fieldGroup_.style.display = "none"), this.sourceBlock_.getSvgRoot().appendChild(this.fieldGroup_), this.initView(),
         this.updateEditable(), this.setTooltip(this.tooltip_), this.bindEvents_(), this.initModel())
@@ -1474,7 +1474,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       }
     } processValidation_(a, b) { return null === b ? (this.doValueInvalid_(a), this.isDirty_ && this.forceRerender(), Error()) : void 0 === b ? a : b } getValue() { return this.value_ } doClassValidation_(a) { return null === a || void 0 === a ? null : a } doValueUpdate_(a) { this.value_ = a; this.isDirty_ = !0 } doValueInvalid_(a) { } onMouseDown_(a) { this.sourceBlock_ && !this.sourceBlock_.isDeadOrDying() && (a = this.sourceBlock_.workspace.getGesture(a)) && a.setStartField(this) } setTooltip(a) {
       a ||
-      "" === a || (a = this.sourceBlock_); const b = this.getClickTarget_(); b ? b.tooltip = a : this.tooltip_ = a
+        "" === a || (a = this.sourceBlock_); const b = this.getClickTarget_(); b ? b.tooltip = a : this.tooltip_ = a
     } getTooltip() { const a = this.getClickTarget_(); return a ? getTooltipOfObject$$module$build$src$core$tooltip(a) : getTooltipOfObject$$module$build$src$core$tooltip({ tooltip: this.tooltip_ }) } getClickTarget_() { return this.clickTarget_ || this.getSvgRoot() } getAbsoluteXY_() { return getPageOffset$$module$build$src$core$utils$style(this.getClickTarget_()) } referencesVariables() { return !1 } refreshVariableName() { } getParentInput() {
       let a =
         null; const b = this.getSourceBlock(); if (!b) throw new UnattachedFieldError$$module$build$src$core$field; const c = b.inputList; for (let d = 0; d < b.inputList.length; d++) { const e = c[d], f = e.fieldRow; for (let g = 0; g < f.length; g++)if (f[g] === this) { a = e; break } } return a
@@ -1511,10 +1511,10 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       }
     } dispose() { unbindMouseEvents$$module$build$src$core$tooltip(this.svgRoot); removeNode$$module$build$src$core$utils$dom(this.svgRoot) } getWeight() { return -1 } getSize() { return new Size$$module$build$src$core$utils$size(0, 0) } setTooltip(a) { this.tooltip = null != a ? a : this.sourceBlock } getTooltip() { return this.tooltip } applyColour() { } updateEditable() { } updateCollapsed() {
       this.svgRoot &&
-      (this.sourceBlock.isCollapsed() ? this.svgRoot.style.display = "none" : this.svgRoot.style.display = "block", hasBubble$$module$build$src$core$interfaces$i_has_bubble(this) && this.setBubbleVisible(!1))
+        (this.sourceBlock.isCollapsed() ? this.svgRoot.style.display = "none" : this.svgRoot.style.display = "block", hasBubble$$module$build$src$core$interfaces$i_has_bubble(this) && this.setBubbleVisible(!1))
     } hideForInsertionMarker() { this.svgRoot && (this.svgRoot.style.display = "none") } isShownWhenCollapsed() { return !1 } setOffsetInBlock(a) { this.offsetInBlock = a; this.updateSvgRootOffset() } updateSvgRootOffset() { let a; null == (a = this.svgRoot) || a.setAttribute("transform", `translate(${this.offsetInBlock.x}, ${this.offsetInBlock.y})`) } onLocationChange(a) {
       this.workspaceLocation =
-      Coordinate$$module$build$src$core$utils$coordinate.sum(a, this.offsetInBlock)
+        Coordinate$$module$build$src$core$utils$coordinate.sum(a, this.offsetInBlock)
     } onClick() { } isClickableInFlyout(a) { return !0 } setVisible(a) { warn$$module$build$src$core$utils$deprecation("setVisible", "v10", "v11", "setBubbleVisible"); hasBubble$$module$build$src$core$interfaces$i_has_bubble(this) && this.setBubbleVisible(a) }
   }, module$build$src$core$icons$icon = {}; module$build$src$core$icons$icon.Icon = Icon$$module$build$src$core$icons$icon; var TEST_ONLY$$module$build$src$core$field_registry = { fromJsonInternal: fromJsonInternal$$module$build$src$core$field_registry }, module$build$src$core$field_registry = { TEST_ONLY: TEST_ONLY$$module$build$src$core$field_registry }; module$build$src$core$field_registry.fromJson = $.fromJson$$module$build$src$core$field_registry; module$build$src$core$field_registry.register = register$$module$build$src$core$field_registry; module$build$src$core$field_registry.unregister = unregister$$module$build$src$core$field_registry; var FieldDropdown$$module$build$src$core$field_dropdown = class extends Field$$module$build$src$core$field {
     constructor(a, b, c) {
@@ -1571,7 +1571,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
           {}, this.svgRoot); conditionalBind$$module$build$src$core$browser_events(this.background, "pointerdown", this, this.onMouseDown)
     } dispose() { removeNode$$module$build$src$core$utils$dom(this.svgRoot); this.disposed = !0 } setAnchorLocation(a, b = !1) { this.anchor = a; b ? this.positionByRect(this.ownerRect) : this.positionRelativeToAnchor(); this.renderTail() } setPositionRelativeToAnchor(a, b) { this.relativeLeft = a; this.relativeTop = b; this.positionRelativeToAnchor(); this.renderTail() } getSize() { return this.size } setSize(a, b = !1) {
       a.width =
-      Math.max(a.width, _a$$module$build$src$core$bubbles$bubble.MIN_SIZE); a.height = Math.max(a.height, _a$$module$build$src$core$bubbles$bubble.MIN_SIZE); this.size = a; this.background.setAttribute("width", `${a.width}`); this.background.setAttribute("height", `${a.height}`); b ? this.positionByRect(this.ownerRect) : this.positionRelativeToAnchor(); this.renderTail()
+        Math.max(a.width, _a$$module$build$src$core$bubbles$bubble.MIN_SIZE); a.height = Math.max(a.height, _a$$module$build$src$core$bubbles$bubble.MIN_SIZE); this.size = a; this.background.setAttribute("width", `${a.width}`); this.background.setAttribute("height", `${a.height}`); b ? this.positionByRect(this.ownerRect) : this.positionRelativeToAnchor(); this.renderTail()
     } getColour() { return this.colour } setColour(a) { this.colour = a; this.tail.setAttribute("fill", a); this.background.setAttribute("fill", a) } onMouseDown(a) {
       let b;
       null == (b = this.workspace.getGesture(a)) || b.handleBubbleStart(a, this)
@@ -1686,7 +1686,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
   module$build$src$core$utils.toolbox = module$build$src$core$utils$toolbox; module$build$src$core$utils.userAgent = module$build$src$core$utils$useragent; module$build$src$core$utils.xml = module$build$src$core$utils$xml; var module$build$src$core$icons$registry = {}; module$build$src$core$icons$registry.register = register$$module$build$src$core$icons$registry; module$build$src$core$icons$registry.unregister = unregister$$module$build$src$core$icons$registry; var TextBubble$$module$build$src$core$bubbles$text_bubble = class extends Bubble$$module$build$src$core$bubbles$bubble {
     constructor(a, b, c, d) { super(b, c, d); this.text = a; this.workspace = b; this.anchor = c; this.ownerRect = d; this.paragraph = this.stringToSvg(a, this.contentContainer); this.updateBubbleSize() } getText() { return this.text } setText(a) { this.text = a; removeNode$$module$build$src$core$utils$dom(this.paragraph); this.paragraph = this.stringToSvg(a, this.contentContainer); this.updateBubbleSize() } stringToSvg(a, b) {
       b =
-      this.createParagraph(b); a = this.createSpans(b, a); this.workspace.RTL && this.rightAlignSpans(b.getBBox().width, a); return b
+        this.createParagraph(b); a = this.createSpans(b, a); this.workspace.RTL && this.rightAlignSpans(b.getBBox().width, a); return b
     } createParagraph(a) { return createSvgElement$$module$build$src$core$utils$dom(Svg$$module$build$src$core$utils$svg.TEXT, { "class": "blocklyText blocklyBubbleText blocklyNoPointerEvents", y: Bubble$$module$build$src$core$bubbles$bubble.BORDER_WIDTH }, a) } createSpans(a, b) {
       return b.split("\n").map(c => {
         const d = createSvgElement$$module$build$src$core$utils$dom(Svg$$module$build$src$core$utils$svg.TSPAN,
@@ -1702,14 +1702,14 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       this.MIN_SIZE = new Size$$module$build$src$core$utils$size(45 + Bubble$$module$build$src$core$bubbles$bubble.DOUBLE_BORDER, 20 + Bubble$$module$build$src$core$bubbles$bubble.DOUBLE_BORDER); ({ inputRoot: this.inputRoot, textArea: this.textArea } = this.createEditor(this.contentContainer)); this.resizeGroup = this.createResizeHandle(this.svgRoot); this.setSize(this.DEFAULT_SIZE, !0)
     } getText() { return this.text } setText(a) { this.text = a; this.textArea.value = a; this.onTextChange() } addTextChangeListener(a) { this.textChangeListeners.push(a) } addSizeChangeListener(a) { this.sizeChangeListeners.push(a) } createEditor(a) {
       a =
-      createSvgElement$$module$build$src$core$utils$dom(Svg$$module$build$src$core$utils$svg.FOREIGNOBJECT, { x: Bubble$$module$build$src$core$bubbles$bubble.BORDER_WIDTH, y: Bubble$$module$build$src$core$bubbles$bubble.BORDER_WIDTH }, a); const b = document.createElementNS(HTML_NS$$module$build$src$core$utils$dom, "body"); b.setAttribute("xmlns", HTML_NS$$module$build$src$core$utils$dom); b.className = "blocklyMinimalBody"; const c = document.createElementNS(HTML_NS$$module$build$src$core$utils$dom, "textarea"); c.className =
-        "blocklyCommentTextarea"; c.setAttribute("dir", this.workspace.RTL ? "RTL" : "LTR"); b.appendChild(c); a.appendChild(b); this.bindTextAreaEvents(c); setTimeout(() => { c.focus() }, 0); return { inputRoot: a, textArea: c }
+        createSvgElement$$module$build$src$core$utils$dom(Svg$$module$build$src$core$utils$svg.FOREIGNOBJECT, { x: Bubble$$module$build$src$core$bubbles$bubble.BORDER_WIDTH, y: Bubble$$module$build$src$core$bubbles$bubble.BORDER_WIDTH }, a); const b = document.createElementNS(HTML_NS$$module$build$src$core$utils$dom, "body"); b.setAttribute("xmlns", HTML_NS$$module$build$src$core$utils$dom); b.className = "blocklyMinimalBody"; const c = document.createElementNS(HTML_NS$$module$build$src$core$utils$dom, "textarea"); c.className =
+          "blocklyCommentTextarea"; c.setAttribute("dir", this.workspace.RTL ? "RTL" : "LTR"); b.appendChild(c); a.appendChild(b); this.bindTextAreaEvents(c); setTimeout(() => { c.focus() }, 0); return { inputRoot: a, textArea: c }
     } bindTextAreaEvents(a) { conditionalBind$$module$build$src$core$browser_events(a, "wheel", this, b => { b.stopPropagation() }); conditionalBind$$module$build$src$core$browser_events(a, "focus", this, this.onStartEdit, !0); conditionalBind$$module$build$src$core$browser_events(a, "change", this, this.onTextChange) } createResizeHandle(a) {
       a =
-      createSvgElement$$module$build$src$core$utils$dom(Svg$$module$build$src$core$utils$svg.G, { "class": this.workspace.RTL ? "blocklyResizeSW" : "blocklyResizeSE" }, a); const b = 2 * Bubble$$module$build$src$core$bubbles$bubble.BORDER_WIDTH; createSvgElement$$module$build$src$core$utils$dom(Svg$$module$build$src$core$utils$svg.POLYGON, { points: `0,${b} ${b},${b} ${b},0` }, a); createSvgElement$$module$build$src$core$utils$dom(Svg$$module$build$src$core$utils$svg.LINE, {
-        "class": "blocklyResizeLine", x1: b / 3, y1: b - 1, x2: b - 1, y2: b /
-          3
-      }, a); createSvgElement$$module$build$src$core$utils$dom(Svg$$module$build$src$core$utils$svg.LINE, { "class": "blocklyResizeLine", x1: 2 * b / 3, y1: b - 1, x2: b - 1, y2: 2 * b / 3 }, a); conditionalBind$$module$build$src$core$browser_events(a, "pointerdown", this, this.onResizePointerDown); return a
+        createSvgElement$$module$build$src$core$utils$dom(Svg$$module$build$src$core$utils$svg.G, { "class": this.workspace.RTL ? "blocklyResizeSW" : "blocklyResizeSE" }, a); const b = 2 * Bubble$$module$build$src$core$bubbles$bubble.BORDER_WIDTH; createSvgElement$$module$build$src$core$utils$dom(Svg$$module$build$src$core$utils$svg.POLYGON, { points: `0,${b} ${b},${b} ${b},0` }, a); createSvgElement$$module$build$src$core$utils$dom(Svg$$module$build$src$core$utils$svg.LINE, {
+          "class": "blocklyResizeLine", x1: b / 3, y1: b - 1, x2: b - 1, y2: b /
+            3
+        }, a); createSvgElement$$module$build$src$core$utils$dom(Svg$$module$build$src$core$utils$svg.LINE, { "class": "blocklyResizeLine", x1: 2 * b / 3, y1: b - 1, x2: b - 1, y2: 2 * b / 3 }, a); conditionalBind$$module$build$src$core$browser_events(a, "pointerdown", this, this.onResizePointerDown); return a
     } setSize(a, b = !1) {
       a.width = Math.max(a.width, this.MIN_SIZE.width); a.height = Math.max(a.height, this.MIN_SIZE.height); const c = a.width - Bubble$$module$build$src$core$bubbles$bubble.DOUBLE_BORDER, d = a.height - Bubble$$module$build$src$core$bubbles$bubble.DOUBLE_BORDER;
       this.inputRoot.setAttribute("width", `${c}`); this.inputRoot.setAttribute("height", `${d}`); this.textArea.style.width = `${c - 4}px`; this.textArea.style.height = `${d - 4}px`; this.workspace.RTL ? this.resizeGroup.setAttribute("transform", `translate(${Bubble$$module$build$src$core$bubbles$bubble.DOUBLE_BORDER}, ${d}) scale(-1 1)`) : this.resizeGroup.setAttribute("transform", `translate(${c}, ${d})`); super.setSize(a, b); this.onSizeChange()
@@ -1746,7 +1746,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         !this.textBubble && !this.textInputBubble) if (a || this.textBubble || this.textInputBubble) this.bubbleVisiblity = a, this.sourceBlock.rendered && !this.sourceBlock.isInFlyout && (a ? (this.sourceBlock.isEditable() ? this.showEditableBubble() : this.showNonEditableBubble(), this.applyColour()) : this.hideBubble(), fire$$module$build$src$core$events$utils(new (get$$module$build$src$core$events$utils(BUBBLE_OPEN$$module$build$src$core$events$utils))(this.sourceBlock, a, "comment")))
     } showEditableBubble() {
       this.textInputBubble =
-      new TextInputBubble$$module$build$src$core$bubbles$textinput_bubble(this.sourceBlock.workspace, this.getAnchorLocation(), this.getBubbleOwnerRect()); this.textInputBubble.setText(this.getText()); this.textInputBubble.setSize(this.bubbleSize, !0); this.textInputBubble.addTextChangeListener(() => this.onTextChange()); this.textInputBubble.addSizeChangeListener(() => this.onSizeChange())
+        new TextInputBubble$$module$build$src$core$bubbles$textinput_bubble(this.sourceBlock.workspace, this.getAnchorLocation(), this.getBubbleOwnerRect()); this.textInputBubble.setText(this.getText()); this.textInputBubble.setSize(this.bubbleSize, !0); this.textInputBubble.addTextChangeListener(() => this.onTextChange()); this.textInputBubble.addSizeChangeListener(() => this.onSizeChange())
     } showNonEditableBubble() {
       this.textBubble = new TextBubble$$module$build$src$core$bubbles$text_bubble(this.getText(), this.sourceBlock.workspace,
         this.getAnchorLocation(), this.getBubbleOwnerRect())
@@ -1931,7 +1931,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       }
     } drawRightSideRow_(a) {
       this.outlinePath_ +=
-      lineOnAxis$$module$build$src$core$utils$svg_paths("V", a.yPos + a.height)
+        lineOnAxis$$module$build$src$core$utils$svg_paths("V", a.yPos + a.height)
     } drawBottom_() {
       const a = this.info_.bottomRow, b = a.elements; this.positionNextConnection_(); let c = 0, d = ""; for (let e = b.length - 1, f; f = b[e]; e--)Types$$module$build$src$core$renderers$measurables$types.isNextConnection(f) && f instanceof Connection$$module$build$src$core$renderers$measurables$connection ? d += f.shape.pathRight : Types$$module$build$src$core$renderers$measurables$types.isLeftSquareCorner(f) ? d += lineOnAxis$$module$build$src$core$utils$svg_paths("H",
         a.xPos) : Types$$module$build$src$core$renderers$measurables$types.isLeftRoundedCorner(f) ? d += this.constants_.OUTSIDE_CORNERS.bottomLeft : Types$$module$build$src$core$renderers$measurables$types.isRightRoundedCorner(f) ? (d += this.constants_.OUTSIDE_CORNERS.bottomRight, c = this.constants_.OUTSIDE_CORNERS.rightHeight) : Types$$module$build$src$core$renderers$measurables$types.isSpacer(f) && (d += lineOnAxis$$module$build$src$core$utils$svg_paths("h", -1 * f.width)); this.outlinePath_ += lineOnAxis$$module$build$src$core$utils$svg_paths("V",
@@ -2054,7 +2054,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         this.location.getParentInput(); const b = a.getSourceBlock(); a = b.inputList.indexOf(a); for (a += 1; a < b.inputList.length; a++) { const c = b.inputList[a], d = c.fieldRow; for (let e = 0; e < d.length; e++) { const f = d[e]; if (f.isClickable() || ASTNode$$module$build$src$core$keyboard_nav$ast_node.NAVIGATE_ALL_FIELDS) return ASTNode$$module$build$src$core$keyboard_nav$ast_node.createFieldNode(f) } if (c.connection) return ASTNode$$module$build$src$core$keyboard_nav$ast_node.createInputNode(c) } return null
     } findNextForField() {
       var a = this.location,
-      b = a.getParentInput(); const c = a.getSourceBlock(); if (!c) throw Error("The current AST location is not associated with a block"); var d = c.inputList.indexOf(b); for (a = b.fieldRow.indexOf(a) + 1; d < c.inputList.length; d++) { b = c.inputList[d]; const e = b.fieldRow; for (; a < e.length;) { if (e[a].isClickable() || ASTNode$$module$build$src$core$keyboard_nav$ast_node.NAVIGATE_ALL_FIELDS) return ASTNode$$module$build$src$core$keyboard_nav$ast_node.createFieldNode(e[a]); a++ } a = 0; if (b.connection) return ASTNode$$module$build$src$core$keyboard_nav$ast_node.createInputNode(b) } return null
+        b = a.getParentInput(); const c = a.getSourceBlock(); if (!c) throw Error("The current AST location is not associated with a block"); var d = c.inputList.indexOf(b); for (a = b.fieldRow.indexOf(a) + 1; d < c.inputList.length; d++) { b = c.inputList[d]; const e = b.fieldRow; for (; a < e.length;) { if (e[a].isClickable() || ASTNode$$module$build$src$core$keyboard_nav$ast_node.NAVIGATE_ALL_FIELDS) return ASTNode$$module$build$src$core$keyboard_nav$ast_node.createFieldNode(e[a]); a++ } a = 0; if (b.connection) return ASTNode$$module$build$src$core$keyboard_nav$ast_node.createInputNode(b) } return null
     } findPrevForInput() {
       const a =
         this.location.getParentInput(), b = a.getSourceBlock(); for (var c = b.inputList.indexOf(a); 0 <= c; c--) { var d = b.inputList[c]; if (d.connection && d !== a) return ASTNode$$module$build$src$core$keyboard_nav$ast_node.createInputNode(d); d = d.fieldRow; for (let e = d.length - 1; 0 <= e; e--) { const f = d[e]; if (f.isClickable() || ASTNode$$module$build$src$core$keyboard_nav$ast_node.NAVIGATE_ALL_FIELDS) return ASTNode$$module$build$src$core$keyboard_nav$ast_node.createFieldNode(f) } } return null
@@ -2366,7 +2366,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       if (a.name !== b) {
         var c = this.getVariable(b, a.type), d = this.workspace.getAllBlocks(!1), e = $.getGroup$$module$build$src$core$events$utils(); e || $.setGroup$$module$build$src$core$events$utils(!0); try {
           c && c.getId() !==
-          a.getId() ? this.renameVariableWithConflict_(a, b, c, d) : this.renameVariableAndUses_(a, b, d)
+            a.getId() ? this.renameVariableWithConflict_(a, b, c, d) : this.renameVariableAndUses_(a, b, d)
         } finally { $.setGroup$$module$build$src$core$events$utils(e) }
       }
     } renameVariableById(a, b) { const c = this.getVariableById(a); if (!c) throw Error("Tried to rename a variable that didn't exist. ID: " + a); this.renameVariable(c, b) } renameVariableAndUses_(a, b, c) { fire$$module$build$src$core$events$utils(new (get$$module$build$src$core$events$utils(VAR_RENAME$$module$build$src$core$events$utils))(a, b)); a.name = b; for (b = 0; b < c.length; b++)c[b].updateVarName(a) } renameVariableWithConflict_(a,
@@ -2382,7 +2382,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         const b = this.getVariableById(a); if (b) {
           var c = b.name; const d = this.getVariableUsesById(a); for (let e = 0, f; f = d[e]; e++)if ("procedures_defnoreturn" === f.type || "procedures_defreturn" === f.type) {
             a =
-            String(f.getFieldValue("NAME")); c = $.Msg$$module$build$src$core$msg.CANNOT_DELETE_VARIABLE_PROCEDURE.replace("%1", c).replace("%2", a); alert$$module$build$src$core$dialog(c); return
+              String(f.getFieldValue("NAME")); c = $.Msg$$module$build$src$core$msg.CANNOT_DELETE_VARIABLE_PROCEDURE.replace("%1", c).replace("%2", a); alert$$module$build$src$core$dialog(c); return
           } 1 < d.length ? (c = $.Msg$$module$build$src$core$msg.DELETE_VARIABLE_CONFIRMATION.replace("%1", String(d.length)).replace("%2", c), confirm$$module$build$src$core$dialog(c, e => { e && b && this.deleteVariableInternal(b, d) })) : this.deleteVariableInternal(b, d)
         } else console.warn("Can't delete non-existent variable: " + a)
       } deleteVariableInternal(a,
@@ -2431,7 +2431,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
     constructor(a) { this.parentWorkspace = a; this.sounds = new Map; this.lastSound_ = null; this.muted = !1 } dispose() { this.sounds.clear() } load(a, b) { if (a.length) { try { var c = new globalThis.Audio } catch (e) { return } for (let e = 0; e < a.length; e++) { const f = a[e], g = f.match(/\.(\w+)$/); if (g && c.canPlayType("audio/" + g[1])) { var d = new globalThis.Audio(f); break } } d && this.sounds.set(b, d) } } preload() {
       for (const a of this.sounds.values()) {
         a.volume =
-        .01; const b = a.play(); void 0 !== b ? b.then(a.pause).catch(function () { }) : a.pause(); if (IPAD$$module$build$src$core$utils$useragent || IPHONE$$module$build$src$core$utils$useragent) break
+          .01; const b = a.play(); void 0 !== b ? b.then(a.pause).catch(function () { }) : a.pause(); if (IPAD$$module$build$src$core$utils$useragent || IPHONE$$module$build$src$core$utils$useragent) break
       }
     } play(a, b) {
       if (!this.muted) {
@@ -2463,7 +2463,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         this.metricsManager.getMetrics.bind(this.metricsManager)
     } getComponentManager() { return this.componentManager } setCursorSvg(a) { this.markerManager.setCursorSvg(a) } setMarkerSvg(a) { this.markerManager.setMarkerSvg(a) } getMarker(a) { return this.markerManager ? this.markerManager.getMarker(a) : null } getCursor() { return this.markerManager ? this.markerManager.getCursor() : null } getRenderer() { return this.renderer } getThemeManager() { return this.themeManager_ } getTheme() { return this.themeManager_.getTheme() } setTheme(a) {
       a ||
-      (a = Classic$$module$build$src$core$theme$classic); this.themeManager_.setTheme(a)
+        (a = Classic$$module$build$src$core$theme$classic); this.themeManager_.setTheme(a)
     } refreshTheme() {
       this.svgGroup_ && this.renderer.refreshDom(this.svgGroup_, this.getTheme()); this.updateBlockStyles_(this.getAllBlocks(!1).filter(function (b) { return !!b.getStyleName() })); this.refreshToolboxSelection(); this.toolbox_ && this.toolbox_.refreshTheme(); this.isVisible() && this.setVisible(!0); const a = new (get$$module$build$src$core$events$utils(THEME_CHANGE$$module$build$src$core$events$utils))(this.getTheme().name, this.id);
       fire$$module$build$src$core$events$utils(a)
@@ -2570,7 +2570,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       } else if (this.options.languageTree) throw Error("Can't nullify an existing toolbox.");
     } markFocused() {
       this.options.parentWorkspace ? this.options.parentWorkspace.markFocused() :
-      (setMainWorkspace$$module$build$src$core$common(this), this.getParentSvg().focus({ preventScroll: !0 }))
+        (setMainWorkspace$$module$build$src$core$common(this), this.getParentSvg().focus({ preventScroll: !0 }))
     } zoom(a, b, c) {
       c = Math.pow(this.options.zoomOptions.scaleSpeed, c); const d = this.scale * c; if (this.scale !== d) {
         d > this.options.zoomOptions.maxScale ? c = this.options.zoomOptions.maxScale / this.scale : d < this.options.zoomOptions.minScale && (c = this.options.zoomOptions.minScale / this.scale); var e = this.getCanvas().getCTM(), f = this.getParentSvg().createSVGPoint(); f.x = a; f.y = b; f = f.matrixTransform(e.inverse()); a = f.x; b = f.y; e =
@@ -2591,8 +2591,8 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       } else console.warn("Tried to move a non-movable workspace. This could result in blocks becoming inaccessible.")
     } centerOnBlock(a, b) { if (this.isMovable()) { var c = a ? this.getBlockById(a) : null; if (c) { a = c.getRelativeToSurfaceXY(); c = b ? { height: c.height, width: c.width } : c.getHeightWidth(); var d = this.scale; b = (a.x + (this.RTL ? -1 : 1) * c.width / 2) * d; a = (a.y + c.height / 2) * d; c = this.getMetrics(); this.scroll(-(b - c.viewWidth / 2), -(a - c.viewHeight / 2)) } } else console.warn("Tried to move a non-movable workspace. This could result in blocks becoming inaccessible.") } setScale(a) {
       this.options.zoomOptions.maxScale &&
-      a > this.options.zoomOptions.maxScale ? a = this.options.zoomOptions.maxScale : this.options.zoomOptions.minScale && a < this.options.zoomOptions.minScale && (a = this.options.zoomOptions.minScale); this.scale = a; this.hideChaff(!1); (a = this.getFlyout(!1)) && a.isVisible() && (a.reflow(), this.recordDragTargets()); this.grid && this.grid.update(this.scale); a = this.getMetrics(); this.scrollX -= a.absoluteLeft; this.scrollY -= a.absoluteTop; a.viewLeft += a.absoluteLeft; a.viewTop += a.absoluteTop; this.scroll(this.scrollX, this.scrollY); this.scrollbar &&
-        (this.flyout ? this.scrollbar.resizeView(a) : this.scrollbar.resizeContent(a))
+        a > this.options.zoomOptions.maxScale ? a = this.options.zoomOptions.maxScale : this.options.zoomOptions.minScale && a < this.options.zoomOptions.minScale && (a = this.options.zoomOptions.minScale); this.scale = a; this.hideChaff(!1); (a = this.getFlyout(!1)) && a.isVisible() && (a.reflow(), this.recordDragTargets()); this.grid && this.grid.update(this.scale); a = this.getMetrics(); this.scrollX -= a.absoluteLeft; this.scrollY -= a.absoluteTop; a.viewLeft += a.absoluteLeft; a.viewTop += a.absoluteTop; this.scroll(this.scrollX, this.scrollY); this.scrollbar &&
+          (this.flyout ? this.scrollbar.resizeView(a) : this.scrollbar.resizeContent(a))
     } getScale() { return this.options.parentWorkspace ? this.options.parentWorkspace.getScale() : this.scale } scroll(a, b) {
       this.hideChaff(!0); const c = this.getMetrics(); a = Math.min(a, -c.scrollLeft); b = Math.min(b, -c.scrollTop); const d = c.scrollTop + Math.max(0, c.scrollHeight - c.viewHeight); a = Math.max(a, -(c.scrollLeft + Math.max(0, c.scrollWidth - c.viewWidth))); b = Math.max(b, -d); this.scrollX = a; this.scrollY = b; this.scrollbar && this.scrollbar.set(-(a + c.scrollLeft),
         -(b + c.scrollTop), !1); a += c.absoluteLeft; b += c.absoluteTop; this.translate(a, b)
@@ -2675,7 +2675,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       }
     } getDescendants(a) { const b = [this], c = this.getChildren(a); for (let d, e = 0; d = c[e]; e++)b.push(...d.getDescendants(a)); return b } isDeletable() { return this.deletable_ && !this.isShadow_ && !this.isDeadOrDying() && !this.workspace.options.readOnly } isOwnDeletable() { return this.deletable_ } setDeletable(a) {
       this.deletable_ =
-      a
+        a
     } isMovable() { return this.movable_ && !this.isShadow_ && !this.isDeadOrDying() && !this.workspace.options.readOnly } isOwnMovable() { return this.movable_ } setMovable(a) { this.movable_ = a } isDuplicatable() { return this.workspace.hasBlockLimits() ? this.workspace.isCapacityAvailable(getBlockTypeCounts$$module$build$src$core$common(this, !0)) : !0 } isShadow() { return this.isShadow_ } setShadow(a) { this.isShadow_ = a } isInsertionMarker() { return this.isInsertionMarker_ } setInsertionMarker(a) { this.isInsertionMarker_ = a } isEditable() {
       return this.editable_ &&
         !this.isDeadOrDying() && !this.workspace.options.readOnly
@@ -2699,7 +2699,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         }
       } setOutput(a, b) { if (a) void 0 === b && (b = null), this.outputConnection || (this.outputConnection = this.makeConnection_(ConnectionType$$module$build$src$core$connection_type.OUTPUT_VALUE)), this.outputConnection.setCheck(b); else if (this.outputConnection) { if (this.outputConnection.isConnected()) throw Error("Must disconnect output value before removing connection."); this.outputConnection.dispose(); this.outputConnection = null } } setInputsInline(a) {
         this.inputsInline !==
-        a && (fire$$module$build$src$core$events$utils(new (get$$module$build$src$core$events$utils($.CHANGE$$module$build$src$core$events$utils))(this, "inline", null, this.inputsInline, a)), this.inputsInline = a)
+          a && (fire$$module$build$src$core$events$utils(new (get$$module$build$src$core$events$utils($.CHANGE$$module$build$src$core$events$utils))(this, "inline", null, this.inputsInline, a)), this.inputsInline = a)
       } getInputsInline() {
         if (void 0 !== this.inputsInline) return this.inputsInline; for (var a = 1; a < this.inputList.length; a++)if (this.inputList[a - 1] instanceof DummyInput$$module$build$src$core$inputs$dummy_input && this.inputList[a] instanceof DummyInput$$module$build$src$core$inputs$dummy_input) return !1; for (a = 1; a < this.inputList.length; a++)if (this.inputList[a -
           1] instanceof $.ValueInput$$module$build$src$core$inputs$value_input && this.inputList[a] instanceof DummyInput$$module$build$src$core$inputs$dummy_input) return !0; for (a = 0; a < this.inputList.length; a++)if (this.inputList[a] instanceof EndRowInput$$module$build$src$core$inputs$end_row_input) return !0; return !1
@@ -2810,7 +2810,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       const b = this.targetBlock(); a && b && (a = Coordinate$$module$build$src$core$utils$coordinate.difference(this.offsetInBlock, a.offsetInBlock), b.translate(a.x, a.y))
     } closest(a, b) { return this.dbOpposite.searchForClosest(this, a, b) } highlight() { this.highlighted = !0; this.getSourceBlock().queueRender() } unhighlight() { this.highlighted = !1; this.getSourceBlock().queueRender() } isHighlighted() { return this.highlighted } setTracking(a) {
       a && this.trackedState === RenderedConnection$$module$build$src$core$rendered_connection.TrackedState.TRACKED ||
-      !a && this.trackedState === RenderedConnection$$module$build$src$core$rendered_connection.TrackedState.UNTRACKED || this.sourceBlock_.isInFlyout || (a ? (this.db.addConnection(this, this.y), this.trackedState = RenderedConnection$$module$build$src$core$rendered_connection.TrackedState.TRACKED) : (this.trackedState === RenderedConnection$$module$build$src$core$rendered_connection.TrackedState.TRACKED && this.db.removeConnection(this, this.y), this.trackedState = RenderedConnection$$module$build$src$core$rendered_connection.TrackedState.UNTRACKED))
+        !a && this.trackedState === RenderedConnection$$module$build$src$core$rendered_connection.TrackedState.UNTRACKED || this.sourceBlock_.isInFlyout || (a ? (this.db.addConnection(this, this.y), this.trackedState = RenderedConnection$$module$build$src$core$rendered_connection.TrackedState.TRACKED) : (this.trackedState === RenderedConnection$$module$build$src$core$rendered_connection.TrackedState.TRACKED && this.db.removeConnection(this, this.y), this.trackedState = RenderedConnection$$module$build$src$core$rendered_connection.TrackedState.UNTRACKED))
     } stopTrackingAll() {
       this.setTracking(!1);
       if (this.targetConnection) { const a = this.targetBlock().getDescendants(!1); for (let b = 0; b < a.length; b++) { const c = a[b], d = c.getConnections_(!0); for (let e = 0; e < d.length; e++)d[e].setTracking(!1); for (const e of c.getIcons()) hasBubble$$module$build$src$core$interfaces$i_has_bubble(e) && e.setBubbleVisible(!1) } }
@@ -2821,7 +2821,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       const b = this.getSourceBlock(); if (getRecordUndo$$module$build$src$core$events$utils()) {
         const c = $.getGroup$$module$build$src$core$events$utils(); setTimeout(function () {
           b.isDisposed() ||
-          b.getParent() || ($.setGroup$$module$build$src$core$events$utils(c), this.bumpAwayFrom(a), $.setGroup$$module$build$src$core$events$utils(!1))
+            b.getParent() || ($.setGroup$$module$build$src$core$events$utils(c), this.bumpAwayFrom(a), $.setGroup$$module$build$src$core$events$utils(!1))
         }.bind(this), $.config$$module$build$src$core$config.bumpDelay)
       }
     } disconnectInternal(a = !0) { const { parentConnection: b, childConnection: c } = this.getParentAndChildConnections(); if (b && c) { var d = b.getSourceBlock(), e = c.getSourceBlock(); super.disconnectInternal(a); d.rendered && d.queueRender(); e.rendered && (e.updateDisabled(), e.queueRender(), e.getSvgRoot().style.display = "block") } } respawnShadow_() {
@@ -2866,7 +2866,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         a.y); this.getSvgRoot().setAttribute("transform", this.getTranslation()); this.updateComponentLocations(a)
     } snapToGrid() { if (!(this.isDeadOrDying() || this.workspace.isDragging() || this.getParent() || this.isInFlyout)) { var a = this.workspace.getGrid(); if (a && a.shouldSnap()) { var b = a.getSpacing(), c = b / 2, d = this.getRelativeToSurfaceXY(); a = Math.round(Math.round((d.x - c) / b) * b + c - d.x); b = Math.round(Math.round((d.y - c) / b) * b + c - d.y); (a || b) && this.moveBy(a, b, ["snap"]) } } } getBoundingRectangle() {
       const a = this.getRelativeToSurfaceXY(),
-      b = this.getHeightWidth(); let c, d; this.RTL ? (c = a.x - b.width, d = a.x) : (c = a.x, d = a.x + b.width); return new Rect$$module$build$src$core$utils$rect(a.y, a.y + b.height, c, d)
+        b = this.getHeightWidth(); let c, d; this.RTL ? (c = a.x - b.width, d = a.x) : (c = a.x, d = a.x + b.width); return new Rect$$module$build$src$core$utils$rect(a.y, a.y + b.height, c, d)
     } markDirty() { this.pathObject.constants = this.workspace.getRenderer().getConstants(); for (let a = 0, b; b = this.inputList[a]; a++)b.markDirty() } setCollapsed(a) { this.collapsed_ !== a && (super.setCollapsed(a), this.updateCollapsed_()) } updateCollapsed_() {
       var a = this.isCollapsed(); const b = COLLAPSED_INPUT_NAME$$module$build$src$core$constants, c = COLLAPSED_FIELD_NAME$$module$build$src$core$constants;
       for (let e = 0, f; f = this.inputList[e]; e++)f.name !== b && f.setVisible(!a); for (var d of this.getIcons()) d.updateCollapsed(); a ? (a = this.toString(COLLAPSE_CHARS$$module$build$src$core$internal_constants), (d = this.getField(c)) ? d.setValue(a) : (this.getInput(b) || this.appendDummyInput(b)).appendField(new FieldLabel$$module$build$src$core$field_label(a), c)) : (this.updateDisabled(), this.removeInput(b))
@@ -2921,7 +2921,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       let b = this; if (!b.isDeadOrDying()) {
         do {
           const c = b.getSvgRoot(),
-          d = c.parentNode, e = d.childNodes; e[e.length - 1] !== c && d.appendChild(c); if (a) break; b = b.getParent()
+            d = c.parentNode, e = d.childNodes; e[e.length - 1] !== c && d.appendChild(c); if (a) break; b = b.getParent()
         } while (b)
       }
     } setPreviousStatement(a, b) { super.setPreviousStatement(a, b); this.rendered && (this.queueRender(), this.bumpNeighbours()) } setNextStatement(a, b) { super.setNextStatement(a, b); this.rendered && (this.queueRender(), this.bumpNeighbours()) } setOutput(a, b) { super.setOutput(a, b); this.rendered && (this.queueRender(), this.bumpNeighbours()) } setInputsInline(a) { super.setInputsInline(a); this.rendered && (this.queueRender(), this.bumpNeighbours()) } removeInput(a,
@@ -2988,7 +2988,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       }
     } closeFlyout() { if (this.contentsIsOpen()) { var a; null == (a = this.flyout) || a.hide(); var b; null == (b = this.workspace.scrollbar) || b.setVisible(!0); this.fireUiEvent(!1); this.workspace.recordDragTargets() } } autoHide(a) { !a && this.flyout && this.closeFlyout() } emptyContents() {
       this.hasContents() &&
-      (this.contents.length = 0, this.setMinOpenness(0), this.closeFlyout())
+        (this.contents.length = 0, this.setMinOpenness(0), this.closeFlyout())
     } position(a, b) {
       if (this.initialized) {
         var c = getCornerOppositeToolbox$$module$build$src$core$positionable_helpers(this.workspace, a); a = getStartPositionRect$$module$build$src$core$positionable_helpers(c, new Size$$module$build$src$core$utils$size(WIDTH$$module$build$src$core$trashcan, BODY_HEIGHT$$module$build$src$core$trashcan + LID_HEIGHT$$module$build$src$core$trashcan), MARGIN_HORIZONTAL$$module$build$src$core$trashcan, MARGIN_VERTICAL$$module$build$src$core$trashcan,
@@ -3089,7 +3089,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       b = this.getPaddedContent_(b, d); d = void 0 !== c.top ? c.top : b.top; const e = void 0 !== c.left ? c.left : b.left; return { top: d / a, left: e / a, width: ((void 0 !== c.right ? c.right : b.right) - e) / a, height: ((void 0 !== c.bottom ? c.bottom : b.bottom) - d) / a }
     } getUiMetrics() { return { viewMetrics: this.getViewMetrics(), absoluteMetrics: this.getAbsoluteMetrics(), toolboxMetrics: this.getToolboxMetrics() } } getMetrics() {
       const a = this.getToolboxMetrics(), b = this.getFlyoutMetrics(!0), c = this.getSvgMetrics(), d = this.getAbsoluteMetrics(), e = this.getViewMetrics(),
-      f = this.getContentMetrics(), g = this.getScrollMetrics(!1, e, f); return { contentHeight: f.height, contentWidth: f.width, contentTop: f.top, contentLeft: f.left, scrollHeight: g.height, scrollWidth: g.width, scrollTop: g.top, scrollLeft: g.left, viewHeight: e.height, viewWidth: e.width, viewTop: e.top, viewLeft: e.left, absoluteTop: d.top, absoluteLeft: d.left, svgHeight: c.height, svgWidth: c.width, toolboxWidth: a.width, toolboxHeight: a.height, toolboxPosition: a.position, flyoutWidth: b.width, flyoutHeight: b.height }
+        f = this.getContentMetrics(), g = this.getScrollMetrics(!1, e, f); return { contentHeight: f.height, contentWidth: f.width, contentTop: f.top, contentLeft: f.left, scrollHeight: g.height, scrollWidth: g.width, scrollTop: g.top, scrollLeft: g.left, viewHeight: e.height, viewWidth: e.width, viewTop: e.top, viewLeft: e.left, absoluteTop: d.top, absoluteLeft: d.left, svgHeight: c.height, svgWidth: c.width, toolboxWidth: a.width, toolboxHeight: a.height, toolboxPosition: a.position, flyoutWidth: b.width, flyoutHeight: b.height }
     }
   };
   register$$module$build$src$core$registry(Type$$module$build$src$core$registry.METRICS_MANAGER, DEFAULT$$module$build$src$core$registry, MetricsManager$$module$build$src$core$metrics_manager); var module$build$src$core$metrics_manager = {}; module$build$src$core$metrics_manager.MetricsManager = MetricsManager$$module$build$src$core$metrics_manager; var FinishedLoading$$module$build$src$core$events$workspace_events = class extends Abstract$$module$build$src$core$events$events_abstract { constructor(a) { super(); this.isBlank = !0; this.recordUndo = !1; this.type = FINISHED_LOADING$$module$build$src$core$events$utils; this.isBlank = !!a; a && (this.workspaceId = a.id) } }; register$$module$build$src$core$registry(Type$$module$build$src$core$registry.EVENT, FINISHED_LOADING$$module$build$src$core$events$utils, FinishedLoading$$module$build$src$core$events$workspace_events);
@@ -3114,10 +3114,10 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         b); a.moveDuringDrag(b)
     } updateDragTargets(a, b) { a = this.workspace_.getDragTarget(a); if (this.dragTarget_ !== a) { let c; null == (c = this.dragTarget_) || c.onDragExit(b); null == a || a.onDragEnter(b) } null == a || a.onDragOver(b); this.dragTarget_ = a } wouldDeleteBlock(a, b, c) { return (a = this.workspace_.getDragTarget(a)) && this.workspace_.getComponentManager().hasCapability(a.id, ComponentManager$$module$build$src$core$component_manager.Capability.DELETE_AREA) ? a.wouldDelete(b, !!this.getConnectionCandidate(b, c)) : !1 } updateConnectionPreview(a,
       b) {
-        b = this.pixelsToWorkspaceUnits_(b); const c = this.connectionCandidate, d = this.getConnectionCandidate(a, b); if (d) {
-          this.connectionCandidate = b = c && this.currCandidateIsBetter(c, b, d) ? c : d; var { local: e, neighbour: f } = b; e.type !== ConnectionType$$module$build$src$core$connection_type.OUTPUT_VALUE && e.type !== ConnectionType$$module$build$src$core$connection_type.PREVIOUS_STATEMENT || !f.isConnected() || f.targetBlock().isInsertionMarker() || this.orphanCanConnectAtEnd(a, f.targetBlock(), e.type) ? this.connectionPreviewer.previewConnection(e,
-            f) : this.connectionPreviewer.previewReplacement(e, f, f.targetBlock())
-        } else this.connectionPreviewer.hidePreview(), this.connectionCandidate = null
+      b = this.pixelsToWorkspaceUnits_(b); const c = this.connectionCandidate, d = this.getConnectionCandidate(a, b); if (d) {
+        this.connectionCandidate = b = c && this.currCandidateIsBetter(c, b, d) ? c : d; var { local: e, neighbour: f } = b; e.type !== ConnectionType$$module$build$src$core$connection_type.OUTPUT_VALUE && e.type !== ConnectionType$$module$build$src$core$connection_type.PREVIOUS_STATEMENT || !f.isConnected() || f.targetBlock().isInsertionMarker() || this.orphanCanConnectAtEnd(a, f.targetBlock(), e.type) ? this.connectionPreviewer.previewConnection(e,
+          f) : this.connectionPreviewer.previewReplacement(e, f, f.targetBlock())
+      } else this.connectionPreviewer.hidePreview(), this.connectionCandidate = null
     } orphanCanConnectAtEnd(a, b, c) { return !!Connection$$module$build$src$core$connection.getConnectionForOrphanedConnection(a, c === ConnectionType$$module$build$src$core$connection_type.OUTPUT_VALUE ? b.outputConnection : b.previousConnection) } currCandidateIsBetter(a, b, c) {
       const { local: d, neighbour: e } = a; a = new Coordinate$$module$build$src$core$utils$coordinate(d.x, d.y); const f =
         new Coordinate$$module$build$src$core$utils$coordinate(e.x, e.y); b = Coordinate$$module$build$src$core$utils$coordinate.distance(Coordinate$$module$build$src$core$utils$coordinate.sum(a, b), f); return c.distance > b - $.config$$module$build$src$core$config.currentConnectionPreference
@@ -3334,7 +3334,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
   }, module$build$src$core$renderers$zelos$constants = {}; module$build$src$core$renderers$zelos$constants.ConstantProvider = ConstantProvider$$module$build$src$core$renderers$zelos$constants; var Drawer$$module$build$src$core$renderers$zelos$drawer = class extends Drawer$$module$build$src$core$renderers$common$drawer {
     constructor(a, b) { super(a, b) } draw() { const a = this.block_.pathObject; a.beginDrawing(); this.drawOutline_(); this.drawInternals_(); this.updateConnectionHighlights(); a.setPath(this.outlinePath_ + "\n" + this.inlinePath_); this.info_.RTL && a.flipRTL(); this.recordSizeOnBlock_(); this.info_.outputConnection && (a.outputShapeType = this.info_.outputConnection.shape.type); a.endDrawing() } drawOutline_() {
       this.info_.outputConnection &&
-      this.info_.outputConnection.isDynamicShape && !this.info_.hasStatementInput && !this.info_.bottomRow.hasNextConnection ? (this.drawFlatTop_(), this.drawRightDynamicConnection_(), this.drawFlatBottom_(), this.drawLeftDynamicConnection_()) : super.drawOutline_()
+        this.info_.outputConnection.isDynamicShape && !this.info_.hasStatementInput && !this.info_.bottomRow.hasNextConnection ? (this.drawFlatTop_(), this.drawRightDynamicConnection_(), this.drawFlatBottom_(), this.drawLeftDynamicConnection_()) : super.drawOutline_()
     } drawLeft_() { this.info_.outputConnection && this.info_.outputConnection.isDynamicShape ? this.drawLeftDynamicConnection_() : super.drawLeft_() } drawRightSideRow_(a) {
       if (!(0 >= a.height)) {
         if (Types$$module$build$src$core$renderers$measurables$types.isSpacer(a)) {
@@ -3384,7 +3384,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         !b.FULL_BLOCK_FIELDS) && a.isSimpleReporter()
     } doValueInvalid_(a) { this.isBeingEdited_ && (this.isDirty_ = !0, this.isTextValid_ = !1, a = this.value_, this.value_ = this.htmlInput_.getAttribute("data-untyped-default-value"), this.sourceBlock_ && isEnabled$$module$build$src$core$events$utils() && fire$$module$build$src$core$events$utils(new (get$$module$build$src$core$events$utils($.CHANGE$$module$build$src$core$events$utils))(this.sourceBlock_, "field", this.name || null, a, this.value_))) } doValueUpdate_(a) {
       this.isTextValid_ =
-      this.isDirty_ = !0; this.value_ = a
+        this.isDirty_ = !0; this.value_ = a
     } applyColour() { const a = this.getSourceBlock(); if (!a) throw new UnattachedFieldError$$module$build$src$core$field; this.getConstants().FULL_BLOCK_FIELDS && this.fieldGroup_ && (!this.isFullBlockField() && this.borderRect_ ? (this.borderRect_.style.display = "block", this.borderRect_.setAttribute("stroke", a.style.colourTertiary)) : (this.borderRect_.style.display = "none", a.pathObject.svgPath.setAttribute("fill", this.getConstants().FIELD_BORDER_RECT_COLOUR))) } getSize() {
       let a; if (null == (a =
         this.getConstants()) ? 0 : a.FULL_BLOCK_FIELDS) this.render_(), this.isDirty_ = !1; return super.getSize()
@@ -3409,7 +3409,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       a.width = "auto"; a.height = "auto"; a.fontSize = ""; a.transition = ""; a.boxShadow = ""; this.htmlInput_ = null; a = this.getClickTarget_(); if (!a) throw Error("A click target has not been set."); removeClass$$module$build$src$core$utils$dom(a, "editing")
     } onFinishEditing_(a) { } bindInputEvents_(a) { this.onKeyDownWrapper_ = conditionalBind$$module$build$src$core$browser_events(a, "keydown", this, this.onHtmlInputKeyDown_); this.onKeyInputWrapper_ = conditionalBind$$module$build$src$core$browser_events(a, "input", this, this.onHtmlInputChange_) } unbindInputEvents_() {
       this.onKeyDownWrapper_ &&
-      (unbind$$module$build$src$core$browser_events(this.onKeyDownWrapper_), this.onKeyDownWrapper_ = null); this.onKeyInputWrapper_ && (unbind$$module$build$src$core$browser_events(this.onKeyInputWrapper_), this.onKeyInputWrapper_ = null)
+        (unbind$$module$build$src$core$browser_events(this.onKeyDownWrapper_), this.onKeyDownWrapper_ = null); this.onKeyInputWrapper_ && (unbind$$module$build$src$core$browser_events(this.onKeyInputWrapper_), this.onKeyInputWrapper_ = null)
     } onHtmlInputKeyDown_(a) {
       "Enter" === a.key ? (hide$$module$build$src$core$widgetdiv(), hideWithoutAnimation$$module$build$src$core$dropdowndiv()) : "Escape" === a.key ? (this.setValue(this.htmlInput_.getAttribute("data-untyped-default-value"), !1), hide$$module$build$src$core$widgetdiv(), hideWithoutAnimation$$module$build$src$core$dropdowndiv()) :
         "Tab" === a.key && (hide$$module$build$src$core$widgetdiv(), hideWithoutAnimation$$module$build$src$core$dropdowndiv(), this.sourceBlock_.tab(this, !a.shiftKey), a.preventDefault())
@@ -3463,8 +3463,8 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
           const f = this.rows[e]; var d = this.rows[e + 1]; c = 2 === e ? !!this.topRow.hasPreviousConnection : !!c.followsStatement; d = e + 2 >= this.rows.length - 1 ? !!this.bottomRow.hasNextConnection : !!d.precedesStatement; if (Types$$module$build$src$core$renderers$measurables$types.isInputRow(f) && f.hasStatement) { f.measure(); let g, h; b = f.width - (null != (h = null == (g = f.getLastInput()) ? void 0 : g.width) ? h : 0) + a } else if (c && (2 === e || d) && Types$$module$build$src$core$renderers$measurables$types.isInputRow(f) && !f.hasStatement) {
             d = f.xPos; c = null; for (let g =
               0; g < f.elements.length; g++) {
-                const h = f.elements[g]; Types$$module$build$src$core$renderers$measurables$types.isSpacer(h) && (c = h); c && (Types$$module$build$src$core$renderers$measurables$types.isField(h) || Types$$module$build$src$core$renderers$measurables$types.isInput(h)) && d < b && !(Types$$module$build$src$core$renderers$measurables$types.isField(h) && h instanceof Field$$module$build$src$core$renderers$measurables$field && (h.field instanceof FieldLabel$$module$build$src$core$field_label || h.field instanceof FieldImage$$module$build$src$core$field_image)) &&
-                  (c.width += b - d); d += h.width
+              const h = f.elements[g]; Types$$module$build$src$core$renderers$measurables$types.isSpacer(h) && (c = h); c && (Types$$module$build$src$core$renderers$measurables$types.isField(h) || Types$$module$build$src$core$renderers$measurables$types.isInput(h)) && d < b && !(Types$$module$build$src$core$renderers$measurables$types.isField(h) && h instanceof Field$$module$build$src$core$renderers$measurables$field && (h.field instanceof FieldLabel$$module$build$src$core$field_label || h.field instanceof FieldImage$$module$build$src$core$field_image)) &&
+                (c.width += b - d); d += h.width
             }
           }
         }
@@ -3511,7 +3511,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       } applyColour_(a) {
         super.applyColour_(a); let b; null == (b = this.markerCircle) || b.setAttribute("fill", this.colour_); let c; null == (c = this.markerCircle) || c.setAttribute("stroke", this.colour_); if (this.isCursor()) {
           a =
-          this.colour_ + ";transparent;transparent;"; let d; null == (d = this.markerCircle) || d.firstElementChild.setAttribute("values", a)
+            this.colour_ + ";transparent;transparent;"; let d; null == (d = this.markerCircle) || d.firstElementChild.setAttribute("values", a)
         }
       }
     }, module$build$src$core$renderers$zelos$marker_svg = {}; module$build$src$core$renderers$zelos$marker_svg.MarkerSvg = MarkerSvg$$module$build$src$core$renderers$zelos$marker_svg; var PathObject$$module$build$src$core$renderers$zelos$path_object = class extends PathObject$$module$build$src$core$renderers$common$path_object {
@@ -3590,7 +3590,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         a.checkCharacter)
     } saveState() { const a = this.saveLegacyState(FieldCheckbox$$module$build$src$core$field_checkbox); return null !== a ? a : this.getValueBoolean() } initView() { super.initView(); const a = this.getTextElement(); addClass$$module$build$src$core$utils$dom(a, "blocklyCheckbox"); a.style.display = this.value_ ? "block" : "none" } render_() { this.textContent_ && (this.textContent_.nodeValue = this.getDisplayText_()); this.updateSize_(this.getConstants().FIELD_CHECKBOX_X_OFFSET) } getDisplayText_() { return this.checkChar } setCheckCharacter(a) {
       this.checkChar =
-      a || FieldCheckbox$$module$build$src$core$field_checkbox.CHECK_CHAR; this.forceRerender()
+        a || FieldCheckbox$$module$build$src$core$field_checkbox.CHECK_CHAR; this.forceRerender()
     } showEditor_() { this.setValue(!this.value_) } doClassValidation_(a) { return !0 === a || "TRUE" === a ? "TRUE" : !1 === a || "FALSE" === a ? "FALSE" : null } doValueUpdate_(a) { this.value_ = this.convertValueToBool_(a); this.textElement_ && (this.textElement_.style.display = this.value_ ? "block" : "none") } getValue() { return this.value_ ? "TRUE" : "FALSE" } getValueBoolean() { return this.value_ } getText() { return String(this.convertValueToBool_(this.value_)) } convertValueToBool_(a) {
       return "string" ===
         typeof a ? "TRUE" === a : !!a
@@ -3723,7 +3723,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
           2 + d.baseline)); this.updateTransform(); this.onMouseUpWrapper = conditionalBind$$module$build$src$core$browser_events(this.svgGroup, "pointerup", this, this.onMouseUp); return this.svgGroup
     } show() { this.updateTransform(); this.svgGroup.setAttribute("display", "block") } updateTransform() { this.svgGroup.setAttribute("transform", "translate(" + this.position.x + "," + this.position.y + ")") } moveTo(a, b) { this.position.x = a; this.position.y = b; this.updateTransform() } isLabel() { return this.isLabel_ } getPosition() { return this.position } getButtonText() { return this.text } getTargetWorkspace() { return this.targetWorkspace } dispose() {
       this.onMouseUpWrapper &&
-      unbind$$module$build$src$core$browser_events(this.onMouseUpWrapper); this.svgGroup && removeNode$$module$build$src$core$utils$dom(this.svgGroup); this.svgText && this.workspace.getThemeManager().unsubscribe(this.svgText)
+        unbind$$module$build$src$core$browser_events(this.onMouseUpWrapper); this.svgGroup && removeNode$$module$build$src$core$utils$dom(this.svgGroup); this.svgText && this.workspace.getThemeManager().unsubscribe(this.svgText)
     } onMouseUp(a) {
       (a = this.targetWorkspace.getGesture(a)) && a.cancel(); this.isLabel_ && this.callbackKey ? console.warn("Labels should not have callbacks. Label text: " + this.text) : this.isLabel_ || this.callbackKey && this.targetWorkspace.getButtonCallback(this.callbackKey) ? this.isLabel_ || (a = this.targetWorkspace.getButtonCallback(this.callbackKey)) &&
         a(this) : console.warn("Buttons should have callbacks. Button text: " + this.text)
@@ -3901,7 +3901,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       } return this.functionNames_[a]
     } getVariableName(a) { return this.getName(a, $.NameType$$module$build$src$core$names.VARIABLE) } getProcedureName(a) { return this.getName(a, $.NameType$$module$build$src$core$names.PROCEDURE) } getName(a, b) { if (!this.nameDB_) throw Error("Name database is not defined. You must initialize `nameDB_` in your generator class and call `init` first."); return this.nameDB_.getName(a, b) } init(a) {
       this.definitions_ =
-      Object.create(null); this.functionNames_ = Object.create(null)
+        Object.create(null); this.functionNames_ = Object.create(null)
     } scrub_(a, b, c) { return b } finish(a) { this.definitions_ = Object.create(null); this.functionNames_ = Object.create(null); return a } scrubNakedValue(a) { return a }
   }; module$build$src$core$generator = {}; module$build$src$core$generator.CodeGenerator = $.CodeGenerator$$module$build$src$core$generator; var documentEventsBound$$module$build$src$core$inject = !1, module$build$src$core$inject = {}; module$build$src$core$inject.inject = inject$$module$build$src$core$inject; var module$build$src$core$inputs = {}; module$build$src$core$inputs.Align = $.Align$$module$build$src$core$inputs$align; module$build$src$core$inputs.DummyInput = DummyInput$$module$build$src$core$inputs$dummy_input; module$build$src$core$inputs.EndRowInput = EndRowInput$$module$build$src$core$inputs$end_row_input; module$build$src$core$inputs.Input = Input$$module$build$src$core$inputs$input; module$build$src$core$inputs.StatementInput = StatementInput$$module$build$src$core$inputs$statement_input;
   module$build$src$core$inputs.ValueInput = $.ValueInput$$module$build$src$core$inputs$value_input; module$build$src$core$inputs.inputTypes = $.inputTypes$$module$build$src$core$inputs$input_types; var DUPLICATE_BLOCK_ERROR$$module$build$src$core$connection_previewers$insertion_marker_previewer = "The insertion marker previewer tried to create a marker but the result is missing %1. If you are using a mutator, make sure your domToMutation method is properly defined.", InsertionMarkerPreviewer$$module$build$src$core$connection_previewers$insertion_marker_previewer = class {
@@ -3990,10 +3990,10 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
   }, module$build$src$core$renderers$geras$drawer = {}; module$build$src$core$renderers$geras$drawer.Drawer = Drawer$$module$build$src$core$renderers$geras$drawer; var HighlightConstantProvider$$module$build$src$core$renderers$geras$highlight_constants = class {
     constructor(a) { this.OFFSET = .5; this.constantProvider = a; this.START_POINT = moveBy$$module$build$src$core$utils$svg_paths(this.OFFSET, this.OFFSET) } init() { this.INSIDE_CORNER = this.makeInsideCorner(); this.OUTSIDE_CORNER = this.makeOutsideCorner(); this.PUZZLE_TAB = this.makePuzzleTab(); this.NOTCH = this.makeNotch(); this.JAGGED_TEETH = this.makeJaggedTeeth(); this.START_HAT = this.makeStartHat() } makeInsideCorner() {
       const a = this.constantProvider.CORNER_RADIUS,
-      b = this.OFFSET, c = (1 - Math.SQRT1_2) * (a + b) - b, d = moveBy$$module$build$src$core$utils$svg_paths(c, c) + arc$$module$build$src$core$utils$svg_paths("a", "0 0,0", a, point$$module$build$src$core$utils$svg_paths(-c - b, a - c)), e = arc$$module$build$src$core$utils$svg_paths("a", "0 0,0", a + b, point$$module$build$src$core$utils$svg_paths(a + b, a + b)), f = moveBy$$module$build$src$core$utils$svg_paths(c, -c) + arc$$module$build$src$core$utils$svg_paths("a", "0 0,0", a + b, point$$module$build$src$core$utils$svg_paths(a - c, c + b)); return {
-        width: a +
-          b, height: a, pathTop(g) { return g ? d : "" }, pathBottom(g) { return g ? e : f }
-      }
+        b = this.OFFSET, c = (1 - Math.SQRT1_2) * (a + b) - b, d = moveBy$$module$build$src$core$utils$svg_paths(c, c) + arc$$module$build$src$core$utils$svg_paths("a", "0 0,0", a, point$$module$build$src$core$utils$svg_paths(-c - b, a - c)), e = arc$$module$build$src$core$utils$svg_paths("a", "0 0,0", a + b, point$$module$build$src$core$utils$svg_paths(a + b, a + b)), f = moveBy$$module$build$src$core$utils$svg_paths(c, -c) + arc$$module$build$src$core$utils$svg_paths("a", "0 0,0", a + b, point$$module$build$src$core$utils$svg_paths(a - c, c + b)); return {
+          width: a +
+            b, height: a, pathTop(g) { return g ? d : "" }, pathBottom(g) { return g ? e : f }
+        }
     } makeOutsideCorner() {
       const a = this.constantProvider.CORNER_RADIUS, b = this.OFFSET, c = (1 - Math.SQRT1_2) * (a - b) + b, d = moveBy$$module$build$src$core$utils$svg_paths(c, c) + arc$$module$build$src$core$utils$svg_paths("a", "0 0,1", a - b, point$$module$build$src$core$utils$svg_paths(a - c, -c + b)), e = moveBy$$module$build$src$core$utils$svg_paths(b, a) + arc$$module$build$src$core$utils$svg_paths("a", "0 0,1", a - b, point$$module$build$src$core$utils$svg_paths(a, -a +
         b)), f = -c, g = moveBy$$module$build$src$core$utils$svg_paths(c, f) + arc$$module$build$src$core$utils$svg_paths("a", "0 0,1", a - b, point$$module$build$src$core$utils$svg_paths(-c + b, -f - a)); return { height: a, topLeft(h) { return h ? d : e }, bottomLeft() { return g } }
@@ -4013,8 +4013,8 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
   }, module$build$src$core$renderers$geras$highlight_constants = {}; module$build$src$core$renderers$geras$highlight_constants.HighlightConstantProvider = HighlightConstantProvider$$module$build$src$core$renderers$geras$highlight_constants; var InlineInput$$module$build$src$core$renderers$geras$measurables$inline_input = class extends InlineInput$$module$build$src$core$renderers$measurables$inline_input { constructor(a, b) { super(a, b); this.constants_ = a; this.connectedBlock && (this.width += this.constants_.DARK_PATH_OFFSET, this.height += this.constants_.DARK_PATH_OFFSET) } }, module$build$src$core$renderers$geras$measurables$inline_input = {}; module$build$src$core$renderers$geras$measurables$inline_input.InlineInput = InlineInput$$module$build$src$core$renderers$geras$measurables$inline_input; var StatementInput$$module$build$src$core$renderers$geras$measurables$statement_input = class extends StatementInput$$module$build$src$core$renderers$measurables$statement_input { constructor(a, b) { super(a, b); this.constants_ = a; this.connectedBlock && (this.height += this.constants_.DARK_PATH_OFFSET) } }, module$build$src$core$renderers$geras$measurables$statement_input = {}; module$build$src$core$renderers$geras$measurables$statement_input.StatementInput = StatementInput$$module$build$src$core$renderers$geras$measurables$statement_input; var RenderInfo$$module$build$src$core$renderers$geras$info = class extends RenderInfo$$module$build$src$core$renderers$common$info {
     constructor(a, b) { super(a, b); this.renderer_ = a } getRenderer() { return this.renderer_ } populateBottomRow_() { super.populateBottomRow_(); this.block_.inputList.length && this.block_.inputList[this.block_.inputList.length - 1] instanceof StatementInput$$module$build$src$core$inputs$statement_input || (this.bottomRow.minHeight = this.constants_.MEDIUM_PADDING - this.constants_.DARK_PATH_OFFSET) } addInput_(a,
       b) {
-        if (this.isInline && a instanceof $.ValueInput$$module$build$src$core$inputs$value_input) b.elements.push(new InlineInput$$module$build$src$core$renderers$geras$measurables$inline_input(this.constants_, a)), b.hasInlineInput = !0; else if (a instanceof StatementInput$$module$build$src$core$inputs$statement_input) b.elements.push(new StatementInput$$module$build$src$core$renderers$geras$measurables$statement_input(this.constants_, a)), b.hasStatement = !0; else if (a instanceof $.ValueInput$$module$build$src$core$inputs$value_input) b.elements.push(new ExternalValueInput$$module$build$src$core$renderers$measurables$external_value_input(this.constants_,
-          a)), b.hasExternalInput = !0; else if (a instanceof DummyInput$$module$build$src$core$inputs$dummy_input || a instanceof EndRowInput$$module$build$src$core$inputs$end_row_input) b.minHeight = Math.max(b.minHeight, this.constants_.DUMMY_INPUT_MIN_HEIGHT), b.hasDummyInput = !0; this.isInline || null !== b.align || (b.align = a.align)
+      if (this.isInline && a instanceof $.ValueInput$$module$build$src$core$inputs$value_input) b.elements.push(new InlineInput$$module$build$src$core$renderers$geras$measurables$inline_input(this.constants_, a)), b.hasInlineInput = !0; else if (a instanceof StatementInput$$module$build$src$core$inputs$statement_input) b.elements.push(new StatementInput$$module$build$src$core$renderers$geras$measurables$statement_input(this.constants_, a)), b.hasStatement = !0; else if (a instanceof $.ValueInput$$module$build$src$core$inputs$value_input) b.elements.push(new ExternalValueInput$$module$build$src$core$renderers$measurables$external_value_input(this.constants_,
+        a)), b.hasExternalInput = !0; else if (a instanceof DummyInput$$module$build$src$core$inputs$dummy_input || a instanceof EndRowInput$$module$build$src$core$inputs$end_row_input) b.minHeight = Math.max(b.minHeight, this.constants_.DUMMY_INPUT_MIN_HEIGHT), b.hasDummyInput = !0; this.isInline || null !== b.align || (b.align = a.align)
     } addElemSpacing_() {
       let a = !1; for (let c = 0, d; d = this.rows[c]; c++)d.hasExternalInput && (a = !0); for (let c = 0, d; d = this.rows[c]; c++) {
         var b = d.elements; d.elements = []; d.startsWithElemSpacer() && d.elements.push(new InRowSpacer$$module$build$src$core$renderers$measurables$in_row_spacer(this.constants_,
@@ -4099,10 +4099,10 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         a.isEditable ? this.constants_.MEDIUM_PADDING : Types$$module$build$src$core$renderers$measurables$types.isIcon(a) ? 2 * this.constants_.LARGE_PADDING + 1 : Types$$module$build$src$core$renderers$measurables$types.isHat(a) ? this.constants_.NO_PADDING : Types$$module$build$src$core$renderers$measurables$types.isPreviousOrNextConnection(a) ? this.constants_.LARGE_PADDING : Types$$module$build$src$core$renderers$measurables$types.isLeftRoundedCorner(a) ? this.constants_.MIN_BLOCK_WIDTH : Types$$module$build$src$core$renderers$measurables$types.isJaggedEdge(a) ?
           this.constants_.NO_PADDING : this.constants_.LARGE_PADDING; if (Types$$module$build$src$core$renderers$measurables$types.isInput(a) && !b) { if (Types$$module$build$src$core$renderers$measurables$types.isExternalInput(a)) return this.constants_.NO_PADDING; if (Types$$module$build$src$core$renderers$measurables$types.isInlineInput(a)) return this.constants_.LARGE_PADDING; if (Types$$module$build$src$core$renderers$measurables$types.isStatementInput(a)) return this.constants_.NO_PADDING } if (!Types$$module$build$src$core$renderers$measurables$types.isInput(a) &&
             b && Types$$module$build$src$core$renderers$measurables$types.isInput(b)) {
-              if (Types$$module$build$src$core$renderers$measurables$types.isField(a) && a.isEditable) { if (Types$$module$build$src$core$renderers$measurables$types.isInlineInput(b) || Types$$module$build$src$core$renderers$measurables$types.isExternalInput(b)) return this.constants_.SMALL_PADDING } else {
-                if (Types$$module$build$src$core$renderers$measurables$types.isInlineInput(b) || Types$$module$build$src$core$renderers$measurables$types.isExternalInput(b)) return this.constants_.MEDIUM_LARGE_PADDING;
-                if (Types$$module$build$src$core$renderers$measurables$types.isStatementInput(b)) return this.constants_.LARGE_PADDING
-              } return this.constants_.LARGE_PADDING - 1
+        if (Types$$module$build$src$core$renderers$measurables$types.isField(a) && a.isEditable) { if (Types$$module$build$src$core$renderers$measurables$types.isInlineInput(b) || Types$$module$build$src$core$renderers$measurables$types.isExternalInput(b)) return this.constants_.SMALL_PADDING } else {
+          if (Types$$module$build$src$core$renderers$measurables$types.isInlineInput(b) || Types$$module$build$src$core$renderers$measurables$types.isExternalInput(b)) return this.constants_.MEDIUM_LARGE_PADDING;
+          if (Types$$module$build$src$core$renderers$measurables$types.isStatementInput(b)) return this.constants_.LARGE_PADDING
+        } return this.constants_.LARGE_PADDING - 1
       } if (Types$$module$build$src$core$renderers$measurables$types.isIcon(a) && b && !Types$$module$build$src$core$renderers$measurables$types.isInput(b)) return this.constants_.LARGE_PADDING; if (Types$$module$build$src$core$renderers$measurables$types.isInlineInput(a) && b && Types$$module$build$src$core$renderers$measurables$types.isField(b)) return b.isEditable ?
         this.constants_.MEDIUM_PADDING : this.constants_.LARGE_PADDING; if (Types$$module$build$src$core$renderers$measurables$types.isLeftSquareCorner(a) && b) { if (Types$$module$build$src$core$renderers$measurables$types.isHat(b)) return this.constants_.NO_PADDING; if (Types$$module$build$src$core$renderers$measurables$types.isPreviousConnection(b) || Types$$module$build$src$core$renderers$measurables$types.isNextConnection(b)) return b.notchOffset } return Types$$module$build$src$core$renderers$measurables$types.isLeftRoundedCorner(a) &&
           b ? b.notchOffset - this.constants_.CORNER_RADIUS : Types$$module$build$src$core$renderers$measurables$types.isField(a) && b && Types$$module$build$src$core$renderers$measurables$types.isField(b) && a.isEditable === b.isEditable || b && Types$$module$build$src$core$renderers$measurables$types.isJaggedEdge(b) ? this.constants_.LARGE_PADDING : this.constants_.MEDIUM_PADDING
@@ -4111,8 +4111,8 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         this.constants_.EMPTY_BLOCK_SPACER_HEIGHT : Types$$module$build$src$core$renderers$measurables$types.isTopRow(a) || Types$$module$build$src$core$renderers$measurables$types.isBottomRow(b) ? this.constants_.NO_PADDING : a.hasExternalInput && b.hasExternalInput ? this.constants_.LARGE_PADDING : !a.hasStatement && b.hasStatement ? this.constants_.BETWEEN_STATEMENT_PADDING_Y : a.hasStatement && b.hasStatement || a.hasDummyInput || b.hasDummyInput ? this.constants_.LARGE_PADDING : this.constants_.MEDIUM_PADDING
     } getElemCenterline_(a,
       b) {
-        if (Types$$module$build$src$core$renderers$measurables$types.isSpacer(b)) return a.yPos + b.height / 2; if (Types$$module$build$src$core$renderers$measurables$types.isBottomRow(a)) return a = a.yPos + a.height - a.descenderHeight, Types$$module$build$src$core$renderers$measurables$types.isNextConnection(b) ? a + b.height / 2 : a - b.height / 2; if (Types$$module$build$src$core$renderers$measurables$types.isTopRow(a)) return Types$$module$build$src$core$renderers$measurables$types.isHat(b) ? a.capline - b.height / 2 : a.capline + b.height /
-          2; let c = a.yPos; return c = Types$$module$build$src$core$renderers$measurables$types.isField(b) && a.hasStatement ? c + (this.constants_.TALL_INPUT_FIELD_OFFSET_Y + b.height / 2) : c + a.height / 2
+      if (Types$$module$build$src$core$renderers$measurables$types.isSpacer(b)) return a.yPos + b.height / 2; if (Types$$module$build$src$core$renderers$measurables$types.isBottomRow(a)) return a = a.yPos + a.height - a.descenderHeight, Types$$module$build$src$core$renderers$measurables$types.isNextConnection(b) ? a + b.height / 2 : a - b.height / 2; if (Types$$module$build$src$core$renderers$measurables$types.isTopRow(a)) return Types$$module$build$src$core$renderers$measurables$types.isHat(b) ? a.capline - b.height / 2 : a.capline + b.height /
+        2; let c = a.yPos; return c = Types$$module$build$src$core$renderers$measurables$types.isField(b) && a.hasStatement ? c + (this.constants_.TALL_INPUT_FIELD_OFFSET_Y + b.height / 2) : c + a.height / 2
     } finalize_() {
       let a = 0, b = 0; for (var c = 0; c < this.rows.length; c++) { const e = this.rows[c]; e.yPos = b; e.xPos = this.startX; b += e.height; a = Math.max(a, e.widthWithConnectedBlocks); var d = b - this.topRow.ascenderHeight; e === this.bottomRow && d < this.constants_.MIN_BLOCK_HEIGHT && (d = this.constants_.MIN_BLOCK_HEIGHT - d, this.bottomRow.height += d, b += d); this.recordElemPositions_(e) } this.outputConnection &&
         this.block_.nextConnection && this.block_.nextConnection.isConnected() && (c = this.block_.nextConnection.targetBlock()) && (a = Math.max(a, c.getHeightWidth().width)); this.bottomRow.baseline = b - this.bottomRow.descenderHeight; this.widthWithChildren = a + this.startX; this.height = b; this.startY = this.topRow.capline
@@ -4130,7 +4130,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
             this.hide()
         } makeDefaultCssConfig_() { return { container: "blocklyToolboxCategory", row: "blocklyTreeRow", rowcontentcontainer: "blocklyTreeRowContentContainer", icon: "blocklyTreeIcon", label: "blocklyTreeLabel", contents: "blocklyToolboxContents", selected: "blocklyTreeSelected", openicon: "blocklyTreeIconOpen", closedicon: "blocklyTreeIconClosed" } } parseContents_(a) { if ("custom" in a) this.flyoutItems_ = a.custom; else if (a = a.contents) for (let b = 0; b < a.length; b++) { const c = a[b]; Array.isArray(this.flyoutItems_) && this.flyoutItems_.push(c) } } parseCategoryDef_(a) {
           this.name_ =
-          "name" in a ? replaceMessageReferences$$module$build$src$core$utils$parsing(a.name) : ""; this.colour_ = this.getColour_(a); Object.assign(this.cssConfig_, a.cssconfig || a.cssConfig)
+            "name" in a ? replaceMessageReferences$$module$build$src$core$utils$parsing(a.name) : ""; this.colour_ = this.getColour_(a); Object.assign(this.cssConfig_, a.cssconfig || a.cssConfig)
         } createDom_() {
           this.htmlDiv_ = this.createContainer_(); setRole$$module$build$src$core$utils$aria(this.htmlDiv_, Role$$module$build$src$core$utils$aria.TREEITEM); setState$$module$build$src$core$utils$aria(this.htmlDiv_, State$$module$build$src$core$utils$aria.SELECTED, !1); setState$$module$build$src$core$utils$aria(this.htmlDiv_, State$$module$build$src$core$utils$aria.LEVEL,
             this.level_ + 1); this.rowDiv_ = this.createRowContainer_(); this.rowDiv_.style.pointerEvents = "auto"; this.htmlDiv_.appendChild(this.rowDiv_); this.rowContents_ = this.createRowContentsContainer_(); this.rowContents_.style.pointerEvents = "none"; this.rowDiv_.appendChild(this.rowContents_); this.iconDom_ = this.createIconDom_(); setRole$$module$build$src$core$utils$aria(this.iconDom_, Role$$module$build$src$core$utils$aria.PRESENTATION); this.rowContents_.appendChild(this.iconDom_); this.labelDom_ = this.createLabelDom_(this.name_);
@@ -4148,7 +4148,7 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
             a : this.rowDiv_.style.borderLeft = a)
         } getColour_(a) { const b = a.categorystyle || a.categoryStyle; if ((a = a.colour) && b) console.warn('Toolbox category "' + this.name_ + '" must not have both a style and a colour'); else { if (b) return this.getColourfromStyle_(b); if (a) return this.parseColour_(a) } return "" } getColourfromStyle_(a) { var b = this.workspace_.getTheme(); if (a && b) { if ((b = b.categoryStyles[a]) && b.colour) return this.parseColour_(b.colour); console.warn('Style "' + a + '" must exist and contain a colour value') } return "" } getClickTarget() { return this.rowDiv_ } parseColour_(a) {
           a =
-          replaceMessageReferences$$module$build$src$core$utils$parsing(a); if (null == a || "" === a) return ""; var b = Number(a); if (isNaN(b)) { if (b = parse$$module$build$src$core$utils$colour(a)) return b; console.warn('Toolbox category "' + this.name_ + '" has unrecognized colour attribute: ' + a); return "" } return hueToHex$$module$build$src$core$utils$colour(b)
+            replaceMessageReferences$$module$build$src$core$utils$parsing(a); if (null == a || "" === a) return ""; var b = Number(a); if (isNaN(b)) { if (b = parse$$module$build$src$core$utils$colour(a)) return b; console.warn('Toolbox category "' + this.name_ + '" has unrecognized colour attribute: ' + a); return "" } return hueToHex$$module$build$src$core$utils$colour(b)
         } openIcon_(a) {
           if (a) {
             var b = this.cssConfig_.closedicon; b && removeClasses$$module$build$src$core$utils$dom(a, b); (b = this.cssConfig_.openicon) && addClass$$module$build$src$core$utils$dom(a,
@@ -4235,13 +4235,13 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         c.toLowerCase())) a = new c(a, this), a.init(), this.addToolboxItem_(a), (c = a.getDiv()) && b.appendChild(c), a.getClickTarget() && a.getClickTarget().setAttribute("id", a.getId())
     } addToolboxItem_(a) { this.contents_.push(a); this.contentMap_[a.getId()] = a; if (a.isCollapsible()) { a = a.getChildToolboxItems(); for (let b = 0; b < a.length; b++)this.addToolboxItem_(a[b]) } } getToolboxItems() { return this.contents_ } addStyle(a) { a && this.HtmlDiv && addClass$$module$build$src$core$utils$dom(this.HtmlDiv, a) } removeStyle(a) {
       a && this.HtmlDiv &&
-      removeClass$$module$build$src$core$utils$dom(this.HtmlDiv, a)
+        removeClass$$module$build$src$core$utils$dom(this.HtmlDiv, a)
     } getClientRect() {
       if (!this.HtmlDiv || !this.isVisible_) return null; var a = this.HtmlDiv.getBoundingClientRect(); const b = a.top, c = b + a.height, d = a.left; a = d + a.width; return this.toolboxPosition === Position$$module$build$src$core$utils$toolbox.TOP ? new Rect$$module$build$src$core$utils$rect(-1E7, c, -1E7, 1E7) : this.toolboxPosition === Position$$module$build$src$core$utils$toolbox.BOTTOM ? new Rect$$module$build$src$core$utils$rect(b, 1E7, -1E7, 1E7) : this.toolboxPosition ===
         Position$$module$build$src$core$utils$toolbox.LEFT ? new Rect$$module$build$src$core$utils$rect(-1E7, 1E7, -1E7, a) : new Rect$$module$build$src$core$utils$rect(-1E7, 1E7, d, 1E7)
     } wouldDelete(a, b) { a instanceof BlockSvg$$module$build$src$core$block_svg ? this.updateWouldDelete_(!a.getParent() && a.isDeletable()) : this.updateWouldDelete_(a.isDeletable()); return this.wouldDelete_ } onDragEnter(a) { this.updateCursorDeleteStyle_(!0) } onDragExit(a) { this.updateCursorDeleteStyle_(!1) } onDrop(a) { this.updateCursorDeleteStyle_(!1) } updateWouldDelete_(a) {
       a !==
-      this.wouldDelete_ && (this.updateCursorDeleteStyle_(!1), this.wouldDelete_ = a, this.updateCursorDeleteStyle_(!0))
+        this.wouldDelete_ && (this.updateCursorDeleteStyle_(!1), this.wouldDelete_ = a, this.updateCursorDeleteStyle_(!0))
     } updateCursorDeleteStyle_(a) { const b = this.wouldDelete_ ? "blocklyToolboxDelete" : "blocklyToolboxGrab"; a ? this.addStyle(b) : this.removeStyle(b) } getToolboxItemById(a) { return this.contentMap_[a] || null } getWidth() { return this.width_ } getHeight() { return this.height_ } getFlyout() { return this.flyout_ } getWorkspace() { return this.workspace_ } getSelectedItem() { return this.selectedItem_ } getPreviouslySelectedItem() { return this.previouslySelectedItem_ } isHorizontal() { return this.horizontalLayout_ } position() {
       const a =
         this.workspace_.getMetrics(), b = this.HtmlDiv; b && (this.horizontalLayout_ ? (b.style.left = "0", b.style.height = "auto", b.style.width = "100%", this.height_ = b.offsetHeight, this.width_ = a.viewWidth, this.toolboxPosition === Position$$module$build$src$core$utils$toolbox.TOP ? b.style.top = "0" : b.style.bottom = "0") : (this.toolboxPosition === Position$$module$build$src$core$utils$toolbox.RIGHT ? b.style.right = "0" : b.style.left = "0", b.style.height = "100%", this.width_ = b.offsetWidth, this.height_ = a.viewHeight), this.flyout_.position())
@@ -4250,13 +4250,13 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
         this.workspace_, b = this.HtmlDiv.getBoundingClientRect(); a.translate(this.toolboxPosition === Position$$module$build$src$core$utils$toolbox.LEFT ? a.scrollX + b.width : a.scrollX, this.toolboxPosition === Position$$module$build$src$core$utils$toolbox.TOP ? a.scrollY + b.height : a.scrollY); svgResize$$module$build$src$core$common(a)
     } clearSelection() { this.setSelectedItem(null) } refreshTheme() { for (let a = 0; a < this.contents_.length; a++) { const b = this.contents_[a]; b.refreshTheme && b.refreshTheme() } } refreshSelection() {
       this.selectedItem_ &&
-      this.selectedItem_.isSelectable() && this.selectedItem_.getContents().length && this.flyout_.show(this.selectedItem_.getContents())
+        this.selectedItem_.isSelectable() && this.selectedItem_.getContents().length && this.flyout_.show(this.selectedItem_.getContents())
     } setVisible(a) { this.isVisible_ !== a && (this.HtmlDiv.style.display = a ? "block" : "none", this.isVisible_ = a, this.workspace_.recordDragTargets()) } autoHide(a) { !a && this.flyout_ && this.flyout_.autoClose && this.clearSelection() } setSelectedItem(a) {
       const b = this.selectedItem_; !a && !b || a && !isSelectableToolboxItem$$module$build$src$core$interfaces$i_selectable_toolbox_item(a) || (this.shouldDeselectItem_(b,
         a) && null !== b && this.deselectItem_(b), this.shouldSelectItem_(b, a) && null !== a && this.selectItem_(b, a), this.updateFlyout_(b, a), this.fireSelectEvent_(b, a))
     } shouldDeselectItem_(a, b) { return null !== a && (!a.isCollapsible() || a !== b) } shouldSelectItem_(a, b) { return null !== b && b !== a } deselectItem_(a) { this.selectedItem_ = null; this.previouslySelectedItem_ = a; a.setSelected(!1); setState$$module$build$src$core$utils$aria(this.contentsDiv_, State$$module$build$src$core$utils$aria.ACTIVEDESCENDANT, "") } selectItem_(a, b) {
       this.selectedItem_ =
-      b; this.previouslySelectedItem_ = a; b.setSelected(!0); setState$$module$build$src$core$utils$aria(this.contentsDiv_, State$$module$build$src$core$utils$aria.ACTIVEDESCENDANT, b.getId())
+        b; this.previouslySelectedItem_ = a; b.setSelected(!0); setState$$module$build$src$core$utils$aria(this.contentsDiv_, State$$module$build$src$core$utils$aria.ACTIVEDESCENDANT, b.getId())
     } selectItemByPosition(a) { -1 < a && a < this.contents_.length && (a = this.contents_[a], a.isSelectable() && this.setSelectedItem(a)) } updateFlyout_(a, b) { b && (a !== b || b.isCollapsible()) && b.getContents().length ? (this.flyout_.show(b.getContents()), this.flyout_.scrollToStart()) : this.flyout_.hide() } fireSelectEvent_(a, b) {
       const c = a && a.getName();
       let d = b && b.getName(); a === b && (d = null); a = new (get$$module$build$src$core$events$utils(TOOLBOX_ITEM_SELECT$$module$build$src$core$events$utils))(c, d, this.workspace_.id); fire$$module$build$src$core$events$utils(a)

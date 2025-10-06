@@ -28,10 +28,11 @@
   <script src="block_exporter_controller.js"></script>
   <script src="blocks.js"></script>
   <script src="app_controller.js"></script>
-  <link rel="stylesheet" href="factory.css">
-  <link rel="stylesheet" href="cp.css">
   <!-- 代码高亮库 -->
-  <script src="https://cdn.jsdelivr.net/gh/google/code-prettify@master/loader/run_prettify.js"></script>
+  <script src="run_prettify.js"></script>
+  <!-- <link rel="stylesheet" href="cp.css"> -->
+  <!-- 默认暗色 -->
+  <link id='themeLink' rel="stylesheet" href="factory_dark.css">
   <script>
     var blocklyFactory;
     var init = function() {
@@ -50,6 +51,24 @@
     <div id="blocklibraryExporter_tab" class="tab taboff">导出区</div>
     <div id="workspaceFactory_tab" class="tab taboff">工作区编辑器</div>
   </div>
+  <!-- 接收父页面信息更改主题颜色 -->
+  <script>
+    window.addEventListener('message', (event) => {
+      const theme = event.data.payload;
+      if (theme) {
+        const linkEl = document.getElementById('themeLink');
+        const parts = linkEl.href.split('/');
+        const currentTheme = parts[parts.length - 1];
+        if (theme === 'dark' && currentTheme === 'factory_light.css'){
+          linkEl.href = 'factory_dark.css';
+          console.log('收到父页面主题切换:', theme);
+        } else if (theme === 'light' && currentTheme === 'factory_dark.css'){
+          linkEl.href = 'factory_light.css';
+          console.log('收到父页面主题切换:', theme);
+        }
+      }
+    });
+  </script>
 
   <!-- 导出 -->
   <div id="blockLibraryExporter">
