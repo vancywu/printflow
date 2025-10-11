@@ -188,12 +188,13 @@ export const fileActions = {
           };
           
           // 获取文件名（从用户输入或默认值）
-          // 这里我们使用一个临时方法来获取文件名
           let fileName = file.name;
           try {
-            // 尝试通过自定义对话框获取文件名
-            // 注意：实际实现中需要根据项目UI库调整
-            fileName = prompt('请输入文件名', file.name) || file.name;
+            // 导入对话框组件
+            const { dialog } = await import('../stores/modal.js');
+            
+            // 使用自定义对话框获取文件名
+            fileName = await dialog.prompt('请输入文件名', file.name, '保存', '文件名') || file.name;
             
             // 确保文件名有.bly扩展名
             if (!fileName.endsWith('.bly')) {
