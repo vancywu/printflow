@@ -1,0 +1,255 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  background: #ffffff;
+  color: #222222;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+}
+
+
+
+.blocklyMainBackground {
+  fill: #ffffff !important;
+  stroke: #d0d0d0 !important;
+}
+
+.blocklyToolboxDiv {
+  background-color: #f3f3f3 !important;
+  stroke: #dcdcdc !important;
+}
+
+.blocklyToolbox {
+  background-color: #f3f3f3 !important;
+  stroke: #dcdcdc !important;
+  color: #1b1b1b !important;
+}
+
+.margin, .monaco-editor, .monaco-editor-background {
+  background-color: #ffffff !important;
+  color: #333333 !important;
+}
+
+.mtk1 {
+    color: #333333 !important;
+}
+
+.blocklyScrollbarHandle {
+  fill: #b0b0b0 !important;
+}
+
+.prettyprint, .prettyprint * {
+    font-weight: 700 !important;
+    font-size: 14px;
+}
+.pln {
+  color: #333333 !important;
+}
+.typ {
+  color: rgb(120, 40, 120) !important;
+}
+.pun {
+  color: rgb(120, 120, 60) !important;    
+}
+.str {
+  color: rgb(0, 128, 0) !important;    
+}
+.kwd {
+  color: rgb(30, 85, 180) !important;    
+}
+.lit {
+  color: rgb(0, 120, 140) !important;    
+}
+.com {
+  color: rgb(180, 70, 70) !important;    
+}
+
+.blocklyFlyoutBackground {
+  fill: #f6f6f6 !important;
+}
+
+
+#container {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+}
+
+#blocklyDiv {
+  flex: 1;
+  height: 100vh;
+  min-width: 300px;
+  transition: width 0.3s ease;
+}
+
+#sidebar {
+  position: relative;
+  width: 350px;
+  height: 100vh;
+  background: #f8f8f8;
+  border-left: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.3s ease;
+  color: #333333;
+}
+
+#sidebar.no-transition {
+  transition: none !important;
+}
+
+#sidebar.collapsed {
+  width: 0;
+  overflow: hidden;
+}
+
+#sidebar-header {
+  padding: 10px 15px;
+  background: #ffffff;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  height: 40px;
+  box-sizing: border-box;
+}
+
+#sidebar-header h3 {
+  margin: 0;
+  font-size: 14px;
+  color: #333;
+  font-weight: 600;
+}
+
+/* 浮动按钮 */
+.floating-toggle {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  width: 36px;
+  height: 36px;
+  background: rgba(240, 240, 240, 0.95);
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  color: #222;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.floating-toggle:hover {
+  background: rgba(230, 230, 230, 0.98);
+}
+
+.floating-toggle:active {
+  background: rgba(220, 220, 220, 0.98);
+}
+
+.floating-toggle.collapsed {
+  background: rgba(240, 240, 240, 0.95);
+}
+
+.floating-toggle.collapsed:hover {
+  background: rgba(230, 230, 230, 0.98);
+}
+
+/* 拖拽手柄 */
+.resize-handle {
+  position: absolute;
+  left: -2px;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  cursor: col-resize;
+  background: transparent;
+  border: none;
+  z-index: 10;
+  transition: background-color 0.2s ease;
+}
+
+.resize-handle:hover,
+.resize-handle.resizing {
+  background: #007acc;
+}
+
+.resize-handle.resizing {
+  box-shadow: 0 0 0 1px #007acc;
+}
+
+#codeEditor {
+  flex: 1;
+  overflow: hidden;
+}
+
+:focus {
+  outline: none !important;
+}
+
+*:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+button::-moz-focus-inner {
+  border: 0;
+}
+
+/* 亮色主题（默认）样式 - 可通过给 body 添加 .light-theme 明确指定 */
+.light-theme body,
+body.light-theme {
+  background: #ffffff;
+  color: #222222;
+}
+
+.light-theme #sidebar,
+body.light-theme #sidebar {
+  background: #f8f8f8;
+  border-left-color: #e0e0e0;
+}
+
+.light-theme #sidebar-header,
+body.light-theme #sidebar-header {
+  background: #ffffff;
+  border-bottom-color: #e0e0e0;
+}
+
+.light-theme #sidebar-header h3,
+body.light-theme #sidebar-header h3 {
+  color: #333333;
+}
+
+/* 亮色主题浮动按钮 */
+.light-theme .floating-toggle,
+body.light-theme .floating-toggle {
+  background: rgba(240, 240, 240, 0.95);
+  color: #222;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.light-theme .floating-toggle:hover,
+body.light-theme .floating-toggle:hover {
+  background: rgba(230, 230, 230, 0.98);
+}
+
+/* 亮色主题拖拽手柄 */
+.light-theme .resize-handle:hover,
+.light-theme .resize-handle.resizing,
+body.light-theme .resize-handle:hover,
+body.light-theme .resize-handle.resizing {
+  background: #007acc;
+}
+
+.light-theme .resize-handle.resizing,
+body.light-theme .resize-handle.resizing {
+  box-shadow: 0 0 0 1px #007acc;
+}

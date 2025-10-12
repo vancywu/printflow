@@ -148,7 +148,8 @@ async function initWorkspace() {
 
   // 注册自定义代码块添加按钮回调
   workspace.registerButtonCallback('plus_button', function (button) {
-    window.location.href = '../blockfactory/index.html';
+    alert('你点击了自定义块添加按钮，正在跳转到 Block Factory 页面...');
+    // window.location.href = '../blockfactory/index.html';
   });
 
   // 注册类别添加按钮回调

@@ -293,6 +293,7 @@
 
   // 文件操作函数
   async function closeFile(file) {
+    console.log('请求关闭文件:', file);
     if (!file) return;
 
     // 检查文件是否有未保存的更改
@@ -314,6 +315,7 @@
 
     editorTypes.forEach(type => {
       const editorKey = `${file.id}_${type}`;
+      console.log('检查并销毁编辑器:', editorKey);
       if (editorManager.editors.has(editorKey)) {
         editorManager.destroyEditor(file, type);
       }
