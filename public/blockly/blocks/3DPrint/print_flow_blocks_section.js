@@ -163,7 +163,7 @@ class PrintFlow:
 
                 time.sleep(0.1)
 
-            log.info("[2] recoater moving leave")
+        log.info("[2] recoater moving leave")
         log.info("-" * 40)
 
         #3)成型缸下降避让铺粉车,下降一个固定距离,设为10mm
@@ -383,7 +383,7 @@ class PrintFlow:
         EPSILON = 5 #轴位置精度容差,单位(mm)
         #轴动距离-计划行程<=位置容差,已到位
         isReached = (math.fabs(distance - travel) <= EPSILON)
-        self.log.info("    is reached position: %s = |%f - %f| <= %f" % (isReached, distance, travel, EPSILON))
+        log.info("    is reached position: %s = |%f - %f| <= %f" % (isReached, distance, travel, EPSILON))
         return isReached
 `.split('\n');//以这种形式进行源代码注入可以方便后续维护（只需要复制粘贴），而且缩进和生成的python代码缩进保持一致
 
@@ -615,9 +615,6 @@ log.info('printFlow start')
 `;
   code += `        self.scanning_t = None
 `;
-  code += `        self.log = log
-
-`;
   
   // onMarkStart 方法
   code += `    def onMarkStart(self):
@@ -704,7 +701,7 @@ log.info('printFlow start')
 `;
   code += `        isReached = (math.fabs(distance - travel) <= EPSILON)
 `;
-  code += `        self.log.info("    is reached position: %s = |%f - %f| <= %f" % (isReached, distance, travel, EPSILON))
+  code += `        log.info("    is reached position: %s = |%f - %f| <= %f" % (isReached, distance, travel, EPSILON))
 `;
   code += `        return isReached
 
