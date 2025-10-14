@@ -409,9 +409,9 @@ export const en = {
       name: 'Auto Theme',
       description: 'Follow system theme settings',
     },
-    // Blockly reload prompt
+    // Visual Programming Workspace reload prompt
     reloadRequired: 'Reload Required',
-    reloadMessage: 'Theme has changed. Reload the Blockly workspace to apply the new theme?',
+    reloadMessage: 'Theme has changed. Reload the Visual Programming workspace to apply the new theme?',
     reloadNow: 'Reload Now',
     reloadLater: 'Reload Later',
     // Reload modal
@@ -486,6 +486,7 @@ export const en = {
       loadDirectoryFailed: 'Failed to load directory',
       refreshProjectFailed: 'Failed to refresh project',
       parentDirectoryNotFound: 'Parent directory not found',
+      createBlankFailed: 'Failed to create blank project',
     },
 
     // Folder operations
@@ -554,8 +555,8 @@ export const en = {
     stop: 'Stop',
     runPanel: 'Run Panel',
 
-    about: 'BlocklyIDE v1.0\nA lightweight code editor based on Svelte',
-    aboutTitle: 'BlocklyIDE - Click to view about information',
+    about: 'PrintFlow3D v1.0\nA professional 3D printing process modeling tool',
+    aboutTitle: 'PrintFlow3D - Click to view about information',
     newProject: 'New Project',
     openProject: 'Open Project',
     closeProject: 'Close Project',
@@ -594,7 +595,7 @@ export const en = {
     executionResult: 'Execution result',
     fileTypeError: 'File type error',
     crossFrameError: 'Cross-window call failed',
-    blocklyNotReady: 'Blockly not ready',
+    blocklyNotReady: 'Visual programming workspace not ready',
     templateExportedSuccess: 'Workspace Json file exported successfully',
     exportError: 'Export failed',
     noFileSelected: 'No file selected',
@@ -643,9 +644,9 @@ export const en = {
     info: 'Info',
   },
 
-  // Blockly workspace
+  // Visual Programming Workspace
   blockly: {
-    workspace: 'Blockly Workspace',
+    workspace: 'Visual Programming Workspace',
     toolbox: 'Toolbox',
     blocks: 'Blocks',
     generateCode: 'Generate Code',
@@ -657,15 +658,15 @@ export const en = {
     exportXml: 'Export XML',
     importXml: 'Import XML',
     reloadRequired: 'Reload Required',
-    reloadMessage: 'Theme has changed. Reload the Blockly workspace to apply the new theme?',
+    reloadMessage: 'Theme has changed. Reload the Visual Programming workspace to apply the new theme?',
     reloadNow: 'Reload Now',
     reloadLater: 'Reload Later',
   },
 
   // Application messages
   app: {
-    welcome: 'Welcome to BlocklyIDE',
-    welcomeDescription: 'Welcome to BlocklyIDE, a lightweight code editor based on Svelte.',
+    welcome: 'Welcome to PrintFlow3D',
+    welcomeDescription: 'Welcome to PrintFlow3D, a lightweight code editor for 3D printing.',
     projectRestored: 'Project automatically restored',
     projectRestoredSuccess: 'Project restored',
     projectRestoreFailed: 'Failed to reopen project',

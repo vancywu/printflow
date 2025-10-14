@@ -16,7 +16,7 @@ import { dialog } from './modal.js';
 import { i18nActions } from '../../features/settings/i18n/index.js';
 
 // 持久化相关常量
-const PROJECT_STORAGE_KEY = 'blockly-ide-last-project';
+const PROJECT_STORAGE_KEY = 'printflow3d-last-project';
 
 // 项目持久化服务
 const projectPersistence = {
@@ -134,7 +134,7 @@ const projectPersistence = {
  */
 function openProjectDB() {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('BlocklyIDE-Projects', 1);
+    const request = indexedDB.open('PrintFlow3D-Projects', 1);
 
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);
@@ -227,6 +227,27 @@ export const projectActions = {
       }
 
       const dirHandle = await openDirectoryPicker();
+      return this.openProjectWithHandle(dirHandle);
+    } catch (error) {
+      console.error(i18nActions.getTranslation('project.operations.openProjectFailed') + ':', error);
+      return {
+        success: false,
+        message: error.message || i18nActions.getTranslation('project.operations.openProjectFailed')
+      };
+    }
+  },
+
+  /**
+   * 使用已有的目录句柄打开项目
+   * @param {FileSystemDirectoryHandle} dirHandle - 目录句柄
+   */
+  async openProjectWithHandle(dirHandle) {
+    try {
+      const status = getFileSystemAccessStatus();
+      if (!status.supported) {
+        throw new Error(status.message);
+      }
+
       const structure = await readDirectoryStructure(dirHandle);
 
       projectRoot.set(dirHandle);
@@ -237,7 +258,7 @@ export const projectActions = {
       // 保存项目信息到持久化存储
       await projectPersistence.saveProject(dirHandle, dirHandle.name);
 
-      return {
+      return { 
         success: true,
         message: i18nActions.getTranslation('project.operations.projectOpenedSuccess', { name: dirHandle.name })
       };

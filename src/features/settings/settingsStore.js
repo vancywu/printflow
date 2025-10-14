@@ -68,7 +68,7 @@ export const settingsActions = {
   saveSettings: (newSettings) => {
     settings.update(current => {
       const updated = { ...current, ...newSettings };
-      localStorage.setItem('blockly-ide-settings', JSON.stringify(updated));
+      localStorage.setItem('printflow3d-settings', JSON.stringify(updated));
       return updated;
     });
   },
@@ -76,7 +76,7 @@ export const settingsActions = {
   // 从localStorage加载设置
   loadSettings: () => {
     try {
-      const saved = localStorage.getItem('blockly-ide-settings');
+      const saved = localStorage.getItem('printflow3d-settings');
       if (saved) {
         const parsed = JSON.parse(saved);
         settings.set(parsed);
@@ -103,7 +103,7 @@ export const settingsActions = {
         ...current,
         [categoryId]: newCategory,
       };
-      localStorage.setItem('blockly-ide-settings', JSON.stringify(newSettings));
+      localStorage.setItem('printflow3d-settings', JSON.stringify(newSettings));
       return newSettings;
     });
   },
@@ -166,7 +166,7 @@ export const settingsActions = {
     };
 
     settings.set(defaultSettings);
-    localStorage.setItem('blockly-ide-settings', JSON.stringify(defaultSettings));
+    localStorage.setItem('printflow3d-settings', JSON.stringify(defaultSettings));
   },
 
   // 导出设置
@@ -225,7 +225,7 @@ currentLocale.subscribe(locale => {
           language: locale,
         },
       };
-      localStorage.setItem('blockly-ide-settings', JSON.stringify(newSettings));
+      localStorage.setItem('printflow3d-settings', JSON.stringify(newSettings));
       return newSettings;
     }
     return current;

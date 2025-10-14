@@ -60,7 +60,7 @@
   <iframe
     bind:this={iframeEl}
     src={iframeSrc}
-    title="Blockly"
+    title="可视化编程工作区"
     style="width:100%; height:100%; border:0"
     referrerpolicy="no-referrer"
   ></iframe>

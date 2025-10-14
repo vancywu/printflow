@@ -50,7 +50,7 @@ class PythonRunner {
     try {
       // 设置超时和keepAlive提升连接复用
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10秒超时
+      const timeoutId = setTimeout(() => controller.abort(), 100000); // 100秒超时
 
       const response = await fetch(this.apiUrl, {
         method: 'POST',

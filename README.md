@@ -1,9 +1,8 @@
-# BlocklyIDE
+# PrintFlow3D 流程建模软件
 
 [![Svelte](https://img.shields.io/badge/Svelte-5.38.1-orange.svg)](https://svelte.dev/)
 [![Vite](https://img.shields.io/badge/Vite-7.1.2-blue.svg)](https://vitejs.dev/)
 [![Monaco Editor](https://img.shields.io/badge/Monaco%20Editor-0.52.2-green.svg)](https://microsoft.github.io/monaco-editor/)
-[![Blockly](https://img.shields.io/badge/Blockly-12.2.0-purple.svg)](https://developers.google.com/blockly)
 
 ## 🚀 快速开始
 
@@ -108,7 +107,7 @@ npm run preview
 - **前端框架**: Svelte 5.38.1 - 编译时优化的响应式框架
 - **构建工具**: Vite 7.1.2 - 快速的前端构建工具
 - **代码编辑器**: Monaco Editor 0.52.2 - VS Code 同款编辑器
-- **可视化编程**: Blockly 12.2.0 - Google 开源的可视化编程库
+- **可视化编程**: 拖拽式图形化编程界面 - 支持3D打印流程建模
 
 #### 功能特性
 - **状态管理**: Svelte Stores - 响应式状态管理
@@ -126,13 +125,13 @@ npm run preview
 ## 📁 项目文件结构
 
 ```
-BlocklyIDE/
+PrintFlow3D/
 ├── public/                              # 静态资源
-│   ├── blockly/                         # Blockly 可视化编程模块
-│   │   ├── index.html                   # Blockly 独立页面
-│   │   ├── main.js                      # Blockly 主逻辑
-│   │   ├── style.css                    # Blockly 样式
-│   │   ├── toolbox.xml                  # Blockly 工具箱配置
+│   ├── blockly/                         # 可视化编程模块
+│   │   ├── index.html                   # 可视化编程独立页面
+│   │   ├── main.js                      # 可视化编程主逻辑
+│   │   ├── style.css                    # 可视化编程样式
+│   │   ├── toolbox.xml                  # 工具箱配置
 │   │   ├── blocks/                      # 自定义积木块定义
 │   │   │   ├── 3DPrint/                 # 3D打印相关积木
 │   │   │   │   ├── check_blocks.js      # 检查类积木
@@ -150,9 +149,9 @@ BlocklyIDE/
 │   │   │       └── math_blocks.js       # 数学运算积木
 │   │   ├── i18n/                        # 国际化资源
 │   │   │   └── ui-messages.js           # UI 消息定义
-│   │   ├── libs/                        # Blockly 核心库文件
-│   │   │   ├── blockly-workspace/       # Blockly 工作区库
-│   │   │   │   ├── blockly_compressed.js    # Blockly 核心库
+│   │   ├── libs/                        # 可视化编程核心库文件
+│   │   │   ├── blockly-workspace/       # 可视化工作区库
+│   │   │   │   ├── blockly_compressed.js    # 可视化编程核心库
 │   │   │   │   ├── blocks_compressed.js     # 积木块库
 │   │   │   │   ├── python_compressed.js     # Python 代码生成器
 │   │   │   │   └── msg/                     # 多语言消息
@@ -160,10 +159,10 @@ BlocklyIDE/
 │   │   │   │       └── zh-hans.js           # 简体中文语言包
 │   │   │   └── monaco-editor/           # Monaco 编辑器库
 │   │   │       └── vs/                  # Monaco 核心文件
-│   │   ├── media/                       # Blockly 媒体资源
+│   │   ├── media/                       # 可视化编程媒体资源
 │   │   │   ├── icons/                   # 图标文件
 │   │   │   └── sounds/                  # 音效文件
-│   │   └── services/                    # Blockly 服务模块
+│   │   └── services/                    # 可视化编程服务模块
 │   │       └── storage.js               # 本地存储服务
 │   ├── icons/                           # 应用图标
 │   │   ├── icon_128.png                 # 128x128 图标
@@ -176,7 +175,7 @@ BlocklyIDE/
 ├── src/                                 # 源代码目录
 │   ├── core/                            # 核心系统层
 │   │   ├── stores/                      # 全局状态管理
-│   │   │   ├── blockly.js               # Blockly 工作区状态
+│   │   │   ├── blockly.js               # 可视化工作区状态
 │   │   │   ├── files.js                 # 文件系统状态
 │   │   │   ├── project.js               # 项目管理状态
 │   │   │   ├── ui.js                    # UI 界面状态
@@ -195,7 +194,7 @@ BlocklyIDE/
 │   │
 │   ├── components/                      # UI 组件层
 │   │   ├── basic/                       # 基础 UI 组件
-│   │   │   ├── BlocklyWorkspace.svelte  # Blockly 可视化工作区
+│   │   │   ├── BlocklyWorkspace.svelte  # 可视化编程工作区
 │   │   │   ├── CodeEditor.svelte        # 代码编辑器组件
 │   │   │   ├── ContextMenu.svelte       # 右键上下文菜单
 │   │   │   ├── CustomSelect.svelte      # 自定义下拉选择器

@@ -95,6 +95,9 @@
     // 添加全局点击事件监听器
     document.addEventListener('click', handleGlobalClick);
 
+    // 导入空白项目服务
+    const { blankProjectService } = await import('./core/services/blankProjectService.js');
+    
     // 尝试恢复上次打开的项目
     try {
       const result = await projectActions.restoreLastProject();
@@ -132,16 +135,28 @@
               toast.error(
                 $t('project.reopenFailed') + ': ' + openResult.message,
               );
+              // 如果重新打开失败，创建空白工程
+              await blankProjectService.createAndLoadBlankProject();
             }
           } catch (error) {
             console.log('发生错误:', error);
             toast.error($t('project.reopenError') + ': ' + error.message);
+            // 如果发生错误，创建空白工程
+            await blankProjectService.createAndLoadBlankProject();
           }
+        } else {
+          // 用户取消重新打开，创建空白工程
+          await blankProjectService.createAndLoadBlankProject();
         }
+      } else {
+        // 没有找到上次打开的项目或恢复失败，创建空白工程
+        await blankProjectService.createAndLoadBlankProject();
       }
     } catch (error) {
       console.warn('自动恢复项目时出错:', error);
       toast.error($t('project.autoRestoreError') + ': ' + error.message);
+      // 发生错误，创建空白工程
+      await blankProjectService.createAndLoadBlankProject();
     }
   });
 

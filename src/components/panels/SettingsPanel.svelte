@@ -86,7 +86,7 @@
       const url = URL.createObjectURL(dataBlob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'blockly-ide-settings.json';
+      link.download = 'printflow3d-settings.json';
       link.click();
       URL.revokeObjectURL(url);
       toast.success($t('settings.exportSuccess'));

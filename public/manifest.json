@@ -1,7 +1,7 @@
 {
-  "name": "BlocklyIDE",
-  "short_name": "BlocklyIDE",
-  "description": "一个基于Svelte的轻量级代码编辑器",
+  "name": "PrintFlow3D 流程建模软件",
+  "short_name": "PrintFlow3D",
+  "description": "一个专业的3D打印流程可视化建模工具",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#2d2d2d",
@@ -9,36 +9,36 @@
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/icons/icon_128.png",
+      "src": "/icons/image.png",
       "sizes": "128x128",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/icons/icon_256.png",
+      "src": "/icons/image.png",
       "sizes": "256x256",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/icons/icon_512.png",
+      "src": "/icons/image.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/icons/icon_1024.png",
+      "src": "/icons/image.png",
       "sizes": "1024x1024",
       "type": "image/png",
       "purpose": "any maskable"
     }
   ],
   "categories": [
-    "developer",
     "productivity",
-    "utilities"
+    "utilities",
+    "3d-printing"
   ],
   "lang": "zh-CN",
   "scope": "/",
-  "id": "blockly-ide"
+  "id": "printflow3d"
 }

@@ -409,9 +409,9 @@ export const zhCN = {
       name: '自动主题',
       description: '跟随系统主题设置',
     },
-    // Blockly重新加载提示
+    // 可视化编程工作区重新加载提示
     reloadRequired: '需要重新加载',
-    reloadMessage: '主题已更改。是否重新加载Blockly工作区以应用新主题？',
+    reloadMessage: '主题已更改。是否重新加载可视化编程工作区以应用新主题？',
     reloadNow: '立即重新加载',
     reloadLater: '稍后重新加载',
     // 重载模态框
@@ -486,6 +486,7 @@ export const zhCN = {
       loadDirectoryFailed: '加载目录失败',
       refreshProjectFailed: '刷新项目失败',
       parentDirectoryNotFound: '找不到父目录',
+      createBlankFailed: '创建空白工程失败',
     },
 
     // 文件夹操作
@@ -553,8 +554,8 @@ export const zhCN = {
     debug: '调试',
     stop: '停止',
 
-    about: 'BlocklyIDE v1.0\n一个基于Svelte的轻量级代码编辑器',
-    aboutTitle: 'BlocklyIDE - 点击查看关于信息',
+    about: 'PrintFlow3D 流程建模软件 v1.0\n一个专业的3D打印流程可视化建模工具',
+    aboutTitle: 'PrintFlow3D 流程建模软件 - 点击查看关于信息',
     newProject: '新建项目',
     openProject: '打开项目',
     closeProject: '关闭项目',
@@ -593,7 +594,7 @@ export const zhCN = {
     executionResult: '执行结果',
     fileTypeError: '文件类型错误',
     crossFrameError: '跨窗口调用失败',
-    blocklyNotReady: 'Blockly 未准备就绪',
+    blocklyNotReady: '可视化编程工作区未准备就绪',
     templateExportedSuccess: '工作区Json文件导出成功',
     exportError: '导出失败',
     noFileSelected: '未选择文件',
@@ -642,9 +643,9 @@ export const zhCN = {
     info: '提示',
   },
 
-  // Blockly 工作区
+  // 可视化编程工作区
   blockly: {
-    workspace: 'Blockly 工作区',
+    workspace: '可视化编程工作区',
     toolbox: '工具箱',
     blocks: '代码块',
     generateCode: '生成代码',
@@ -656,15 +657,15 @@ export const zhCN = {
     exportXml: '导出XML',
     importXml: '导入XML',
     reloadRequired: '需要重新加载',
-    reloadMessage: '主题已切换，是否重新加载Blockly工作区以应用新主题？',
+    reloadMessage: '主题已切换，是否重新加载可视化编程工作区以应用新主题？',
     reloadNow: '立即重新加载',
     reloadLater: '稍后重新加载',
   },
 
   // 应用消息
   app: {
-    welcome: '欢迎使用 BlocklyIDE',
-    welcomeDescription: 'Welcome to BlocklyIDE, a lightweight code editor based on Svelte.',
+    welcome: '欢迎使用 PrintFlow3D',
+    welcomeDescription: '欢迎使用 PrintFlow3D，一款用于3D打印的轻量级代码编辑器。',
     projectRestored: '项目已自动恢复',
     projectRestoredSuccess: '项目已恢复',
     projectRestoreFailed: '重新打开项目失败',
