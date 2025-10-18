@@ -71,6 +71,10 @@ body {
   fill: #f6f6f6 !important;
 }
 
+.monaco-editor, .line-numbers.active-line-number {
+    color: #333333 !important;
+}
+
 
 #container {
   display: flex;

@@ -134,6 +134,22 @@ pre,
   font: 10pt monospace;
 }
 
+pre,
+#generatorTA {
+  border: #444 1px solid;
+  background-color: #252526; /* 深灰背景 */
+  color: #dcdcdc; /* 亮灰文字 */
+  margin-top: 0;
+  position: absolute;
+  overflow: scroll;
+}
+
+
+#generatorTA {
+  display: none;
+  font: 10pt monospace;
+}
+
 .downloadButton {
   padding: 5px;
 }
