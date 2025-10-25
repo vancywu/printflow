@@ -83,7 +83,7 @@ BlockExporterController.prototype.export = function() {
           definitionFormat);
             // 获取选中代码块的生成器存根代码（指定语言）。
       var genStubs = this.tools.getGeneratorCode(blockXmlMap,
-          language);
+          language, true);
       blockDefs += '\n\n' + genStubs;
       // 下载文件，JSON 或 Javascript 用 .js 作为文件后缀。
       FactoryUtils.createAndDownloadFile(
@@ -97,28 +97,6 @@ BlockExporterController.prototype.export = function() {
           });
     }
   }
-
-  // if (wantGenStub) {
-  //   // 用户希望导出选中代码块的生成器存根。
-  //   if (!generatorStub_filename) {
-  //     // 用户需要输入文件名。
-  //     var msg = '请为生成器存根下载输入文件名。';
-  //     BlocklyDevTools.Analytics.onWarning(msg);
-  //     alert(msg);
-  //   } else {
-
-  //     // 获取选中代码块的生成器存根代码（指定语言）。
-  //     var genStubs = this.tools.getGeneratorCode(blockXmlMap,
-  //         language);
-  //     console.log('导出生成器存根:\n', genStubs);//---------------------------------
-  //     // 下载文件。
-  //     FactoryUtils.createAndDownloadFile(
-  //         genStubs, generatorStub_filename, 'javascript');
-  //     BlocklyDevTools.Analytics.onExport(
-  //         BlocklyDevTools.Analytics.GENERATOR, { format: BlocklyDevTools.Analytics.FORMAT_JS });
-  //   }
-  // }
-
 };
 
 /**
@@ -296,5 +274,5 @@ BlockExporterController.prototype.getGeneratorStubsOfSelected = function() {
 
   // 获取选中代码块的生成器存根代码（指定语言）。
   var language = document.getElementById('exportLanguage').value;
-  return this.tools.getGeneratorCode(blockXmlMap, language);
+  return this.tools.getGeneratorCode(blockXmlMap, language, false);
 };

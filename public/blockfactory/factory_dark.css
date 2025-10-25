@@ -253,7 +253,28 @@ button, .buttonStyle {
   color: #ccc;
 }
 
-#blockDefs_textArea, #genStubs_textArea {
+#genStubs_textArea{
+  display: block;
+  width: 94%;
+  max-width: 94%;
+  height: 80%;
+  margin-right: 20px;
+  max-height: 300px;
+  overflow: scroll;
+  position: static;
+  background-color: #1e1e1e;
+  color: #dcdcdc;
+  border: 1px solid #444;
+  padding: 6px;
+}
+
+#blockDefs_textArea {
+  display: block;
+  height: 80%;
+  margin-right: 20px;
+  max-height: 300px;
+  overflow: scroll;
+  position: static;
   background-color: #1e1e1e;
   color: #dcdcdc;
   border: 1px solid #444;
@@ -413,15 +434,6 @@ label {
   float: right;
   height: 40%;
   width: 100%;
-}
-
-#genStubs_textArea, #blockDefs_textArea {
-  display: block;
-  height: 80%;
-  margin-right: 20px;
-  max-height: 300px;
-  overflow: scroll;
-  position: static;
 }
 
 #blockDefs_label, #genStubs_label {

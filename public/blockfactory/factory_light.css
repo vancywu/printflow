@@ -242,7 +242,18 @@ button, .buttonStyle {
   width: 100%;
 }
 
-#genStubs_textArea, #blockDefs_textArea {
+#genStubs_textArea{
+  display: block;
+  width: 94%;
+  max-width: 94%;
+  height: 80%;
+  margin-right: 20px;
+  max-height: 300px;
+  overflow: scroll;
+  position: static;
+}
+
+#blockDefs_textArea {
   display: block;
   height: 80%;
   margin-right: 20px;

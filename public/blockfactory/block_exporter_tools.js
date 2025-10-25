@@ -93,10 +93,11 @@ BlockExporterTools.prototype.getBlockDefinitions =
  * 返回每个代码块类型在指定语言下的生成器代码。
  * @param {!Object} blockXmlMap 代码块类型到 XML 的映射。
  * @param {string} generatorLanguage 如 'JavaScript'、'Python'、'PHP'、'Lua'、'Dart'
+ * @param {boolean} ifExport 指示此调用是否用于导出（true）还是仅用于预览（false）。
  * @return {string} 每个代码块的生成器代码拼接成的字符串，格式为指定格式。
  */
 BlockExporterTools.prototype.getGeneratorCode =
-    function(blockXmlMap, generatorLanguage) {
+    function(blockXmlMap, generatorLanguage, ifExport) {
   var multiblockCode = [];
   // 定义自定义代码块，以便能在导出器工作区创建实例。
   this.addBlockDefinitions(blockXmlMap);
@@ -110,6 +111,12 @@ BlockExporterTools.prototype.getGeneratorCode =
       // 获取指定代码块的生成器存根并添加到生成器代码中。
       var blockGenCode =
           FactoryUtils.getGeneratorStub(tempBlock, generatorLanguage);
+      // 预填充生成的存根以供用户编辑
+      var generatorTA = document.getElementById('genStubs_textArea');
+      if (!ifExport) {
+        generatorTA.value = blockGenCode;
+        generatorTA.focus();
+      }
     } else {
       // 添加警告注释并输出到控制台。
       var blockGenCode = '// 未为 ' + blockType +
@@ -117,7 +124,7 @@ BlockExporterTools.prototype.getGeneratorCode =
       console.log('未为 ' + blockType +
         ' 生成生成器存根。代码块未在代码块库存储中找到。');
     }
-    multiblockCode.push(blockGenCode);
+    multiblockCode.push(generatorTA.value);
   }
   return multiblockCode.join("\n\n");
 };

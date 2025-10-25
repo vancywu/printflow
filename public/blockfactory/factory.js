@@ -122,7 +122,14 @@ BlockFactory.updateLanguage = function() {
   }
 
   if (!BlockFactory.updateBlocksFlag) {
+    //根据手动编辑的内容更新代码块定义
     var format = document.getElementById('format').value;
+    if (format === 'Manual-JSON' && BlockFactory.updateBlocksFlagDelayed) {
+      var json_code = document.getElementById('languageTA').value;
+      console.log('手动编辑的 JSON 更新代码块定义',json_code);
+      // FactoryUtils.updateBlocksFromJson(json_code, BlockFactory.mainWorkspace)
+    }
+
     if (format === 'Manual-JSON') {
       format = 'JSON';
     } else if (format === 'Manual-JS') {
@@ -152,6 +159,58 @@ BlockFactory.updateGenerator = function(block) {
   var generatorStub = FactoryUtils.getGeneratorStub(block, language);
   FactoryUtils.injectCode(generatorStub, 'generatorPre');
 };
+
+/**
+ * 更新生成器代码。
+ * @param {!Blockly.Block} block 在预览工作区渲染的代码块。
+ */
+BlockFactory.updateGenerator = function(block) {
+  var languageSelect = document.getElementById('language');
+  if (!languageSelect) {
+    return;
+  }
+  var languageVal = languageSelect.value;
+  console.log('更新生成器，语言:', languageVal);
+
+
+  var mask = document.getElementById('blocklyMask');
+  var generatorPre = document.getElementById('generatorPre');
+  var generatorTA = document.getElementById('generatorTA');
+
+  // 支持 Manual 模式（包括新增的 Manual-Python）
+  if (languageVal === 'Manual-JS' || languageVal === 'Manual-Python') {
+    // 手动编辑模式：显示可编辑文本框，隐藏预览
+    Blockly.common.getMainWorkspace().hideChaff();
+    if (mask) mask.style.display = 'none';
+    if (generatorPre) generatorPre.style.display = 'none';
+    if (generatorTA) {
+      generatorTA.style.display = 'block';
+      // 预填充生成的存根以供用户编辑
+      try {
+        var baseLang = languageVal === 'Manual-Python' ? 'Python' : 'JavaScript';
+        var stub = FactoryUtils.getGeneratorStub(block, baseLang);
+        generatorTA.value = stub;
+      } catch (e) {
+        generatorTA.value = '';
+        console.error('生成器存根预填充失败', e);
+      }
+      generatorTA.focus();
+    }
+    return;
+  } else {
+    // 非 Manual 模式：显示预览，隐藏手动编辑区
+    if (mask) mask.style.display = 'none';
+    if (generatorTA) generatorTA.style.display = 'none';
+    if (generatorPre) generatorPre.style.display = 'block';
+  }
+
+  // 继续原有逻辑：根据选择语言生成存根并注入到预览区域
+  var language = languageVal;
+  var generatorStub = FactoryUtils.getGeneratorStub(block, language);
+  FactoryUtils.injectCode(generatorStub, 'generatorPre');
+};
+// ...existing code...
+
 
 /**
  * 更新预览显示。
@@ -318,6 +377,7 @@ BlockFactory.isStarterBlock = function() {
  * 从手动编辑的 js 或 json 文本区域更新代码块。
  */
 BlockFactory.manualEdit = function() {
+  console.log('手动编辑触发更新');
   // TODO(#1267): 用参数替换这些全局状态标志，传递到正确的函数。
   BlockFactory.updateBlocksFlag = true;
   BlockFactory.updateBlocksFlagDelayed = true;

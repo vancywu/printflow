@@ -117,7 +117,11 @@ BlockLibraryController.prototype.saveToBlockLibrary = function() {
   // 创建代码块 XML。
   var xmlElement = Blockly.utils.xml.createElement('xml');
   var block = FactoryUtils.getRootBlock(BlockFactory.mainWorkspace);
+
+  console.log(xmlElement);
+  console.log(block, '123456');
   xmlElement.appendChild(Blockly.Xml.blockToDomWithXY(block));
+  console.log(xmlElement, '78910');
 
   // 如果代码块类型已在库中，则不再添加选项。
   if (!this.has(blockType)) {
