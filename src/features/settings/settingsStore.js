@@ -13,7 +13,9 @@ export const settings = writable({
     autoSave: true,
     autoSaveDelay: 1000,
     confirmBeforeClose: true,
-    language: 'zh-CN'
+    language: 'zh-CN',
+    pyExportPath: '',
+    jsonExportPath: ''
   },
   editor: {
     fontSize: 14,
@@ -116,7 +118,9 @@ export const settingsActions = {
         autoSave: true,
         autoSaveDelay: 1000,
         confirmBeforeClose: true,
-        language: 'zh-CN'
+        language: 'zh-CN',
+        pyExportPath: '',
+        jsonExportPath: ''
       },
       editor: {
         fontSize: 14,

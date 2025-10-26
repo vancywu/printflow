@@ -1,0 +1,504 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<Cards>
+
+  <Card id="LC_Virtual_0">
+    <Param>
+      <ratioX>2</ratioX>
+      <ratioY>1</ratioY>
+      <laserType>0</laserType>
+      <orientation>0</orientation>
+      <offsetX>-75</offsetX>
+      <offsetY>75</offsetY>
+      <rotation>0</rotation>
+      <rotationDelta>0</rotationDelta>
+      <calibration>200</calibration>
+      <realPower>0</realPower>
+      <percentU>50</percentU>
+      <port>0</port>
+      <laserOffsetX>0</laserOffsetX>
+      <laserOffsetY>0</laserOffsetY>
+      <antiPWM>0</antiPWM>
+      <flareAxisNo>0</flareAxisNo>
+      <lastFlarePos>0</lastFlarePos>
+      <checkPowerInport>0</checkPowerInport>
+      <checkPowerProtocol>0</checkPowerProtocol>
+      <checkPowerPointX>0</checkPowerPointX>
+      <checkPowerPointY>0</checkPowerPointY>
+    </Param>
+    <Correct posX="0" posY="0" timeLength="0.01" typeId="1" version="1">
+      <CorrectStep ratio="2.5" realPower="25"/>
+      <CorrectStep ratio="5" realPower="50"/>
+      <CorrectStep ratio="10" realPower="0.1"/>
+      <CorrectStep ratio="15" realPower="150"/>
+      <CorrectStep ratio="20" realPower="0.2"/>
+      <CorrectStep ratio="25" realPower="250"/>
+      <CorrectStep ratio="30" realPower="0.3"/>
+      <CorrectStep ratio="35" realPower="350"/>
+      <CorrectStep ratio="40" realPower="0.4"/>
+      <CorrectStep ratio="45" realPower="450"/>
+      <CorrectStep ratio="50" realPower="0.5"/>
+      <CorrectStep ratio="55" realPower="550"/>
+      <CorrectStep ratio="60" realPower="0.6"/>
+      <CorrectStep ratio="65" realPower="650"/>
+      <CorrectStep ratio="70" realPower="0.7"/>
+      <CorrectStep ratio="75" realPower="750"/>
+      <CorrectStep ratio="80" realPower="0.8"/>
+      <CorrectStep ratio="85" realPower="850"/>
+      <CorrectStep ratio="90" realPower="0.9"/>
+      <CorrectStep ratio="95" realPower="950"/>
+      <CorrectStep ratio="97.5" realPower="975"/>
+      <CorrectStep ratio="100" realPower="1"/>
+    </Correct>
+  </Card>
+
+  <Card id="LC_Virtual_1">
+    <Param>
+      <ratioX>1</ratioX>
+      <ratioY>1</ratioY>
+      <laserType>0</laserType>
+      <orientation>0</orientation>
+      <offsetX>0</offsetX>
+      <offsetY>0</offsetY>
+      <rotation>0</rotation>
+      <rotationDelta>0</rotationDelta>
+      <calibration>200</calibration>
+      <realPower>1</realPower>
+      <percentU>50</percentU>
+      <port>0</port>
+      <laserOffsetX>0</laserOffsetX>
+      <laserOffsetY>0</laserOffsetY>
+      <antiPWM>0</antiPWM>
+      <flareAxisNo>0</flareAxisNo>
+      <lastFlarePos>0</lastFlarePos>
+      <checkPowerInport>0</checkPowerInport>
+      <checkPowerProtocol>0</checkPowerProtocol>
+      <checkPowerPointX>0</checkPowerPointX>
+      <checkPowerPointY>0</checkPowerPointY>
+    </Param>
+    <Correct posX="0" posY="0" timeLength="0.01" typeId="1" version="1">
+      <CorrectStep ratio="2.5" realPower="25"/>
+      <CorrectStep ratio="5" realPower="50"/>
+      <CorrectStep ratio="10" realPower="0.1"/>
+      <CorrectStep ratio="15" realPower="150"/>
+      <CorrectStep ratio="20" realPower="0.2"/>
+      <CorrectStep ratio="25" realPower="250"/>
+      <CorrectStep ratio="30" realPower="0.3"/>
+      <CorrectStep ratio="35" realPower="350"/>
+      <CorrectStep ratio="40" realPower="0.4"/>
+      <CorrectStep ratio="45" realPower="450"/>
+      <CorrectStep ratio="50" realPower="0.5"/>
+      <CorrectStep ratio="55" realPower="550"/>
+      <CorrectStep ratio="60" realPower="0.6"/>
+      <CorrectStep ratio="65" realPower="650"/>
+      <CorrectStep ratio="70" realPower="0.7"/>
+      <CorrectStep ratio="75" realPower="750"/>
+      <CorrectStep ratio="80" realPower="0.8"/>
+      <CorrectStep ratio="85" realPower="850"/>
+      <CorrectStep ratio="90" realPower="0.9"/>
+      <CorrectStep ratio="95" realPower="950"/>
+      <CorrectStep ratio="97.5" realPower="975"/>
+      <CorrectStep ratio="100" realPower="1"/>
+    </Correct>
+  </Card>
+
+  <Card id="LC_Virtual_2">
+    <Param>
+      <ratioX>1</ratioX>
+      <ratioY>1</ratioY>
+      <laserType>0</laserType>
+      <orientation>0</orientation>
+      <offsetX>0</offsetX>
+      <offsetY>0</offsetY>
+      <rotation>0</rotation>
+      <rotationDelta>0</rotationDelta>
+      <calibration>200</calibration>
+      <realPower>1</realPower>
+      <percentU>50</percentU>
+      <port>0</port>
+      <laserOffsetX>0</laserOffsetX>
+      <laserOffsetY>0</laserOffsetY>
+      <antiPWM>0</antiPWM>
+      <flareAxisNo>0</flareAxisNo>
+      <lastFlarePos>0</lastFlarePos>
+      <checkPowerInport>0</checkPowerInport>
+      <checkPowerProtocol>0</checkPowerProtocol>
+      <checkPowerPointX>0</checkPowerPointX>
+      <checkPowerPointY>0</checkPowerPointY>
+    </Param>
+    <Correct posX="0" posY="0" timeLength="0.01" typeId="1" version="1">
+      <CorrectStep ratio="2.5" realPower="25"/>
+      <CorrectStep ratio="5" realPower="50"/>
+      <CorrectStep ratio="10" realPower="0.1"/>
+      <CorrectStep ratio="15" realPower="150"/>
+      <CorrectStep ratio="20" realPower="0.2"/>
+      <CorrectStep ratio="25" realPower="250"/>
+      <CorrectStep ratio="30" realPower="0.3"/>
+      <CorrectStep ratio="35" realPower="350"/>
+      <CorrectStep ratio="40" realPower="0.4"/>
+      <CorrectStep ratio="45" realPower="450"/>
+      <CorrectStep ratio="50" realPower="0.5"/>
+      <CorrectStep ratio="55" realPower="550"/>
+      <CorrectStep ratio="60" realPower="0.6"/>
+      <CorrectStep ratio="65" realPower="650"/>
+      <CorrectStep ratio="70" realPower="0.7"/>
+      <CorrectStep ratio="75" realPower="750"/>
+      <CorrectStep ratio="80" realPower="0.8"/>
+      <CorrectStep ratio="85" realPower="850"/>
+      <CorrectStep ratio="90" realPower="0.9"/>
+      <CorrectStep ratio="95" realPower="950"/>
+      <CorrectStep ratio="97.5" realPower="975"/>
+      <CorrectStep ratio="100" realPower="1"/>
+    </Correct>
+  </Card>
+
+  <Card id="LC_Virtual_3">
+    <Param>
+      <ratioX>1</ratioX>
+      <ratioY>1</ratioY>
+      <laserType>0</laserType>
+      <orientation>0</orientation>
+      <offsetX>0</offsetX>
+      <offsetY>0</offsetY>
+      <rotation>0</rotation>
+      <rotationDelta>0</rotationDelta>
+      <calibration>200</calibration>
+      <realPower>1</realPower>
+      <percentU>50</percentU>
+      <port>0</port>
+      <laserOffsetX>0</laserOffsetX>
+      <laserOffsetY>0</laserOffsetY>
+      <antiPWM>0</antiPWM>
+      <flareAxisNo>0</flareAxisNo>
+      <lastFlarePos>0</lastFlarePos>
+      <checkPowerInport>0</checkPowerInport>
+      <checkPowerProtocol>0</checkPowerProtocol>
+      <checkPowerPointX>0</checkPowerPointX>
+      <checkPowerPointY>0</checkPowerPointY>
+    </Param>
+    <Correct posX="0" posY="0" timeLength="0.01" typeId="1" version="1">
+      <CorrectStep ratio="2.5" realPower="25"/>
+      <CorrectStep ratio="5" realPower="50"/>
+      <CorrectStep ratio="10" realPower="0.1"/>
+      <CorrectStep ratio="15" realPower="150"/>
+      <CorrectStep ratio="20" realPower="0.2"/>
+      <CorrectStep ratio="25" realPower="250"/>
+      <CorrectStep ratio="30" realPower="0.3"/>
+      <CorrectStep ratio="35" realPower="350"/>
+      <CorrectStep ratio="40" realPower="0.4"/>
+      <CorrectStep ratio="45" realPower="450"/>
+      <CorrectStep ratio="50" realPower="0.5"/>
+      <CorrectStep ratio="55" realPower="550"/>
+      <CorrectStep ratio="60" realPower="0.6"/>
+      <CorrectStep ratio="65" realPower="650"/>
+      <CorrectStep ratio="70" realPower="0.7"/>
+      <CorrectStep ratio="75" realPower="750"/>
+      <CorrectStep ratio="80" realPower="0.8"/>
+      <CorrectStep ratio="85" realPower="850"/>
+      <CorrectStep ratio="90" realPower="0.9"/>
+      <CorrectStep ratio="95" realPower="950"/>
+      <CorrectStep ratio="97.5" realPower="975"/>
+      <CorrectStep ratio="100" realPower="1"/>
+    </Correct>
+  </Card>
+
+  <Card id="LC_Virtual_4">
+    <Param>
+      <ratioX>1</ratioX>
+      <ratioY>1</ratioY>
+      <laserType>0</laserType>
+      <orientation>0</orientation>
+      <offsetX>0</offsetX>
+      <offsetY>0</offsetY>
+      <rotation>0</rotation>
+      <rotationDelta>0</rotationDelta>
+      <calibration>200</calibration>
+      <realPower>1</realPower>
+      <percentU>50</percentU>
+      <port>0</port>
+      <laserOffsetX>0</laserOffsetX>
+      <laserOffsetY>0</laserOffsetY>
+      <antiPWM>0</antiPWM>
+      <flareAxisNo>0</flareAxisNo>
+      <lastFlarePos>0</lastFlarePos>
+      <checkPowerInport>0</checkPowerInport>
+      <checkPowerProtocol>0</checkPowerProtocol>
+      <checkPowerPointX>0</checkPowerPointX>
+      <checkPowerPointY>0</checkPowerPointY>
+    </Param>
+    <Correct posX="0" posY="0" timeLength="0.01" typeId="1" version="1">
+      <CorrectStep ratio="2.5" realPower="25"/>
+      <CorrectStep ratio="5" realPower="50"/>
+      <CorrectStep ratio="10" realPower="0.1"/>
+      <CorrectStep ratio="15" realPower="150"/>
+      <CorrectStep ratio="20" realPower="0.2"/>
+      <CorrectStep ratio="25" realPower="250"/>
+      <CorrectStep ratio="30" realPower="0.3"/>
+      <CorrectStep ratio="35" realPower="350"/>
+      <CorrectStep ratio="40" realPower="0.4"/>
+      <CorrectStep ratio="45" realPower="450"/>
+      <CorrectStep ratio="50" realPower="0.5"/>
+      <CorrectStep ratio="55" realPower="550"/>
+      <CorrectStep ratio="60" realPower="0.6"/>
+      <CorrectStep ratio="65" realPower="650"/>
+      <CorrectStep ratio="70" realPower="0.7"/>
+      <CorrectStep ratio="75" realPower="750"/>
+      <CorrectStep ratio="80" realPower="0.8"/>
+      <CorrectStep ratio="85" realPower="850"/>
+      <CorrectStep ratio="90" realPower="0.9"/>
+      <CorrectStep ratio="95" realPower="950"/>
+      <CorrectStep ratio="97.5" realPower="975"/>
+      <CorrectStep ratio="100" realPower="1"/>
+    </Correct>
+  </Card>
+
+  <Card id="LC_Virtual_5">
+    <Param>
+      <ratioX>1</ratioX>
+      <ratioY>1</ratioY>
+      <laserType>0</laserType>
+      <orientation>0</orientation>
+      <offsetX>0</offsetX>
+      <offsetY>0</offsetY>
+      <rotation>0</rotation>
+      <rotationDelta>0</rotationDelta>
+      <calibration>200</calibration>
+      <realPower>1</realPower>
+      <percentU>50</percentU>
+      <port>0</port>
+      <laserOffsetX>0</laserOffsetX>
+      <laserOffsetY>0</laserOffsetY>
+      <antiPWM>0</antiPWM>
+      <flareAxisNo>0</flareAxisNo>
+      <lastFlarePos>0</lastFlarePos>
+      <checkPowerInport>0</checkPowerInport>
+      <checkPowerProtocol>0</checkPowerProtocol>
+      <checkPowerPointX>0</checkPowerPointX>
+      <checkPowerPointY>0</checkPowerPointY>
+    </Param>
+    <Correct posX="0" posY="0" timeLength="0.01" typeId="1" version="1">
+      <CorrectStep ratio="2.5" realPower="25"/>
+      <CorrectStep ratio="5" realPower="50"/>
+      <CorrectStep ratio="10" realPower="0.1"/>
+      <CorrectStep ratio="15" realPower="150"/>
+      <CorrectStep ratio="20" realPower="0.2"/>
+      <CorrectStep ratio="25" realPower="250"/>
+      <CorrectStep ratio="30" realPower="0.3"/>
+      <CorrectStep ratio="35" realPower="350"/>
+      <CorrectStep ratio="40" realPower="0.4"/>
+      <CorrectStep ratio="45" realPower="450"/>
+      <CorrectStep ratio="50" realPower="0.5"/>
+      <CorrectStep ratio="55" realPower="550"/>
+      <CorrectStep ratio="60" realPower="0.6"/>
+      <CorrectStep ratio="65" realPower="650"/>
+      <CorrectStep ratio="70" realPower="0.7"/>
+      <CorrectStep ratio="75" realPower="750"/>
+      <CorrectStep ratio="80" realPower="0.8"/>
+      <CorrectStep ratio="85" realPower="850"/>
+      <CorrectStep ratio="90" realPower="0.9"/>
+      <CorrectStep ratio="95" realPower="950"/>
+      <CorrectStep ratio="97.5" realPower="975"/>
+      <CorrectStep ratio="100" realPower="1"/>
+    </Correct>
+  </Card>
+
+  <Card id="LC_RTC4_1">
+    <Param>
+      <ratioX>0.995016</ratioX>
+      <ratioY>0.992041</ratioY>
+      <laserType>0</laserType>
+      <orientation>2</orientation>
+      <offsetX>91</offsetX>
+      <offsetY>52</offsetY>
+      <rotation>180</rotation>
+      <rotationDelta>0</rotationDelta>
+      <calibration>200</calibration>
+      <realPower>1</realPower>
+      <percentU>100</percentU>
+      <port>0</port>
+      <laserOffsetX>0</laserOffsetX>
+      <laserOffsetY>0</laserOffsetY>
+      <antiPWM>0</antiPWM>
+      <flareAxisNo>0</flareAxisNo>
+      <lastFlarePos>0</lastFlarePos>
+      <checkPowerInport>0</checkPowerInport>
+      <checkPowerProtocol>0</checkPowerProtocol>
+      <checkPowerPointX>0</checkPowerPointX>
+      <checkPowerPointY>0</checkPowerPointY>
+    </Param>
+    <Correct posX="0" posY="0" timeLength="5000" typeId="1" version="1">
+      <CorrectStep ratio="2.5" realPower="25"/>
+      <CorrectStep ratio="5" realPower="50"/>
+      <CorrectStep ratio="10" realPower="0.1"/>
+      <CorrectStep ratio="15" realPower="150"/>
+      <CorrectStep ratio="20" realPower="0.2"/>
+      <CorrectStep ratio="25" realPower="250"/>
+      <CorrectStep ratio="30" realPower="0.3"/>
+      <CorrectStep ratio="35" realPower="350"/>
+      <CorrectStep ratio="40" realPower="0.4"/>
+      <CorrectStep ratio="45" realPower="450"/>
+      <CorrectStep ratio="50" realPower="0.5"/>
+      <CorrectStep ratio="55" realPower="550"/>
+      <CorrectStep ratio="60" realPower="0.6"/>
+      <CorrectStep ratio="65" realPower="650"/>
+      <CorrectStep ratio="70" realPower="0.7"/>
+      <CorrectStep ratio="75" realPower="750"/>
+      <CorrectStep ratio="80" realPower="0.8"/>
+      <CorrectStep ratio="85" realPower="850"/>
+      <CorrectStep ratio="90" realPower="0.9"/>
+      <CorrectStep ratio="95" realPower="950"/>
+      <CorrectStep ratio="97.5" realPower="975"/>
+      <CorrectStep ratio="100" realPower="500"/>
+    </Correct>
+  </Card>
+
+  <Card id="LC_RTC4_2">
+    <Param>
+      <ratioX>1</ratioX>
+      <ratioY>1</ratioY>
+      <laserType>0</laserType>
+      <orientation>0</orientation>
+      <offsetX>-91</offsetX>
+      <offsetY>65</offsetY>
+      <rotation>0</rotation>
+      <rotationDelta>0</rotationDelta>
+      <calibration>200</calibration>
+      <realPower>1</realPower>
+      <percentU>100</percentU>
+      <port>0</port>
+      <laserOffsetX>0</laserOffsetX>
+      <laserOffsetY>0</laserOffsetY>
+      <antiPWM>0</antiPWM>
+      <flareAxisNo>0</flareAxisNo>
+      <lastFlarePos>0</lastFlarePos>
+      <checkPowerInport>0</checkPowerInport>
+      <checkPowerProtocol>0</checkPowerProtocol>
+      <checkPowerPointX>0</checkPowerPointX>
+      <checkPowerPointY>0</checkPowerPointY>
+    </Param>
+    <Correct posX="0" posY="0" timeLength="0.01" typeId="1" version="1">
+      <CorrectStep ratio="2.5" realPower="25"/>
+      <CorrectStep ratio="5" realPower="50"/>
+      <CorrectStep ratio="10" realPower="0.1"/>
+      <CorrectStep ratio="15" realPower="150"/>
+      <CorrectStep ratio="20" realPower="0.2"/>
+      <CorrectStep ratio="25" realPower="250"/>
+      <CorrectStep ratio="30" realPower="0.3"/>
+      <CorrectStep ratio="35" realPower="350"/>
+      <CorrectStep ratio="40" realPower="0.4"/>
+      <CorrectStep ratio="45" realPower="450"/>
+      <CorrectStep ratio="50" realPower="0.5"/>
+      <CorrectStep ratio="55" realPower="550"/>
+      <CorrectStep ratio="60" realPower="0.6"/>
+      <CorrectStep ratio="65" realPower="650"/>
+      <CorrectStep ratio="70" realPower="0.7"/>
+      <CorrectStep ratio="75" realPower="750"/>
+      <CorrectStep ratio="80" realPower="0.8"/>
+      <CorrectStep ratio="85" realPower="850"/>
+      <CorrectStep ratio="90" realPower="0.9"/>
+      <CorrectStep ratio="95" realPower="950"/>
+      <CorrectStep ratio="97.5" realPower="975"/>
+      <CorrectStep ratio="100" realPower="1"/>
+    </Correct>
+  </Card>
+
+  <Card id="LC_RTC4_3">
+    <Param>
+      <ratioX>1</ratioX>
+      <ratioY>1</ratioY>
+      <laserType>0</laserType>
+      <orientation>0</orientation>
+      <offsetX>-95</offsetX>
+      <offsetY>95</offsetY>
+      <rotation>0</rotation>
+      <rotationDelta>0</rotationDelta>
+      <calibration>200</calibration>
+      <realPower>1</realPower>
+      <percentU>100</percentU>
+      <port>0</port>
+      <laserOffsetX>0</laserOffsetX>
+      <laserOffsetY>0</laserOffsetY>
+      <antiPWM>0</antiPWM>
+      <flareAxisNo>0</flareAxisNo>
+      <lastFlarePos>0</lastFlarePos>
+      <checkPowerInport>0</checkPowerInport>
+      <checkPowerProtocol>0</checkPowerProtocol>
+      <checkPowerPointX>0</checkPowerPointX>
+      <checkPowerPointY>0</checkPowerPointY>
+    </Param>
+    <Correct posX="0" posY="0" timeLength="0.01" typeId="1" version="1">
+      <CorrectStep ratio="2.5" realPower="25"/>
+      <CorrectStep ratio="5" realPower="50"/>
+      <CorrectStep ratio="10" realPower="0.1"/>
+      <CorrectStep ratio="15" realPower="150"/>
+      <CorrectStep ratio="20" realPower="0.2"/>
+      <CorrectStep ratio="25" realPower="250"/>
+      <CorrectStep ratio="30" realPower="0.3"/>
+      <CorrectStep ratio="35" realPower="350"/>
+      <CorrectStep ratio="40" realPower="0.4"/>
+      <CorrectStep ratio="45" realPower="450"/>
+      <CorrectStep ratio="50" realPower="0.5"/>
+      <CorrectStep ratio="55" realPower="550"/>
+      <CorrectStep ratio="60" realPower="0.6"/>
+      <CorrectStep ratio="65" realPower="650"/>
+      <CorrectStep ratio="70" realPower="0.7"/>
+      <CorrectStep ratio="75" realPower="750"/>
+      <CorrectStep ratio="80" realPower="0.8"/>
+      <CorrectStep ratio="85" realPower="850"/>
+      <CorrectStep ratio="90" realPower="0.9"/>
+      <CorrectStep ratio="95" realPower="950"/>
+      <CorrectStep ratio="97.5" realPower="975"/>
+      <CorrectStep ratio="100" realPower="1"/>
+    </Correct>
+  </Card>
+
+  <Card id="LC_RTC4_4">
+    <Param>
+      <ratioX>1</ratioX>
+      <ratioY>1</ratioY>
+      <laserType>0</laserType>
+      <orientation>0</orientation>
+      <offsetX>92</offsetX>
+      <offsetY>95</offsetY>
+      <rotation>0</rotation>
+      <rotationDelta>0</rotationDelta>
+      <calibration>200</calibration>
+      <realPower>1</realPower>
+      <percentU>100</percentU>
+      <port>0</port>
+      <laserOffsetX>0</laserOffsetX>
+      <laserOffsetY>0</laserOffsetY>
+      <antiPWM>0</antiPWM>
+      <flareAxisNo>0</flareAxisNo>
+      <lastFlarePos>0</lastFlarePos>
+      <checkPowerInport>0</checkPowerInport>
+      <checkPowerProtocol>0</checkPowerProtocol>
+      <checkPowerPointX>0</checkPowerPointX>
+      <checkPowerPointY>0</checkPowerPointY>
+    </Param>
+    <Correct posX="0" posY="0" timeLength="0.01" typeId="1" version="1">
+      <CorrectStep ratio="2.5" realPower="25"/>
+      <CorrectStep ratio="5" realPower="50"/>
+      <CorrectStep ratio="10" realPower="0.1"/>
+      <CorrectStep ratio="15" realPower="150"/>
+      <CorrectStep ratio="20" realPower="0.2"/>
+      <CorrectStep ratio="25" realPower="250"/>
+      <CorrectStep ratio="30" realPower="0.3"/>
+      <CorrectStep ratio="35" realPower="350"/>
+      <CorrectStep ratio="40" realPower="0.4"/>
+      <CorrectStep ratio="45" realPower="450"/>
+      <CorrectStep ratio="50" realPower="0.5"/>
+      <CorrectStep ratio="55" realPower="550"/>
+      <CorrectStep ratio="60" realPower="0.6"/>
+      <CorrectStep ratio="65" realPower="650"/>
+      <CorrectStep ratio="70" realPower="0.7"/>
+      <CorrectStep ratio="75" realPower="750"/>
+      <CorrectStep ratio="80" realPower="0.8"/>
+      <CorrectStep ratio="85" realPower="850"/>
+      <CorrectStep ratio="90" realPower="0.9"/>
+      <CorrectStep ratio="95" realPower="950"/>
+      <CorrectStep ratio="97.5" realPower="975"/>
+      <CorrectStep ratio="100" realPower="1"/>
+    </Correct>
+  </Card>
+
+</Cards>

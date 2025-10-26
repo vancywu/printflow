@@ -324,5 +324,6 @@ Blockly.Python.forBlock['try_except_block'] = function (block) {
     code += 'finally:\n' + finallyCode;
   }
 
-  return code;
+  // 包装代码块
+  return wrapWithComments(code,'py_try_except');
 }; 

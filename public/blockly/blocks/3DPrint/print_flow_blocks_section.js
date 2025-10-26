@@ -2,11 +2,10 @@
  * 实现打印流
  * 打印流是一个控制打印操作的类，包含了打印开始、停止、层扫描开始和层扫描结束等方法。
  */
-
 Blockly.Python.provideFunction_ = function (name, code) {
   //在每一行元素后添加回车
   if (Blockly.Python.definitions_[name] === undefined) {
-    Blockly.Python.definitions_[name] = code.join('\n');
+    Blockly.Python.definitions_[name] = code;
   }
   return name;
 };
@@ -389,7 +388,7 @@ class PrintFlow:
 
   const classPrintFlow = Blockly.Python.provideFunction_(
     'PrintFlow',
-    classcode
+      wrapWithComments(classcode, 'PrintFlow')
   );
 }
 
@@ -413,28 +412,28 @@ Blockly.Blocks['standard_print_flow_module'] = {
     this.appendDummyInput()
       .appendField("标准打印流模块")
       .appendField(new Blockly.FieldVariable("printFlow"), "VAR_NAME");
-    
+
     // 添加所有需要的函数体区域
     this.appendStatementInput("ON_MARK_START_BODY")
       .setCheck(null)
       .appendField("打印启动处理");
-      
+
     this.appendStatementInput("ON_MARK_STOP_BODY")
       .setCheck(null)
       .appendField("打印停止处理");
-      
+
     this.appendStatementInput("ON_LAYER_START_BODY")
       .setCheck(null)
       .appendField("层扫描开始处理");
-      
+
     this.appendStatementInput("ON_LAYER_SCANNING_BODY")
       .setCheck(null)
       .appendField("层扫描期间处理");
-      
+
     this.appendStatementInput("ON_LAYER_FINISH_BODY")
       .setCheck(null)
       .appendField("层扫描结束处理");
-    
+
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(10);
@@ -533,7 +532,7 @@ Blockly.Python.forBlock['create_print_flow'] = function (block) {
     Blockly.VARIABLE_CATEGORY_NAME);
   var code = varName + ` = PrintFlow()
 `;
-  return code;
+  return wrapWithComments(code, 'create_print_flow');
 };
 
 // 标准打印流模块代码生成
@@ -544,17 +543,17 @@ Blockly.Python.forBlock['standard_print_flow_module'] = function (block) {
   Blockly.Python.definitions_['import_random'] = 'import random';
   Blockly.Python.definitions_['import_datetime'] = 'import datetime';
   Blockly.Python.definitions_['import_threading'] = 'import threading';
-  
+
   // 获取变量名
   var varName = Blockly.Python.nameDB_.getName(
     block.getFieldValue('VAR_NAME'),
     Blockly.VARIABLE_CATEGORY_NAME);
-  
+
   // 基本代码结构
   var code = `log = None
 
 `;
-  
+
   // 导入P3dDevRTDS
   code += `try:
     import P3dDevRTDS
@@ -562,7 +561,7 @@ except ImportError:
     raise ImportError(-1)
 
 `;
-  
+
   // 导入buildPlat
   code += `try:
     from P3dDevRTDS import buildPlat
@@ -574,7 +573,7 @@ if buildPlat.m_axis is None:
     raise ImportError(-1)
 
 `;
-  
+
   // 导入recoater
   code += `try:
     from P3dDevRTDS import recoater
@@ -586,7 +585,7 @@ if (recoater.m_axis is None):
     raise ImportError(-1)
 
 `;
-  
+
   // 导入powderBed
   code += `try:
     from P3dDevRTDS import powderBed
@@ -599,13 +598,13 @@ if (powderBed.m_axis is None):
 
 
 `;
-  
+
   // 初始化日志
   code += `log = P3dDevRTDS.Log('python', 'printFlow')
 log.info('enter printFlow Test')
 log.info('printFlow start')
 `;
-  
+
   // 定义打印流类和创建实例
   code += `class PrintFlow:
 `;
@@ -615,11 +614,11 @@ log.info('printFlow start')
 `;
   code += `        self.scanning_t = None
 `;
-  
+
   // onMarkStart 方法
   code += `    def onMarkStart(self):
 `;
-  
+
   // 获取用户自定义代码
   var onMarkStartBody = Blockly.Python.statementToCode(block, 'ON_MARK_START_BODY');
   if (onMarkStartBody) {
@@ -629,11 +628,11 @@ log.info('printFlow start')
 
 `;
   }
-  
+
   // onMarkStop 方法
   code += `    def onMarkStop(self):
 `;
-  
+
   // 获取用户自定义代码
   var onMarkStopBody = Blockly.Python.statementToCode(block, 'ON_MARK_STOP_BODY');
   if (onMarkStopBody) {
@@ -643,11 +642,11 @@ log.info('printFlow start')
 
 `;
   }
-  
+
   // onLayerStart 方法
   code += `    def onLayerStart(self):
 `;
-  
+
   // 获取用户自定义代码
   var onLayerStartBody = Blockly.Python.statementToCode(block, 'ON_LAYER_START_BODY');
   if (onLayerStartBody) {
@@ -657,11 +656,11 @@ log.info('printFlow start')
 
 `;
   }
-  
+
   // onLayerScanning 方法
   code += `    def onLayerScanning(self):
 `;
-  
+
   // 获取用户自定义代码
   var onLayerScanningBody = Blockly.Python.statementToCode(block, 'ON_LAYER_SCANNING_BODY');
   if (onLayerScanningBody) {
@@ -671,11 +670,11 @@ log.info('printFlow start')
 
 `;
   }
-  
+
   // onLayerFinish 方法
   code += `    def onLayerFinish(self):
 `;
-  
+
   // 获取用户自定义代码
   var onLayerFinishBody = Blockly.Python.statementToCode(block, 'ON_LAYER_FINISH_BODY');
   if (onLayerFinishBody) {
@@ -685,7 +684,7 @@ log.info('printFlow start')
 
 `;
   }
-  
+
   // isReachedPosition 工具方法
   code += `    def isReachedPosition(self, distance, travel):
 `;
@@ -706,11 +705,11 @@ log.info('printFlow start')
   code += `        return isReached
 
 `;
-  
+
   // 创建实例
   code += `${varName} = PrintFlow()
 `;
-  
+
   return code;
 };
 
@@ -727,26 +726,30 @@ Blockly.Python.forBlock['print_flow_get_variable'] = function (block) {
 Blockly.Python.forBlock['print_flow_mark_start'] = function (block) {
   var printFlow = Blockly.Python.valueToCode(block, 'PRINT_FLOW',
     Blockly.Python.ORDER_MEMBER) || 'printFlow';
-  return printFlow + '.onMarkStart()\n';
+  let code = printFlow + '.onMarkStart()\n';
+  return wrapWithComments(code, 'print_flow_mark_start');
 };
 
 // 打印停止
 Blockly.Python.forBlock['print_flow_mark_stop'] = function (block) {
   var printFlow = Blockly.Python.valueToCode(block, 'PRINT_FLOW',
     Blockly.Python.ORDER_MEMBER) || 'printFlow';
-  return printFlow + '.onMarkStop()\n';
+  let code = printFlow + '.onMarkStop()\n';
+  return wrapWithComments(code, 'print_flow_mark_stop');
 };
 
 // 层扫描开始
 Blockly.Python.forBlock['print_flow_layer_start'] = function (block) {
   var printFlow = Blockly.Python.valueToCode(block, 'PRINT_FLOW',
     Blockly.Python.ORDER_MEMBER) || 'printFlow';
-  return printFlow + '.onLayerStart()\n';
+  let code = printFlow + '.onLayerStart()\n';
+  return wrapWithComments(code, 'print_flow_layer_start');
 };
 
 // 层扫描结束
 Blockly.Python.forBlock['print_flow_layer_finish'] = function (block) {
   var printFlow = Blockly.Python.valueToCode(block, 'PRINT_FLOW',
     Blockly.Python.ORDER_MEMBER) || 'printFlow';
-  return printFlow + '.onLayerFinish()\n';
+  let code = printFlow + '.onLayerFinish()\n';
+  return wrapWithComments(code, 'print_flow_layer_finish');
 };
