@@ -174,8 +174,22 @@ class EditorManager {
       };
     } catch (error) {
       console.error('创建编辑器失败:', error);
+      console.error('错误详情:', {
+        fileName: file.name,
+        fileId: file.id,
+        editorType: editorType,
+        currentLanguage: currentLanguage,
+        errorMessage: error.message,
+        errorStack: error.stack
+      });
       parentContainer.removeChild(container);
-      throw error;
+      
+      // 重新抛出错误
+      const detailedError = /** @type {any} */ (new Error(
+        `创建${editorType}编辑器失败: ${error.message}`
+      ));
+      detailedError.originalError = error;
+      throw detailedError;
     }
   }
 
@@ -183,47 +197,74 @@ class EditorManager {
    * 创建代码编辑器实例
    */
   async createCodeEditor(container, file, currentLanguage) {
-    // 动态导入Monaco Editor相关代码
-    const { default: loader } = await import('@monaco-editor/loader');
     const { getEditorConfig } = await import('../services/editorConfig.js');
-
-    // 配置Monaco Editor（含界面语言）
-    const monacoLocale = this.getMonacoLocaleForCurrent();
-
-    // 配置 Monaco Environment - 返回空对象避免 AMD 加载问题
     const anyWindow = /** @type {any} */ (window);
-    if (!anyWindow.MonacoEnvironment) {
-      anyWindow.MonacoEnvironment = {
-        getWorker: function () {
-          return new Promise((resolve) => {
-            resolve({
-              postMessage: () => { },
-              addEventListener: () => { },
-              removeEventListener: () => { },
-              dispatchEvent: () => false,
-              terminate: () => { },
-              onerror: null,
-              onmessage: null,
-              onmessageerror: null
+    
+    let monaco;
+
+    // 优先使用全局Monaco对象
+    if (anyWindow.monaco && anyWindow.monaco.editor) {
+      console.log('使用已加载的全局Monaco对象');
+      monaco = anyWindow.monaco;
+    } else {
+      // 如果全局对象不存在，使用loader初始化
+      console.log('全局Monaco对象不存在，使用loader初始化...');
+      
+      const { default: loader } = await import('@monaco-editor/loader');
+      const monacoLocale = this.getMonacoLocaleForCurrent();
+
+      // 配置 Monaco Environment
+      if (!anyWindow.MonacoEnvironment) {
+        anyWindow.MonacoEnvironment = {
+          getWorker: function () {
+            return new Promise((resolve) => {
+              resolve({
+                postMessage: () => { },
+                addEventListener: () => { },
+                removeEventListener: () => { },
+                dispatchEvent: () => false,
+                terminate: () => { },
+                onerror: null,
+                onmessage: null,
+                onmessageerror: null
+              });
             });
-          });
+          }
+        };
+        console.log('已配置Monaco Environment');
+      }
+
+      loader.config({
+        paths: {
+          vs: '/blockly/libs/monaco-editor/vs',
+        },
+        'vs/nls': {
+          availableLanguages: { '*': monacoLocale },
+        },
+      });
+
+      monaco = await loader.init();
+
+      // 验证loader初始化结果
+      if (!monaco || !monaco.editor) {
+        // loader.init()返回undefined，检查全局对象
+        if (anyWindow.monaco && anyWindow.monaco.editor) {
+          console.log('loader已将Monaco加载到全局对象，使用全局monaco对象');
+          monaco = anyWindow.monaco;
+        } else {
+          const errorMsg = 'Monaco Editor初始化失败：loader.init()返回undefined且全局对象不可用';
+          console.error(errorMsg);
+          throw new Error(errorMsg);
         }
-      };
+      } else {
+        console.log('loader.init()成功返回Monaco对象');
+      }
     }
 
-    loader.config({
-      paths: {
-        vs: '/blockly/libs/monaco-editor/vs',
-      },
-      'vs/nls': {
-        availableLanguages: { '*': monacoLocale },
-      },
-    });
-
-    const monaco = await loader.init();
     const editorConfig = getEditorConfig();
 
     // 创建编辑器实例
+    console.log('创建Monaco编辑器实例，语言:', currentLanguage);
     const editor = monaco.editor.create(container, {
       value: file.content || '',
       language: currentLanguage,
