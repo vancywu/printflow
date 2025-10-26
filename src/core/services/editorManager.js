@@ -183,9 +183,8 @@ class EditorManager {
    * 创建代码编辑器实例
    */
   async createCodeEditor(container, file, currentLanguage) {
-    // 动态导入Monaco Editor相关代码
-    const { default: loader } = await import('@monaco-editor/loader');
-    const { getEditorConfig } = await import('../services/editorConfig.js');
+    // 动态导入Monaco加载器与配置
+    const { getEditorConfig, loadMonaco } = await import('../services/editorConfig.js');
 
     // 配置Monaco Editor（含界面语言）
     const monacoLocale = this.getMonacoLocaleForCurrent();
@@ -211,22 +210,22 @@ class EditorManager {
       };
     }
 
-    loader.config({
-      paths: {
-        vs: '/blockly/libs/monaco-editor/vs',
-      },
-      'vs/nls': {
-        availableLanguages: { '*': monacoLocale },
-      },
-    });
-
-    const monaco = await loader.init();
+    // 统一初始化 Monaco
+    const monaco = await loadMonaco(monacoLocale);
+    if (!monaco || !monaco.editor) {
+      throw new Error('Monaco 初始化失败');
+    }
     const editorConfig = getEditorConfig();
 
     // 创建编辑器实例
+    // 语言兜底
+    const languageId = (currentLanguage && currentLanguage !== 'blockly')
+      ? currentLanguage
+      : (this.getFileCodeLanguage(file.id) || 'plaintext');
+
     const editor = monaco.editor.create(container, {
       value: file.content || '',
-      language: currentLanguage,
+      language: languageId,
       ...editorConfig,
     });
 

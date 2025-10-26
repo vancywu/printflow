@@ -124,3 +124,56 @@ export function getEditorConfig(customSettings = null) {
     fastScrollSensitivity: editorSettings.fastScrollSensitivity || 5,
   };
 }
+
+// Monaco 初始化与复用
+let monacoInitPromise = null;
+
+/**
+ * 加载并返回 Monaco 实例
+ */
+export async function loadMonaco(monacoLocale = 'en') {
+  if (monacoInitPromise) return monacoInitPromise;
+
+  monacoInitPromise = (async () => {
+    const { default: loader } = await import('@monaco-editor/loader');
+
+    // 兜底配置 MonacoEnvironment 避免 worker 加载错误
+    const anyGlobal = /** @type {any} */ (typeof self !== 'undefined' ? self : window);
+    if (!anyGlobal.MonacoEnvironment) {
+      anyGlobal.MonacoEnvironment = {
+        getWorker() {
+          return new Promise((resolve) => {
+            resolve({
+              postMessage: () => {},
+              addEventListener: () => {},
+              removeEventListener: () => {},
+              dispatchEvent: () => false,
+              terminate: () => {},
+              onerror: null,
+              onmessage: null,
+              onmessageerror: null,
+            });
+          });
+        },
+      };
+    }
+
+    // 配置资源路径与本地化
+    loader.config({
+      paths: {
+        vs: '/blockly/libs/monaco-editor/vs',
+      },
+      'vs/nls': {
+        availableLanguages: { '*': monacoLocale },
+      },
+    });
+
+    const monaco = await loader.init();
+    if (!monaco || !monaco.editor) {
+      throw new Error('Monaco 初始化失败：未获取到有效的 monaco 实例');
+    }
+    return monaco;
+  })();
+
+  return monacoInitPromise;
+}
