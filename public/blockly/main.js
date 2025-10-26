@@ -9,6 +9,7 @@ let dragOverlay = null;
 let sidebarWidth = 350; // 默认宽度
 const sidebarMinWidth = 200; // 最小宽度
 const sidebarMaxWidth = 600; // 最大宽度
+let toolboxManager;
 
 // 在全局变量区域添加
 let highlightDecoration = null;
@@ -47,36 +48,39 @@ async function insertXmlIntoBody(xmlPath) {
 async function initWorkspace() {
   let toolboxDom;
   try {
-    toolboxDom = await insertXmlIntoBody('toolbox.xml');
+    toolboxDom = await insertXmlIntoBody('new_toolbox.xml');
   } catch (e) {
     console.warn('未能加载外部 toolbox.xml', e);
     toolboxDom = document.getElementById('toolbox') || undefined;
   }
 
+  // 创建一个空的 flyout 工具箱
+  const emptyToolbox = document.createElement('xml');
+  emptyToolbox.id = 'empty-toolbox';
+  emptyToolbox.style.display = 'none';
+  document.body.appendChild(emptyToolbox);
+
   workspace = Blockly.inject(document.getElementById('blocklyDiv'), {
-    toolbox: toolboxDom,
+    toolbox: emptyToolbox, // 初始使用空工具箱（flyout 模式）
     media: 'media/',
     grid: { spacing: 20, length: 3, colour: '#ccc', snap: true },
     zoom: { controls: true, wheel: true, startScale: 1.0, maxScale: 3, minScale: 0.3, scaleSpeed: 1.2 },
-    trashcan: true
+    trashcan: true,
+    scrollbars: true  // 确保滚动条启用
   });
 
-  // 自动展开所有一级类别
+  // 初始化工具箱管理器
+  toolboxManager = new ToolboxManager();
+  await toolboxManager.init(workspace, toolboxDom);
+
+  // 初始化菜单
+  toolboxManager.initMenu();
+
+  // 初始化完成后隐藏工具箱
+  toolboxManager.hideToolbox();
+
   setTimeout(() => {
-    try {
-      // 获取工具箱的树状结构
-      const toolbox = workspace.getToolbox();
-      // 获取顶级类别节点
-      const topLevelCategories = toolbox.getToolboxItems();
-      // 遍历每个一级类别并展开
-      topLevelCategories.forEach(category => {
-        if (typeof category.setExpanded === 'function') {
-          category.setExpanded(true);
-        }
-      });
-    } catch (error) {
-      console.error('展开工具箱类别时出错:', error);
-    }
+    Blockly.svgResize(workspace);
   }, 100);
 
   // 变更通知父页面，同时更新Python代码
@@ -157,7 +161,6 @@ async function initWorkspace() {
 
   // 初始化Python代码生成器
   initPythonGenerator();
-
   // 初次生成代码
   setTimeout(() => updatePythonCode(), 100);
 }
@@ -337,6 +340,11 @@ window.addEventListener('message', (event) => {
       }
 
       workspace.setTheme(theme);
+
+      // 更新自定义工具箱主题
+      if (toolboxManager) {
+        toolboxManager.setTheme(data.theme);
+      }
 
       // 更新Monaco编辑器主题
       if (monacoEditor) {

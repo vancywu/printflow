@@ -1,0 +1,69 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<PrinterConfig xmlns="http://schemas.jym3d.cn/p3d/dsv">
+	<Axes>
+		<WorkTypes>
+			<WorkType id="0" name="buildplatform" label="成型缸"/>
+			<WorkType id="1" name="powderbed" label="粉料缸">
+				<ArgSet id="default">
+					<Arg name="reversePos" value="1" type="int"/>
+				</ArgSet>
+			</WorkType>
+			<WorkType id="2" name="recoater" label="铺粉车"/>
+		</WorkTypes>
+		<MoveTypes>
+			<MoveType id="0" name="hvs" label="水平变速">
+				<Action id="forward" label="前进"/>
+				<Action id="backward" label="后退"/>
+			</MoveType>
+			<MoveType id="1" name="hus" label="水平匀速">
+				<Action id="forward" label="前进"/>
+				<Action id="backward" label="后退"/>
+			</MoveType>
+			<MoveType id="2" name="updown" label="升降">
+				<Action id="forward" label="上升"/>
+				<Action id="backward" label="下降"/>
+			</MoveType>
+			<MoveType id="3" name="rotate" label="旋转">
+				<Action id="forward" label="正转"/>
+				<Action id="backward" label="反转"/>
+			</MoveType>
+		</MoveTypes>
+	</Axes>
+    <Ports>
+	</Ports>
+	<IoModules>
+		<IoModule type="DI">
+			<Factory id="QlsIoFactory">
+				<Param name="id" value="1"/>
+				<Param name="baseChannel" value="1"/>
+				<Param name="channelCount" value="16"/>
+                                <Param name="devId" value="1"/>
+			</Factory>
+		</IoModule>
+		<IoModule type="DO">
+			<Factory id="QlsIoFactory">
+				<Param name="id" value="2"/>
+				<Param name="baseChannel" value="1"/>
+				<Param name="channelCount" value="16"/>
+                                <Param name="devId" value="1"/>
+			</Factory>
+		</IoModule>
+		<IoModule type="AI">
+			<Factory id="QlsIoFactory">
+				<Param name="id" value="3"/>
+				<Param name="baseChannel" value="1"/>
+				<Param name="channelCount" value="8"/>
+                                <Param name="devId" value="1"/>
+			</Factory>
+		</IoModule>
+		<IoModule type="AO">
+			<Factory id="QlsIoFactory">
+				<Param name="id" value="4"/>
+				<Param name="baseChannel" value="1"/>
+				<Param name="channelCount" value="12"/>
+                                <Param name="devId" value="1"/>
+			</Factory>
+		</IoModule>
+	</IoModules>
+</PrinterConfig>
+

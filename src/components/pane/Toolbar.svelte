@@ -132,6 +132,13 @@
           //快捷键设置待定#TODO
           //shortcut: 'Ctrl+Shift+S',
         },
+        {
+          label: $t('toolbar.modifyParams'),
+          icon: Upload,
+          action: modifyParams,
+          //快捷键设置待定#TODO
+          //shortcut: 'Ctrl+Shift+S',
+        },
       ],
     },
     {
@@ -894,6 +901,109 @@
       runCode();
     }
   }
+
+  // 唤醒自定义参数的1窗口
+  async function modifyParams() {
+    try {
+      // 动态导入 paramsSetter 组件和 mount 函数
+      const { default: ParamsSetter } = await import('../../params/paramsSetter.svelte');
+      const { mount, unmount } = await import('svelte');
+
+      // 等待参数解析完成
+      const paramsAnalysis = (await import('../../params/paramsAnalysis.js')).default;
+      await paramsAnalysis.parseAllParams();
+
+      // 创建模态框容器
+      const modal = document.createElement('div');
+      modal.style.position = 'fixed';
+      modal.style.top = '50px';
+      modal.style.left = '50px';
+      modal.style.width = '80%';
+      modal.style.height = '80%';
+      modal.style.backgroundColor = 'white';
+      modal.style.border = '2px solid #333';
+      modal.style.zIndex = '9999';
+      modal.style.boxShadow = '0 4px 8px rgba(0,0,0,0.2)';
+      modal.style.overflow = 'hidden';
+
+      // 添加关闭按钮
+      const closeBtn = document.createElement('button');
+      closeBtn.textContent = '×';
+      closeBtn.style.position = 'absolute';
+      closeBtn.style.top = '10px';
+      closeBtn.style.right = '10px';
+      closeBtn.style.zIndex = '10000';
+      closeBtn.style.background = 'none';
+      closeBtn.style.border = 'none';
+      closeBtn.style.fontSize = '24px';
+      closeBtn.style.cursor = 'pointer';
+      closeBtn.style.padding = '0';
+      closeBtn.style.width = '30px';
+      closeBtn.style.height = '30px';
+      closeBtn.style.display = 'flex';
+      closeBtn.style.alignItems = 'center';
+      closeBtn.style.justifyContent = 'center';
+      closeBtn.style.borderRadius = '50%';
+
+      // 使用 CSS 类来处理悬停效果，避免直接修改样式属性
+      closeBtn.style.transition = 'background-color 0.2s ease';
+
+      // 通过添加和移除 CSS 类来处理悬停效果
+      closeBtn.addEventListener('mouseenter', () => {
+        closeBtn.style.backgroundColor = '#f0f0f0';
+      });
+
+      closeBtn.addEventListener('mouseleave', () => {
+        closeBtn.style.backgroundColor = 'transparent';
+      });
+
+      // 定义关闭窗口的处理函数
+      let paramsInstance; // 保存组件实例引用
+      const closeWindow = () => {
+        try {
+          if (paramsInstance) {
+            // 使用 Svelte 5 的 unmount 方法
+            unmount(paramsInstance);
+          }
+        } catch (err) {
+          console.error('销毁组件时出错:', err);
+        }
+        if (document.body.contains(modal)) {
+          document.body.removeChild(modal);
+        }
+      };
+
+      closeBtn.onclick = closeWindow;
+
+      modal.appendChild(closeBtn);
+      document.body.appendChild(modal);
+
+      // 在模态框中挂载参数设置组件，并传递关闭回调
+      setTimeout(() => {
+        paramsInstance = mount(ParamsSetter, {
+          target: modal,
+          props: {
+            onClose: closeWindow  // 传递关闭回调函数
+          }
+        });
+      }, 0);
+
+      // 点击模态框外部关闭
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeWindow();
+        }
+      });
+
+      toast.success("参数窗口创建完成")
+
+    } catch (error) {
+      toast.error('打开参数设置窗口失败: ' + error.message);
+    }
+  }
+
+
+
 </script>
 
 <!-- svelte-ignore a11y-click-events-have-key-events -->

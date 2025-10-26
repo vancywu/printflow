@@ -1,5 +1,6 @@
 <!-- Blockly工作区的定义 -->
 <xml id="toolbox" style="display: none">
+  <category name="关闭工具栏" colour="260"></category>
   <!-- 基础类别 -->
   <category name="基础" colour="200">
     <!-- 逻辑类别 -->
@@ -496,6 +497,7 @@
       <!-- 创建轴对象块 -->
       <block type="printer_axis_creat">
         <field name="VAR_NAME">printerAxis</field>
+        <field name="AXIS_TYPE">recoater</field>
       </block>
       <!-- 获取轴对象块 -->
       <block type="printer_axis_get">

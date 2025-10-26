@@ -8,6 +8,7 @@
   <script src="utils/blockly_utils.js"></script>
   <script src="libs/blockly-workspace/blockly_compressed.js"></script>
   <script src="libs/blockly-workspace/blocks_compressed.js"></script>
+  <script src="services/toolbox.js"></script>
 
   <!-- blockly msg -->
   <script>
@@ -58,9 +59,15 @@
   <button id="floatingToggle" class="floating-toggle">
     <span id="toggleIcon">&lt;/&gt;</span>
   </button>
-
-  <div id="container" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9;">
-    <div id="blocklyDiv"></div>
+  <div id="container">
+    <div id="workspaceDiv">
+      <div id="toolbox-container">
+        <div class="main-menu-bar">
+          <!-- 主分类按钮将通过 JavaScript 动态生成 -->
+        </div>
+      </div>
+      <div id="blocklyDiv"></div>
+    </div>
     <div id="sidebar">
       <!-- 拖拽手柄 -->
       <div id="resizeHandle" class="resize-handle"></div>

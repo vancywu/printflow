@@ -604,6 +604,7 @@ export const zhCN = {
     saveAsJSON: '导出工作区Json文件',
     saveAsPythonSuccess: 'Python代码导出成功',
     importTemplate: '导入工作区Json文件',
+    modifyParams : '参数自定义',
   },
 
   // 状态栏
