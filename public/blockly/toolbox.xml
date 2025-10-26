@@ -1,4 +1,4 @@
-<!-- Blockly工作区的定义 -->
+<!-- 可视化编程工作区的定义 -->
 <xml id="toolbox" style="display: none">
   <category name="关闭工具栏" colour="260"></category>
   <!-- 基础类别 -->
@@ -678,6 +678,14 @@
 
     <!-- 打印流操作 -->
     <category name="打印流" colour="10">
+      <!-- 标准打印流模块 -->
+      <block type="standard_print_flow_module">
+        <value name="LOG_INSTANCE">
+          <shadow type="variables_get">
+            <field name="VAR">log</field>
+          </shadow>
+        </value>
+      </block>
       <!-- 创建打印流对象 -->
       <block type="create_print_flow">
         <value name="LOG_INSTANCE">
