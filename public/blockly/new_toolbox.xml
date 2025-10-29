@@ -44,21 +44,9 @@
     <category name="运动控制流程设计" colour="260">
         <category name="标准打印流" colour="260">
             <!-- 标准打印流模块 -->
-            <block type="standard_print_flow_module">
-                <value name="LOG_INSTANCE">
-                    <shadow type="variables_get">
-                        <field name="VAR">log</field>
-                    </shadow>
-                </value>
-            </block>
+            <block type="standard_print_flow_module"></block>
             <!-- 创建打印流对象 -->
-            <block type="create_print_flow">
-                <value name="LOG_INSTANCE">
-                    <shadow type="variables_get">
-                        <field name="VAR">log</field>
-                    </shadow>
-                </value>
-            </block>
+            <block type="create_print_flow"></block>
             <block type="print_flow_get_variable"></block>
             <!-- 打印启动块 -->
             <block type="print_flow_mark_start">

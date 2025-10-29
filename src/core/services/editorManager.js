@@ -389,10 +389,19 @@ class EditorManager {
     container.style.display = 'block';
     container.style.visibility = 'hidden';
 
-    // 创建iframe容器（附带界面语言）
+    // 获取当前主题
+    let currentTheme = 'dark'; // 默认深色主题
+    try {
+      const { getCurrentAppliedTheme } = await import('../../features/settings/themes/themes.js');
+      currentTheme = getCurrentAppliedTheme() || 'dark';
+    } catch (e) {
+      console.warn('无法获取当前主题，使用默认深色主题');
+    }
+
+    // 创建iframe容器（附带界面语言和主题）
     const iframe = document.createElement('iframe');
     const blocklyLang = this.getBlocklyLangForCurrent();
-    iframe.src = `/blockly/index.html?lang=${encodeURIComponent(blocklyLang)}`;
+    iframe.src = `/blockly/index.html?lang=${encodeURIComponent(blocklyLang)}&theme=${encodeURIComponent(currentTheme)}`;
     iframe.style.cssText = `
       width: 100%;
       height: 100%;
@@ -948,6 +957,32 @@ class EditorManager {
       const customEvent = /** @type {CustomEvent} */ (event);
       const { iframe } = customEvent.detail;
       await this.handleBlocklyReloadComplete(iframe);
+    });
+
+    // 监听来自Blockly iframe的消息
+    window.addEventListener('message', async (event) => {
+      const { type } = event.data || {};
+      
+      // 处理主题请求
+      if (type === 'request-current-theme') {
+        try {
+          // 动态导入主题模块
+          const { getCurrentAppliedTheme } = await import('../../features/settings/themes/themes.js');
+          const currentTheme = getCurrentAppliedTheme();
+          
+          // 向请求的iframe发送当前主题
+          if (event.source && event.source.postMessage) {
+            // @ts-ignore - postMessage accepts string as second parameter
+            event.source.postMessage({
+              type: 'apply-theme',
+              data: { theme: currentTheme }
+            }, { targetOrigin: '*' });
+            console.log('已响应主题请求，发送主题:', currentTheme);
+          }
+        } catch (error) {
+          console.error('处理主题请求失败:', error);
+        }
+      }
     });
   }
 

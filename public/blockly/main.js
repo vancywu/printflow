@@ -108,14 +108,39 @@ async function initWorkspace() {
   // }
 
 
+  // 检测当前主题并设置初始主题
+  let currentTheme = 'dark'; // 默认深色
+  
+  // 优先从URL参数获取主题
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const urlTheme = params.get('theme');
+    if (urlTheme === 'light' || urlTheme === 'dark') {
+      currentTheme = urlTheme;
+    }
+  } catch (e) {
+    console.warn('解析URL主题参数失败:', e);
+  }
+  
+  // 如果URL没有主题参数，从body class获取
+  if (!new URLSearchParams(window.location.search).has('theme')) {
+    const isDarkTheme = document.body.classList.contains('dark-theme');
+    currentTheme = isDarkTheme ? 'dark' : 'light';
+  }
+  
+  const initialBlocklyTheme = currentTheme === 'dark' ? DARK_THEME : Blockly.Themes.Classic;
+
   workspace = Blockly.inject(document.getElementById('blocklyDiv'), {
     toolbox: emptyToolbox, // 初始使用空工具箱（flyout 模式）
     media: 'media/',
+    theme: initialBlocklyTheme, // 应用初始主题
     grid: { spacing: 20, length: 3, colour: '#ccc', snap: true },
     zoom: { controls: true, wheel: true, startScale: 1.0, maxScale: 3, minScale: 0.3, scaleSpeed: 1.2 },
     trashcan: true,
     scrollbars: true  // 确保滚动条启用
   });
+
+  console.log('Blockly workspace initialized with theme:', currentTheme);
 
   // 初始化工具箱管理器
   toolboxManager = new ToolboxManager();
@@ -217,6 +242,9 @@ async function initWorkspace() {
   // 首次准备好
   window.parent.postMessage({ type: 'blockly-ready' }, '*');
 
+  // 请求父页面的当前主题设置
+  window.parent.postMessage({ type: 'request-current-theme' }, '*');
+
   // 初始化浮动按钮和拖拽功能
   initFloatingToggle();
   initResizeHandle();
@@ -230,7 +258,42 @@ async function initWorkspace() {
 
 // 接收父页面的指令
 window.addEventListener('message', (event) => {
-  const { type, data } = event.data || {};
+  const { type, data, payload } = event.data || {};
+
+  // 处理来自父页面的主题切换消息（通过payload传递）
+  if (payload && (payload === 'dark' || payload === 'light')) {
+    try {
+      // 更新Blockly工作区主题
+      if (workspace) {
+        const theme = payload === 'dark' ? DARK_THEME : Blockly.Themes.Classic;
+        workspace.setTheme(theme);
+        
+        // 更新body类名
+        if (payload === 'dark') {
+          document.body.classList.add('dark-theme');
+          document.body.classList.remove('light-theme');
+        } else {
+          document.body.classList.remove('dark-theme');
+          document.body.classList.add('light-theme');
+        }
+      }
+
+      // 更新自定义工具箱主题
+      if (toolboxManager) {
+        toolboxManager.setTheme(payload);
+      }
+
+      // 更新Monaco编辑器主题
+      if (monacoEditor) {
+        const monacoTheme = payload === 'dark' ? 'vs-dark' : 'vs';
+        monacoEditor.updateOptions({ theme: monacoTheme });
+      }
+
+      console.log('主题已切换到:', payload);
+    } catch (error) {
+      console.error('切换主题失败:', error);
+    }
+  }
 
   // 监听获取自定义块文件列表请求
   if (type === 'get_blocksList') {
@@ -487,6 +550,13 @@ window.addEventListener('message', (event) => {
 
 // Monaco编辑器初始化
 function initMonacoEditor() {
+  // 检查容器是否存在
+  const codeEditorContainer = document.getElementById('codeEditor');
+  if (!codeEditorContainer) {
+    console.error('Monaco Editor container not found');
+    return;
+  }
+
   // 动态加载loader.js
   const loaderScript = document.createElement('script');
   loaderScript.src = 'libs/monaco-editor/vs/loader.js';
@@ -513,45 +583,88 @@ function initMonacoEditor() {
     require.config({ paths: { 'vs': 'libs/monaco-editor/vs' } });
 
     require(['vs/editor/editor.main'], function () {
-      const codeEditorContainer = document.getElementById('codeEditor');
-
-      monacoEditor = monaco.editor.create(codeEditorContainer, {
-        value: getUIMessage('GENERATED_CODE_DISPLAY'),
-        language: 'python',
-        theme: 'vs',
-        readOnly: true,
-        readOnlyMessage: {
-          value: getUIMessage('READ_ONLY_EDITOR'),
-          isTrusted: true
-        },
-        automaticLayout: true,
-        fontSize: 16,
-        lineNumbers: 'on',
-        roundedSelection: false,
-        scrollBeyondLastLine: false,
-        minimap: {
-          enabled: false
-        },
-        contextmenu: false,
-        selectOnLineNumbers: false,
-        scrollbar: {
-          vertical: 'auto',
-          horizontal: 'auto'
+      try {
+        // 检测当前主题状态
+        let currentTheme = 'dark';
+        
+        // 优先从URL参数获取主题
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlTheme = params.get('theme');
+          if (urlTheme === 'light' || urlTheme === 'dark') {
+            currentTheme = urlTheme;
+          }
+        } catch (e) {
+          // 如果URL没有主题参数，从body class获取
+          const isDarkTheme = document.body.classList.contains('dark-theme');
+          currentTheme = isDarkTheme ? 'dark' : 'light';
         }
-      });
+        
+        const initialTheme = currentTheme === 'dark' ? 'vs-dark' : 'vs';
 
-      // 监听窗口大小变化
-      window.addEventListener('resize', () => {
-        if (monacoEditor) {
-          monacoEditor.layout();
-        }
-      });
+        monacoEditor = monaco.editor.create(codeEditorContainer, {
+          value: getUIMessage('GENERATED_CODE_DISPLAY'),
+          language: 'python',
+          theme: initialTheme, // 根据当前主题初始化
+          readOnly: true,
+          readOnlyMessage: {
+            value: getUIMessage('READ_ONLY_EDITOR'),
+            isTrusted: true
+          },
+          automaticLayout: true,
+          fontSize: 16,
+          lineNumbers: 'on',
+          roundedSelection: false,
+          scrollBeyondLastLine: false,
+          minimap: {
+            enabled: false
+          },
+          contextmenu: false,
+          selectOnLineNumbers: false,
+          scrollbar: {
+            vertical: 'auto',
+            horizontal: 'auto'
+          }
+        });
+
+        console.log('Monaco Editor initialized successfully with theme:', initialTheme);
+
+        // 监听窗口大小变化
+        window.addEventListener('resize', () => {
+          if (monacoEditor) {
+            try {
+              monacoEditor.layout();
+            } catch (e) {
+              console.error('Monaco layout error:', e);
+            }
+          }
+        });
+
+        // 通知父页面Monaco编辑器已就绪
+        window.parent.postMessage({ type: 'monaco-ready' }, '*');
+      } catch (error) {
+        console.error('Failed to create Monaco Editor:', error);
+        // 重试一次
+        setTimeout(() => {
+          if (!monacoEditor) {
+            console.log('Retrying Monaco Editor initialization...');
+            initMonacoEditor();
+          }
+        }, 1000);
+      }
     });
   };
 
   // 添加错误处理
-  loaderScript.onerror = function () {
-    console.error('Failed to load Monaco Editor loader.js');
+  loaderScript.onerror = function (error) {
+    console.error('Failed to load Monaco Editor loader.js:', error);
+    // 重试一次
+    setTimeout(() => {
+      if (!monacoEditor && !document.querySelector('script[src*="monaco-editor/vs/loader.js"]')) {
+        console.log('Retrying Monaco Editor loader...');
+        initMonacoEditor();
+      }
+    }, 2000);
   };
 
   // 将脚本添加到DOM

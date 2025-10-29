@@ -50,8 +50,68 @@
   <!-- UI internationalization -->
   <script src="i18n/ui-messages.js"></script>
 
-  <!-- style -->
-  <link id='themeLink_2' rel="stylesheet" href="style_dark.css">
+  <!-- 动态加载主题样式 -->
+  <script>
+    // 在页面加载前检测主题并加载对应样式
+    (function() {
+      let theme = 'dark'; // 默认深色主题
+      
+      // 优先从URL参数获取主题
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlTheme = params.get('theme');
+        if (urlTheme === 'light' || urlTheme === 'dark') {
+          theme = urlTheme;
+          console.log('从URL参数获取主题:', theme);
+        }
+      } catch (e) {
+        console.warn('解析URL参数失败:', e);
+      }
+      
+      // 如果URL没有主题参数，尝试从父窗口获取
+      if (!new URLSearchParams(window.location.search).has('theme')) {
+        try {
+          if (window.parent && window.parent !== window) {
+            const rootEl = window.parent.document.documentElement;
+            if (rootEl) {
+              // 检查父页面的主题
+              if (rootEl.classList.contains('theme-light') || rootEl.getAttribute('data-theme') === 'light') {
+                theme = 'light';
+                console.log('从父页面获取主题: light');
+              } else if (rootEl.classList.contains('theme-dark') || rootEl.getAttribute('data-theme') === 'dark') {
+                theme = 'dark';
+                console.log('从父页面获取主题: dark');
+              }
+            }
+          }
+        } catch (e) {
+          // 跨域访问失败，使用默认主题
+          console.log('无法访问父页面主题，使用默认深色主题');
+        }
+      }
+      
+      // 动态创建并加载对应的样式表
+      const styleFile = theme === 'dark' ? 'style_dark.css' : 'style_light.css';
+      const link = document.createElement('link');
+      link.id = 'themeLink_2';
+      link.rel = 'stylesheet';
+      link.href = styleFile;
+      document.head.appendChild(link);
+      
+      // 同时设置body的class
+      document.addEventListener('DOMContentLoaded', function() {
+        if (theme === 'dark') {
+          document.body.classList.add('dark-theme');
+          document.body.classList.remove('light-theme');
+        } else {
+          document.body.classList.add('light-theme');
+          document.body.classList.remove('dark-theme');
+        }
+      });
+      
+      console.log('初始主题设置为:', theme);
+    })();
+  </script>
 
 </head>
 
@@ -59,20 +119,33 @@
   <!-- 接收父页面信息更改主题颜色 -->
   <script>
     window.addEventListener('message', (event) => {
+      // 只处理包含 payload 的主题切换消息
+      if (!event.data || !event.data.payload) return;
+      
       const theme = event.data.payload;
-      console.log(`收到父页面信息: ${theme}`);
-      if (theme) {
-        const linkEl = document.getElementById('themeLink_2');
-        console.log('当前主题链接:', linkEl.href);
-        const parts = linkEl.href.split('/');
-        const currentTheme = parts[parts.length - 1];
-        if (theme === 'dark' && currentTheme === 'style_light.css'){
-          linkEl.href = 'style.css';
-          console.log('收到父页面主题切换:', theme);
-        } else if (theme === 'light' && currentTheme === 'style.css'){
-          linkEl.href = 'style_light.css';
-          console.log('收到父页面主题切换:', theme);
-        }
+      
+      // 只处理有效的主题值
+      if (theme !== 'dark' && theme !== 'light') return;
+      
+      console.log(`收到父页面主题切换消息: ${theme}`);
+      
+      const linkEl = document.getElementById('themeLink_2');
+      if (!linkEl) return;
+      
+      const parts = linkEl.href.split('/');
+      const currentTheme = parts[parts.length - 1];
+      
+      // 切换样式表
+      if (theme === 'dark' && currentTheme !== 'style_dark.css') {
+        linkEl.href = 'style_dark.css';
+        document.body.classList.add('dark-theme');
+        document.body.classList.remove('light-theme');
+        console.log('✓ 已切换到深色主题');
+      } else if (theme === 'light' && currentTheme !== 'style_light.css') {
+        linkEl.href = 'style_light.css';
+        document.body.classList.add('light-theme');
+        document.body.classList.remove('dark-theme');
+        console.log('✓ 已切换到浅色主题');
       }
     });
   </script>

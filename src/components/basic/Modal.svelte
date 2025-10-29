@@ -178,6 +178,16 @@
     align-items: center;
     justify-content: center;
     z-index: 1000;
+    animation: backdropFadeIn 0.2s ease-out;
+  }
+
+  @keyframes backdropFadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   .modal-container {
@@ -190,16 +200,13 @@
     max-height: 80vh;
     overflow: hidden;
     animation: modalAppear 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    /* 移除绝对定位，使用 flexbox 居中（由 modal-backdrop 提供） */
   }
 
   @keyframes modalAppear {
     from {
       opacity: 0;
-      transform: scale(0.9) translateY(-8px);
+      transform: scale(0.95) translateY(-10px);
     }
     to {
       opacity: 1;
