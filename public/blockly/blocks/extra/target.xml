@@ -1,0 +1,4 @@
+<!-- 异常处理类别 -->
+<category name="异常" colour="210">
+    <block type="try_except_block"></block>
+</category>

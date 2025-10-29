@@ -37,6 +37,9 @@
     currentLanguage,
     blocklyActions,
   } from '../../core/stores/index.js';
+  
+  // 获取块编辑器的上下文
+  const openBlockEditor = getContext('openBlockEditor');
 
   let fileCounter = 1;
 
@@ -52,6 +55,7 @@
   let openMenus = {
     file: false,
     run: false,
+    edit: false,
     view: false,
     help: false,
   };
@@ -142,6 +146,30 @@
       ],
     },
     {
+      id: 'edit',
+      title: $t('menu.edit'),
+      items: [
+        {
+          label: $t('toolbar.newBlock'),
+          icon: Plus,
+          action: newBlock,
+          // shortcut: 'F5',
+        },
+        {
+          label: $t('toolbar.deleteBlock'),
+          icon: Plus,
+          action: deleteBlock,
+          // shortcut: 'F5',
+        },
+        {
+          label: $t('toolbar.editBlock'),
+          icon: Plus,
+          action: editBlock,
+          // shortcut: 'F5',
+        }
+      ],
+    },
+    {
       id: 'view',
       title: $t('menu.view'),
       items: [
@@ -172,6 +200,7 @@
     openMenus = {
       file: menuId === 'file' ? !openMenus.file : false,
       run: menuId === 'run' ? !openMenus.run : false,
+      edit: menuId === 'edit' ? !openMenus.edit : false,
       view: menuId === 'view' ? !openMenus.view : false,
       help: menuId === 'help' ? !openMenus.help : false,
     };
@@ -181,6 +210,7 @@
     openMenus = {
       file: false,
       run: false,
+      edit: false,
       view: false,
       help: false,
     };
@@ -720,6 +750,17 @@
       toast.success($t('toolbar.saveToMemory'));
     }
   }
+
+  async function newBlock() {
+    openBlockEditor();
+  }
+  async function editBlock() {
+    
+  }
+  async function deleteBlock() {
+    
+  }
+
 
   async function runCode() {
     if ($activeFile) {

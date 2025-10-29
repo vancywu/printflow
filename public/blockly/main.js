@@ -60,6 +60,54 @@ async function initWorkspace() {
   emptyToolbox.style.display = 'none';
   document.body.appendChild(emptyToolbox);
 
+  // 加载 extrabox.xml
+  let extraboxDom;
+  try {
+    extraboxDom = await insertXmlIntoBody('blocks/extra/extrabox.xml');
+  } catch (e) {
+    console.warn('未能加载 extrabox.xml', e);
+  }
+
+  // 加载 button.xml 并插入到 extrabox 的最后一个 category
+  if (extraboxDom) {
+    try {
+      const res = await fetch('blocks/extra/button.xml', { cache: 'no-cache' });
+      if (res.ok) {
+        const buttonXmlText = await res.text();
+        const buttonXmlDoc = new DOMParser().parseFromString(buttonXmlText, 'text/xml');
+        const buttonNode = buttonXmlDoc.documentElement;
+
+        // 找到extrabox最后一个category
+        const categories = extraboxDom.querySelectorAll('category');
+        if (categories.length > 0) {
+          categories[categories.length - 1].appendChild(buttonNode.cloneNode(true));
+        }
+      }
+    } catch (e) {
+      console.warn('未能加载 button.xml', e);
+    }
+    Array.from(extraboxDom.children).forEach(child => {
+      toolboxDom.appendChild(child.cloneNode(true));
+    });
+  }
+
+  // // 加载 category_addition.xml 并合并
+  // try {
+  //   const catgoryAdditionDom = await insertXmlIntoBody('blocks/extra/category_addition.xml');
+  //   // 插入 toolboxDom 的末尾
+  //   if (toolboxDom && catgoryAdditionDom) {
+  //     // 只插入 <button> 节点
+  //     Array.from(catgoryAdditionDom.children).forEach(child => {
+  //       if (child.tagName && child.tagName.toLowerCase() === 'button') {
+  //         toolboxDom.appendChild(child.cloneNode(true));
+  //       }
+  //     });
+  //   }
+  // } catch (e) {
+  //   console.warn('未能加载 category_addition.xml', e);
+  // }
+
+
   workspace = Blockly.inject(document.getElementById('blocklyDiv'), {
     toolbox: emptyToolbox, // 初始使用空工具箱（flyout 模式）
     media: 'media/',
@@ -143,6 +191,20 @@ async function initWorkspace() {
     updatePythonCode();
   });
 
+  // 注册自定义代码块添加按钮回调
+  workspace.registerButtonCallback('plus_button', function (button) {
+    alert('你点击了自定义块添加按钮，正在跳转到 Block Factory 页面...');
+    // window.location.href = '../blockfactory/index.html';
+  });
+
+  // 注册类别添加按钮回调
+  workspace.registerButtonCallback('category_addition_button', function (button) {
+    // 弹出窗口
+    alert('你点击了类别添加按钮！');
+    // TODO: 实现创建新类别的逻辑
+  });
+
+
   // 注入完成后，立即进行一次尺寸与布局刷新，避免初始错位
   try { Blockly.svgResize(workspace); } catch { }
 
@@ -163,11 +225,17 @@ async function initWorkspace() {
   initPythonGenerator();
   // 初次生成代码
   setTimeout(() => updatePythonCode(), 100);
+
 }
 
 // 接收父页面的指令
 window.addEventListener('message', (event) => {
   const { type, data } = event.data || {};
+
+  // 监听获取自定义块文件列表请求
+  if (type === 'get_blocksList') {
+    console.log('收到获取自定义块文件列表请求');
+  }
 
   // 加载blocks数据
   if (type === 'load-blocks' && workspace && data?.blocks) {

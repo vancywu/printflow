@@ -40,7 +40,8 @@
   <script src="blocks/3DPrint/motion_logic_control_blocks.js"></script>
   <script src="blocks/3DPrint/print_flow_blocks_section.js"></script>
   <script src="blocks/3DPrint/printerAxis_blocks.js"></script>
-
+  <!-- 自定义模块 -->
+  <script src="blocks/extra/importExtraBlocks.js"></script>
   <!-- main -->
   <script src="main.js"></script>
 
@@ -50,11 +51,33 @@
   <script src="i18n/ui-messages.js"></script>
 
   <!-- style -->
-  <link rel="stylesheet" href="style.css">
+  <link id='themeLink_2' rel="stylesheet" href="style_dark.css">
 
 </head>
 
 <body>
+  <!-- 接收父页面信息更改主题颜色 -->
+  <script>
+    window.addEventListener('message', (event) => {
+      const theme = event.data.payload;
+      console.log(`收到父页面信息: ${theme}`);
+      if (theme) {
+        const linkEl = document.getElementById('themeLink_2');
+        console.log('当前主题链接:', linkEl.href);
+        const parts = linkEl.href.split('/');
+        const currentTheme = parts[parts.length - 1];
+        if (theme === 'dark' && currentTheme === 'style_light.css'){
+          linkEl.href = 'style.css';
+          console.log('收到父页面主题切换:', theme);
+        } else if (theme === 'light' && currentTheme === 'style.css'){
+          linkEl.href = 'style_light.css';
+          console.log('收到父页面主题切换:', theme);
+        }
+      }
+    });
+  </script>
+
+
   <!-- 浮动切换按钮 -->
   <button id="floatingToggle" class="floating-toggle">
     <span id="toggleIcon">&lt;/&gt;</span>

@@ -1,0 +1,10 @@
+<!-- 扩展类别1的定义 -->
+<xml id="toolbox" style="display: none">
+  <!-- 扩展类别1 -->
+  <category name="扩展类别1" colour="200">
+    <block type="print_message"></block>
+    <block type="import"></block>
+  </category>
+  <sep></sep>
+  <button text="＋" callbackKey="category_addition_button"></button>
+</xml>

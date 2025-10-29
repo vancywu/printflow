@@ -32,6 +32,8 @@
 
   // 获取设置相关的上下文
   const openSettings = getContext('openSettings');
+  // 获取块编辑器的上下文
+  const openBlockEditor = getContext('openBlockEditor');
 
   // 图标映射
   const iconMap = {
@@ -76,10 +78,15 @@
     return getPanelTitleById($activeSidebarPanel);
   })();
 
-  function selectPanel(panelId) {
+  export function selectPanel(panelId) {
     // 如果是设置面板，在编辑区打开设置页面
     if (panelId === 'settings') {
+      console.log('打开设置面板');
       openSettings();
+      return;
+    } else if (panelId === 'blockedit') {
+      console.log('打开块编辑面板');
+      openBlockEditor();
       return;
     }
 

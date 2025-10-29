@@ -39,6 +39,7 @@ export const zhCN = {
     tools: '工具',
     help: '帮助',
     settings: '设置',
+    blockEditor: '块编辑器',
   },
 
   // 文件操作
@@ -606,6 +607,9 @@ export const zhCN = {
     saveAsPythonSuccess: 'Python代码导出成功',
     importTemplate: '导入工作区Json文件',
     modifyParams : '参数自定义',
+    newBlock: '新建代码块',
+    editBlock: '编辑代码块',
+    deleteBlock: '删除代码块',
   },
 
   // 状态栏

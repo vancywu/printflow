@@ -22,6 +22,9 @@
   // 设置面板显示状态
   let showSettingsPanel = false;
 
+  // 块编辑面板显示状态
+  let showBlockEditPanel = false;
+
   // 加载状态管理
   let isLoading = false;
   $: loadingText = $t('editor.loading');
@@ -99,6 +102,21 @@
         return;
       } else {
         showSettingsPanel = false;
+        // 块编辑面板特殊处理
+        if (file.type === 'blockedit') {
+          showBlockEditPanel = true;
+          currentFileId = file.id;
+          currentLanguageLocal = language;
+          const editorInfo = await editorManager.getOrCreateEditor(
+            file,
+            language,
+            editorContainer,
+          );
+          editorManager.switchToEditor(file, language);
+          return;
+        } else {
+          showBlockEditPanel = false;
+        }
       }
 
       // 由语言直接推导本次期望的编辑器类型（不受偏好/扩展名影响）
@@ -275,6 +293,7 @@
 
   // 文件操作函数
   async function closeFile(file) {
+    console.log('请求关闭文件:', file);
     if (!file) return;
 
     // 检查文件是否有未保存的更改
@@ -291,10 +310,12 @@
       editorManager.EDITOR_TYPES.CODE,
       editorManager.EDITOR_TYPES.BLOCKLY,
       editorManager.EDITOR_TYPES.SETTINGS,
+      editorManager.EDITOR_TYPES.BLOCKEDIT,
     ];
 
     editorTypes.forEach(type => {
       const editorKey = `${file.id}_${type}`;
+      console.log('检查并销毁编辑器:', editorKey);
       if (editorManager.editors.has(editorKey)) {
         editorManager.destroyEditor(file, type);
       }
