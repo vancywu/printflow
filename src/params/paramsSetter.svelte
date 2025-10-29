@@ -975,24 +975,46 @@
                     <button class="btn-add" on:click={() => addNewCard('motor')}>+</button>
                 </div>
                 <div class="card-list">
-                    <!-- 修改电机卡片列表项 -->
+                    <!-- 电机卡片列表项 -->
                     {#each Object.keys(motorCards) as cardId}
                         <div
                                 class="card-item {selectedCardType === 'motor' && selectedCardId === cardId ? 'selected' : ''}"
                                 on:click={() => handleCardSelect('motor', cardId)}
+                                on:keydown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                        handleCardSelect('motor', cardId);
+                                    }
+                                }}
+                                role="button"
+                                tabindex="0"
                         >
                             <input
                                     type="checkbox"
                                     checked={motorCardEnabled[cardId]}
                                     on:change={() => toggleMotorCardEnabled(cardId)}
                             />
-                            <span class="card-name" on:dblclick={() => {
-                                const newName = prompt('请输入新的卡片名称:', cardId);
-                                if (newName !== null) {
-                                    renameCard('motor', cardId, newName);
-                                }
-                            }}>{cardId}</span>
-                            <button class="btn-delete" on:click|stopPropagation={() => deleteCard('motor', cardId)}>×</button>
+                            <span
+                                    class="card-name"
+                                    on:dblclick={() => {
+                                    const newName = prompt('请输入新的卡片名称:', cardId);
+                                    if (newName !== null) {
+                                        renameCard('motor', cardId, newName);
+                                    }
+                                }}
+                                    role="button"
+                                    tabindex="0"
+                                    on:keydown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        const newName = prompt('请输入新的卡片名称:', cardId);
+                                        if (newName !== null) {
+                                            renameCard('motor', cardId, newName);
+                                        }
+                                    }
+                                }}
+                            >
+                                {cardId}
+                            </span>
+                            <button class="btn-delete" on:click|stopPropagation={() => deleteCard('motor', cardId)} aria-label="删除电机卡片">×</button>
                         </div>
                     {/each}
                 </div>
@@ -1004,24 +1026,46 @@
                     <button class="btn-add" on:click={() => addNewCard('laser')}>+</button>
                 </div>
                 <div class="card-list">
-                    <!-- 修改激光卡片列表项 -->
+                    <!-- 激光卡片列表项 -->
                     {#each Object.keys(laserCards) as cardId}
                         <div
                                 class="card-item {selectedCardType === 'laser' && selectedCardId === cardId ? 'selected' : ''}"
                                 on:click={() => handleCardSelect('laser', cardId)}
+                                on:keydown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                        handleCardSelect('laser', cardId);
+                                    }
+                                }}
+                                role="button"
+                                tabindex="0"
                         >
                             <input
                                     type="checkbox"
                                     checked={laserCardEnabled[cardId]}
                                     on:change={() => toggleLaserCardEnabled(cardId)}
                             />
-                            <span class="card-name" on:dblclick={() => {
-                                const newName = prompt('请输入新的卡片名称:', cardId);
-                                if (newName !== null) {
-                                    renameCard('laser', cardId, newName);
-                                }
-                            }}>{cardId}</span>
-                            <button class="btn-delete" on:click|stopPropagation={() => deleteCard('laser', cardId)}>×</button>
+                            <span
+                                    class="card-name"
+                                    on:dblclick={() => {
+                                    const newName = prompt('请输入新的卡片名称:', cardId);
+                                    if (newName !== null) {
+                                        renameCard('laser', cardId, newName);
+                                    }
+                                }}
+                                    role="button"
+                                    tabindex="0"
+                                    on:keydown={(e) => {
+                                    if (e.key === 'Enter') {
+                                        const newName = prompt('请输入新的卡片名称:', cardId);
+                                        if (newName !== null) {
+                                            renameCard('laser', cardId, newName);
+                                        }
+                                    }
+                                }}
+                            >
+                                {cardId}
+                            </span>
+                            <button class="btn-delete" on:click|stopPropagation={() => deleteCard('laser', cardId)} aria-label="删除激光卡片">×</button>
                         </div>
                     {/each}
 
@@ -1035,6 +1079,13 @@
                     <div
                             class="card-item {selectedCardType === 'printer' ? 'selected' : ''}"
                             on:click={() => handleCardSelect('printer')}
+                            on:keydown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    handleCardSelect('printer');
+                                }
+                            }}
+                            role="button"
+                            tabindex="0"
                     >
                         <input
                                 type="checkbox"
@@ -1086,163 +1137,198 @@
                         {#each motorCardSettings.axes as axis, i}
                             <div class="axis-section">
                                 <div class="axis-header">
-                                    <h5 on:dblclick={() => {
-                                        const newName = prompt('请输入新的轴名称:', axis.name);
-                                        if (newName !== null) {
-                                            renameMotorAxis(i, newName);
-                                        }
-                                    }}>轴 {i + 1}: {axis.name}</h5>
-                                    <button class="btn-delete" on:click|stopPropagation={() => removeMotorAxis(i)}>×</button>
+                                    <h5>轴 {i + 1}:
+                                        <span on:dblclick={() => {
+                                            const newName = prompt('请输入新的轴名称:', axis.name);
+                                            if (newName !== null) {
+                                                renameMotorAxis(i, newName);
+                                            }
+                                        }}
+                                            role="button"
+                                            tabindex="0"
+                                            on:keydown={(e) => {
+                                            if (e.key === 'Enter') {
+                                                const newName = prompt('请输入新的轴名称:', axis.name);
+                                                if (newName !== null) {
+                                                    renameMotorAxis(i, newName);
+                                                }
+                                            }
+                                        }}
+                                        >
+                                            {axis.name}
+                                        </span>
+                                    </h5>
+                                    <button class="btn-delete" on:click|stopPropagation={() => removeMotorAxis(i)} aria-label="删除轴">×</button>
                                 </div>
+
                                 <div class="form-grid">
                                     <div class="form-group">
-                                        <label>轴类型:</label>
+                                        <label for="axisType-{i}">轴类型:</label>
                                         <input
                                                 type="number"
+                                                id="axisType-{i}"
                                                 bind:value={axis.axisType}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'axisType', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>编号:</label>
+                                        <label for="no-{i}">编号:</label>
                                         <input
                                                 type="number"
+                                                id="no-{i}"
                                                 bind:value={axis.no}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'no', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>工作类型:</label>
+                                        <label for="workType-{i}">工作类型:</label>
                                         <input
                                                 type="number"
+                                                id="workType-{i}"
                                                 bind:value={axis.workType}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'workType', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>加速度类型:</label>
+                                        <label for="accType-{i}">加速度类型:</label>
                                         <input
                                                 type="number"
+                                                id="accType-{i}"
                                                 bind:value={axis.accType}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'accType', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>原点:</label>
+                                        <label for="origin-{i}">原点:</label>
                                         <input
                                                 type="number"
+                                                id="origin-{i}"
                                                 bind:value={axis.origin}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'origin', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>限位:</label>
+                                        <label for="limit-{i}">限位:</label>
                                         <input
                                                 type="number"
+                                                id="limit-{i}"
                                                 bind:value={axis.limit}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'limit', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>方向:</label>
+                                        <label for="direction-{i}">方向:</label>
                                         <input
                                                 type="number"
+                                                id="direction-{i}"
                                                 bind:value={axis.direction}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'direction', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>启用:</label>
+                                        <label for="enable-{i}">启用:</label>
                                         <input
                                                 type="number"
+                                                id="enable-{i}"
                                                 bind:value={axis.enable}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'enable', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>行程:</label>
+                                        <label for="travel-{i}">行程:</label>
                                         <input
                                                 type="number"
+                                                id="travel-{i}"
                                                 bind:value={axis.travel}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'travel', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>行程速度:</label>
+                                        <label for="travelV1-{i}">行程速度:</label>
                                         <input
                                                 type="number"
+                                                id="travelV1-{i}"
                                                 bind:value={axis.travelV1}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'travelV1', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>行程比例:</label>
+                                        <label for="travelKp-{i}">行程比例:</label>
                                         <input
                                                 type="number"
+                                                id="travelKp-{i}"
                                                 bind:value={axis.travelKp}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'travelKp', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>加速度:</label>
+                                        <label for="vacc-{i}">加速度:</label>
                                         <input
                                                 type="number"
+                                                id="vacc-{i}"
                                                 bind:value={axis.vacc}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'vacc', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>减速度:</label>
+                                        <label for="vdec-{i}">减速度:</label>
                                         <input
                                                 type="number"
+                                                id="vdec-{i}"
                                                 bind:value={axis.vdec}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'vdec', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>初速度:</label>
+                                        <label for="v0-{i}">初速度:</label>
                                         <input
                                                 type="number"
+                                                id="v0-{i}"
                                                 bind:value={axis.v0}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'v0', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>焦点位置:</label>
+                                        <label for="focusPos-{i}">焦点位置:</label>
                                         <input
                                                 type="number"
+                                                id="focusPos-{i}"
                                                 bind:value={axis.focusPos}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'focusPos', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>方向:</label>
+                                        <label for="orientation-{i}">方向:</label>
                                         <input
                                                 type="number"
+                                                id="orientation-{i}"
                                                 bind:value={axis.orientation}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'orientation', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>上限报警:</label>
+                                        <label for="alertHigher-{i}">上限报警:</label>
                                         <input
                                                 type="number"
+                                                id="alertHigher-{i}"
                                                 bind:value={axis.alertHigher}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'alertHigher', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>下限报警:</label>
+                                        <label for="alertLower-{i}">下限报警:</label>
                                         <input
                                                 type="number"
+                                                id="alertLower-{i}"
                                                 bind:value={axis.alertLower}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'alertLower', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>报警启用:</label>
+                                        <label for="alertEnable-{i}">报警启用:</label>
                                         <input
                                                 type="number"
+                                                id="alertEnable-{i}"
                                                 bind:value={axis.alertEnable}
                                                 on:input={(e) => handleMotorAxisParamChange(i, 'alertEnable', e.target.value)}
                                         />
@@ -1264,99 +1350,111 @@
                         <h4>激光参数</h4>
                         <div class="form-grid">
                             <div class="form-group">
-                                <label>比例X:</label>
+                                <label for="ratioX">比例X:</label>
                                 <input
                                         type="number"
+                                        id="ratioX"
                                         step="0.1"
                                         bind:value={laserCardSettings.param.ratioX}
                                         on:input={(e) => handleLaserParamChange('ratioX', e.target.value)}
                                 />
                             </div>
                             <div class="form-group">
-                                <label>比例Y:</label>
+                                <label for="ratioY">比例Y:</label>
                                 <input
                                         type="number"
+                                        id="ratioY"
                                         step="0.1"
                                         bind:value={laserCardSettings.param.ratioY}
                                         on:input={(e) => handleLaserParamChange('ratioY', e.target.value)}
                                 />
                             </div>
                             <div class="form-group">
-                                <label>激光类型:</label>
+                                <label for="laserType">激光类型:</label>
                                 <input
                                         type="number"
+                                        id="laserType"
                                         bind:value={laserCardSettings.param.laserType}
                                         on:input={(e) => handleLaserParamChange('laserType', e.target.value)}
                                 />
                             </div>
                             <div class="form-group">
-                                <label>方向:</label>
+                                <label for="orientation">方向:</label>
                                 <input
                                         type="number"
+                                        id="orientation"
                                         bind:value={laserCardSettings.param.orientation}
                                         on:input={(e) => handleLaserParamChange('orientation', e.target.value)}
                                 />
                             </div>
                             <div class="form-group">
-                                <label>偏移X:</label>
+                                <label for="offsetX">偏移X:</label>
                                 <input
                                         type="number"
+                                        id="offsetX"
                                         bind:value={laserCardSettings.param.offsetX}
                                         on:input={(e) => handleLaserParamChange('offsetX', e.target.value)}
                                 />
                             </div>
                             <div class="form-group">
-                                <label>偏移Y:</label>
+                                <label for="offsetY">偏移Y:</label>
                                 <input
                                         type="number"
+                                        id="offsetY"
                                         bind:value={laserCardSettings.param.offsetY}
                                         on:input={(e) => handleLaserParamChange('offsetY', e.target.value)}
                                 />
                             </div>
                             <div class="form-group">
-                                <label>旋转:</label>
+                                <label for="rotation">旋转:</label>
                                 <input
                                         type="number"
+                                        id="rotation"
                                         bind:value={laserCardSettings.param.rotation}
                                         on:input={(e) => handleLaserParamChange('rotation', e.target.value)}
                                 />
                             </div>
                             <div class="form-group">
-                                <label>旋转增量:</label>
+                                <label for="rotationDelta">旋转增量:</label>
                                 <input
                                         type="number"
+                                        id="rotationDelta"
                                         bind:value={laserCardSettings.param.rotationDelta}
                                         on:input={(e) => handleLaserParamChange('rotationDelta', e.target.value)}
                                 />
                             </div>
                             <div class="form-group">
-                                <label>校准:</label>
+                                <label for="calibration">校准:</label>
                                 <input
                                         type="number"
+                                        id="calibration"
                                         bind:value={laserCardSettings.param.calibration}
                                         on:input={(e) => handleLaserParamChange('calibration', e.target.value)}
                                 />
                             </div>
                             <div class="form-group">
-                                <label>实际功率:</label>
+                                <label for="realPower">实际功率:</label>
                                 <input
                                         type="number"
+                                        id="realPower"
                                         bind:value={laserCardSettings.param.realPower}
                                         on:input={(e) => handleLaserParamChange('realPower', e.target.value)}
                                 />
                             </div>
                             <div class="form-group">
-                                <label>百分比U:</label>
+                                <label for="percentU">百分比U:</label>
                                 <input
                                         type="number"
+                                        id="percentU"
                                         bind:value={laserCardSettings.param.percentU}
                                         on:input={(e) => handleLaserParamChange('percentU', e.target.value)}
                                 />
                             </div>
                             <div class="form-group">
-                                <label>端口:</label>
+                                <label for="port">端口:</label>
                                 <input
                                         type="number"
+                                        id="port"
                                         bind:value={laserCardSettings.param.port}
                                         on:input={(e) => handleLaserParamChange('port', e.target.value)}
                                 />
@@ -1368,25 +1466,28 @@
                     <div class="section">
                         <h4>校准参数</h4>
                         <div class="form-group">
-                            <label>位置X:</label>
+                            <label for="posX">位置X:</label>
                             <input
                                     type="number"
+                                    id="posX"
                                     bind:value={laserCardSettings.correct.posX}
                                     on:input={(e) => handleLaserParamChange('posX', e.target.value)}
                             />
                         </div>
                         <div class="form-group">
-                            <label>位置Y:</label>
+                            <label for="posY">位置Y:</label>
                             <input
                                     type="number"
+                                    id="posY"
                                     bind:value={laserCardSettings.correct.posY}
                                     on:input={(e) => handleLaserParamChange('posY', e.target.value)}
                             />
                         </div>
                         <div class="form-group">
-                            <label>时间长度:</label>
+                            <label for="timeLength">时间长度:</label>
                             <input
                                     type="number"
+                                    id="timeLength"
                                     step="0.01"
                                     bind:value={laserCardSettings.correct.timeLength}
                                     on:input={(e) => handleLaserParamChange('timeLength', e.target.value)}
@@ -1401,24 +1502,26 @@
                             {#each laserCardSettings.correct.steps as step, i}
                                 <div class="step-row">
                                     <div class="form-group">
-                                        <label>比例:</label>
+                                        <label for="ratio-{i}">比例:</label>
                                         <input
                                                 type="number"
+                                                id="ratio-{i}"
                                                 step="0.1"
                                                 bind:value={step.ratio}
                                                 on:input={(e) => handleLaserCorrectStepChange(i, 'ratio', e.target.value)}
                                         />
                                     </div>
                                     <div class="form-group">
-                                        <label>实际功率:</label>
+                                        <label for="realPower-{i}">实际功率:</label>
                                         <input
                                                 type="number"
+                                                id="realPower-{i}"
                                                 step="0.1"
                                                 bind:value={step.realPower}
                                                 on:input={(e) => handleLaserCorrectStepChange(i, 'realPower', e.target.value)}
                                         />
                                     </div>
-                                    <button class="btn-delete-step" on:click|stopPropagation={() => removeLaserCorrectStep(i)}>×</button>
+                                    <button class="btn-delete-step" on:click|stopPropagation={() => removeLaserCorrectStep(i)} aria-label="删除校准步骤">×</button>
                                 </div>
                             {/each}
                         </div>
@@ -1436,17 +1539,19 @@
                             <div class="worktype-section">
                                 <h5>{workType.label} (ID: {workType.id})</h5>
                                 <div class="form-group">
-                                    <label>名称:</label>
+                                    <label for="workTypeName-{i}">名称:</label>
                                     <input
                                             type="text"
+                                            id="workTypeName-{i}"
                                             bind:value={workType.name}
                                             on:input={(e) => handlePrinterParamChange('workType', i, 'name', e.target.value)}
                                     />
                                 </div>
                                 <div class="form-group">
-                                    <label>标签:</label>
+                                    <label for="workTypeLabel-{i}">标签:</label>
                                     <input
                                             type="text"
+                                            id="workTypeLabel-{i}"
                                             bind:value={workType.label}
                                             on:input={(e) => handlePrinterParamChange('workType', i, 'label', e.target.value)}
                                     />
@@ -1462,17 +1567,19 @@
                             <div class="movetype-section">
                                 <h5>{moveType.label} (ID: {moveType.id})</h5>
                                 <div class="form-group">
-                                    <label>名称:</label>
+                                    <label for="moveTypeName-{i}">名称:</label>
                                     <input
                                             type="text"
+                                            id="moveTypeName-{i}"
                                             bind:value={moveType.name}
                                             on:input={(e) => handlePrinterParamChange('moveType', i, 'name', e.target.value)}
                                     />
                                 </div>
                                 <div class="form-group">
-                                    <label>标签:</label>
+                                    <label for="moveTypeLabel-{i}">标签:</label>
                                     <input
                                             type="text"
+                                            id="moveTypeLabel-{i}"
                                             bind:value={moveType.label}
                                             on:input={(e) => handlePrinterParamChange('moveType', i, 'label', e.target.value)}
                                     />
@@ -1488,20 +1595,22 @@
                             <div class="io-module-section">
                                 <h5>{ioModule.type} 模块</h5>
                                 <div class="form-group">
-                                    <label>工厂ID:</label>
+                                    <label for="factoryId-{i}">工厂ID:</label>
                                     <input
                                             type="text"
+                                            id="factoryId-{i}"
                                             bind:value={ioModule.factory.id}
                                             disabled
                                     />
                                 </div>
                                 {#each ioModule.factory.params as param, j}
                                     <div class="form-group">
-                                        <label>{param.name}:</label>
+                                        <label for="param-{i}-{j}">{param.name}:</label>
                                         <input
                                                 type="text"
+                                                id="param-{i}-{j}"
                                                 bind:value={param.value}
-                                                on:input={(e) => handlePrinterParamChange('ioModule', i, 'param', j, e.target.value)}
+                                                on:input={(e) => handlePrinterParamChange('ioModule', [i, j], 'value', e.target.value)}
                                         />
                                     </div>
                                 {/each}
