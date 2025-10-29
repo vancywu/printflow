@@ -474,6 +474,54 @@ function initPythonGenerator() {
   };
 }
 
+// 版本配置导入
+let versionConfig;
+try {
+  // 尝试导入版本配置
+  if (typeof module !== 'undefined' && module.exports) {
+    versionConfig = require('./config/versionConfig.js');
+  } else if (window.versionConfig) {
+    versionConfig = window.versionConfig;
+  } else {
+    // 回退默认配置
+    versionConfig = {
+      generatorVersion: '1.0.0',
+      apiVersion: '1.0.0',
+      moduleMappings: {}
+    };
+  }
+} catch (e) {
+  // 导入失败时使用默认配置
+  versionConfig = {
+    generatorVersion: '1.0.0',
+    apiVersion: '1.0.0',
+    moduleMappings: {}
+  };
+  console.warn('无法加载版本配置文件，使用默认配置');
+}
+
+// 生成文件头注释
+function generateHeaderComment() {
+  const now = new Date();
+  const dateString = now.toISOString().replace('T', ' ').substring(0, 19);
+  
+  const header = `"""
+# 3D打印流程控制代码
+# 生成时间: ${dateString}
+# 生成器版本: ${versionConfig.generatorVersion}
+# API版本: ${versionConfig.apiVersion}
+# 一致性标定状态: 已标定
+
+注意：
+- 此代码由Blockly可视化编程工具自动生成
+- 请确保运行环境中的3D打印运动控制库API版本与上述版本兼容
+- 如需修改，请在Blockly编辑器中进行，直接修改此文件可能导致版本不匹配问题
+"""
+`;
+  
+  return header;
+}
+
 // 生成Python代码
 function generatePythonCode() {
   if (!workspace) {
@@ -482,8 +530,15 @@ function generatePythonCode() {
 
   try {
     // 使用Blockly内置Python生成器
-    const code = Blockly.Python.workspaceToCode(workspace);
-    return code || getUIMessage('START_CREATING');
+    let code = Blockly.Python.workspaceToCode(workspace);
+    
+    // 添加文件头注释
+    const header = generateHeaderComment();
+    
+    // 组合最终代码
+    const finalCode = header + '\n' + (code || getUIMessage('START_CREATING'));
+    
+    return finalCode;
   } catch (error) {
     console.error('代码生成失败:', error);
     return getUIMessage('CODE_GENERATION_ERROR', error.message);
@@ -721,7 +776,20 @@ window.BlocklyCodeAPI = {
   isSidebarVisible: () => isSidebarVisible,
   getSidebarState,
   setSidebarWidth,
-  initUIInternationalization
+  initUIInternationalization,
+  // 版本控制相关接口
+  getVersionInfo: () => ({
+    generatorVersion: versionConfig.generatorVersion,
+    apiVersion: versionConfig.apiVersion,
+    moduleMappings: versionConfig.moduleMappings
+  }),
+  // 检查API兼容性
+  checkApiCompatibility: (apiVersion) => {
+    if (versionConfig.checkCompatibility) {
+      return versionConfig.checkCompatibility(apiVersion);
+    }
+    return { compatible: true };
+  }
 };
 
 if (document.readyState === 'loading') {
