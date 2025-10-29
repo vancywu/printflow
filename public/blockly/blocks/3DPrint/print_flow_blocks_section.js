@@ -604,6 +604,8 @@ if (powderBed.m_axis is None):
   code += `log = P3dDevRTDS.Log('python', 'printFlow')
 log.info('enter printFlow Test')
 log.info('printFlow start')
+
+
 `;
 
   // 定义打印流类和创建实例
@@ -623,7 +625,7 @@ log.info('printFlow start')
   // 获取用户自定义代码
   var onMarkStartBody = Blockly.Python.statementToCode(block, 'ON_MARK_START_BODY');
   if (onMarkStartBody) {
-    code += onMarkStartBody.split('\n').map(line => '        ' + line).join('\n') + '\n\n';
+    code += onMarkStartBody.split('\n').map(line => '    ' + line).join('\n') + '\n\n';
   } else {
     code += `        pass
 
@@ -637,7 +639,7 @@ log.info('printFlow start')
   // 获取用户自定义代码
   var onMarkStopBody = Blockly.Python.statementToCode(block, 'ON_MARK_STOP_BODY');
   if (onMarkStopBody) {
-    code += onMarkStopBody.split('\n').map(line => '        ' + line).join('\n') + '\n\n';
+    code += onMarkStopBody.split('\n').map(line => '    ' + line).join('\n') + '\n\n';
   } else {
     code += `        pass
 
@@ -651,7 +653,7 @@ log.info('printFlow start')
   // 获取用户自定义代码
   var onLayerStartBody = Blockly.Python.statementToCode(block, 'ON_LAYER_START_BODY');
   if (onLayerStartBody) {
-    code += onLayerStartBody.split('\n').map(line => '        ' + line).join('\n') + '\n\n';
+    code += onLayerStartBody.split('\n').map(line => '    ' + line).join('\n') + '\n\n';
   } else {
     code += `        pass
 
@@ -665,7 +667,7 @@ log.info('printFlow start')
   // 获取用户自定义代码
   var onLayerScanningBody = Blockly.Python.statementToCode(block, 'ON_LAYER_SCANNING_BODY');
   if (onLayerScanningBody) {
-    code += onLayerScanningBody.split('\n').map(line => '        ' + line).join('\n') + '\n\n';
+    code += onLayerScanningBody.split('\n').map(line => '    ' + line).join('\n') + '\n\n';
   } else {
     code += `        pass
 
@@ -679,7 +681,7 @@ log.info('printFlow start')
   // 获取用户自定义代码
   var onLayerFinishBody = Blockly.Python.statementToCode(block, 'ON_LAYER_FINISH_BODY');
   if (onLayerFinishBody) {
-    code += onLayerFinishBody.split('\n').map(line => '        ' + line).join('\n') + '\n\n';
+    code += onLayerFinishBody.split('\n').map(line => '    ' + line).join('\n') + '\n\n';
   } else {
     code += `        pass
 

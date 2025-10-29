@@ -308,20 +308,17 @@ Blockly.Blocks['isReachedPosition_define'] = {
  */
 //运动逻辑控制块 - onMarkStart
 Blockly.Python.forBlock['onMarkStart0'] = function (block) {
-  var code = `
-#打印启动
+  var code = `#打印启动
 self.log.info("onMarkStart enter------------")
 
 self.first_layer= True 
 self.scanning_t = None
-self.log.info("[0] self.first_layer: %s, scanning_t: %s" % (self.first_layer, self.scanning_t))
-`
+self.log.info("[0] self.first_layer: %s, scanning_t: %s" % (self.first_layer, self.scanning_t))`
   return wrapWithComments(code, 'onMarkStart0');
 };
 
 Blockly.Python.forBlock['onMarkStart1'] = function (block) {
-  var code = `
-#1)铺粉车回到原点
+  var code = `#1)铺粉车回到原点
 oldPos = recoater.m_axis.getPosition() #起始位置
 recoater.m_axis.moveOrigin(recoater.m_speed1)
 self.log.info("[1] recoater moving enter: start=%f, final=Origin, speed1=%f" % (oldPos, recoater.m_speed1))
@@ -337,14 +334,12 @@ while True:
     time.sleep(0.1)
 
 self.log.info("[1] recoater moving leave")
-self.log.info("-"*40)
-`
+self.log.info("-"*40)`
   return wrapWithComments(code, 'onMarkStart1');
 };
 
 Blockly.Python.forBlock['onMarkStart2'] = function (block) {
-  var code = `
-#2)粉料缸上粉,按上粉距离向上运动
+  var code = `#2)粉料缸上粉,按上粉距离向上运动
 oldPos = powderBed.m_axis.getPosition() #起始位置
 powderBed.m_axis.moveUp(powderBed.m_speed, powderBed.m_powderDistance)
 self.log.info("[2] powderbed moving enter: start=%f, final=%f, travel=%f" % (oldPos, oldPos + powderBed.m_powderDistance, powderBed.m_powderDistance))
@@ -367,14 +362,12 @@ while True:
     time.sleep(0.1)
 
 self.log.info("[2] powderbed moving leave")
-self.log.info("-"*40)
-`
+self.log.info("-"*40)`
   return wrapWithComments(code, 'onMarkStart2');
 };
 
 Blockly.Python.forBlock['onMarkStart3'] = function (block) {
-  var code = `
-#3)铺粉车铺粉1:从原点向远端运动,根据行程1移动到指定位置,即中间位置。
+  var code = `#3)铺粉车铺粉1:从原点向远端运动,根据行程1移动到指定位置,即中间位置。
 oldPos = recoater.m_axis.getPosition() #起始位置
 recoater.m_axis.moveFar(recoater.m_speed1, recoater.m_travel1)
 self.log.info("[3] recoater moving enter: start=%f, final=%f, travel=%f" % (oldPos, oldPos + recoater.m_travel1, recoater.m_travel1))
@@ -396,34 +389,28 @@ while True:
 
     time.sleep(0.1)
     
-self.log.info("[3] recoater moving leave")
-`
+self.log.info("[3] recoater moving leave")`
   return wrapWithComments(code, 'onMarkStart3');
 };
 
 Blockly.Python.forBlock['onMarkStart4'] = function (block) {
-  var code = `
-self.log.info("onMarkStart leave------------")
-return True
-`
+  var code = `self.log.info("onMarkStart leave------------")
+return True`
   return wrapWithComments(code, 'onMarkStart4');
 };
 
 //python代码生成逻辑
 //运动逻辑控制块 - onLayerStart
 Blockly.Python.forBlock['onLayerStart0'] = function (block) {
-  var code = `
-#层扫描开始
+  var code = `#层扫描开始
 self.log.info("onLayerStart enter------------")
 
-self.log.info("[0] self.first_layer: %s, scanning_t: %s" % (self.first_layer, self.scanning_t))
-`
+self.log.info("[0] self.first_layer: %s, scanning_t: %s" % (self.first_layer, self.scanning_t))`
   return wrapWithComments(code, 'onLayerStart0');
 };
 
 Blockly.Python.forBlock['onLayerStart1'] = function (block) {
-  var code = `
-#1)成型缸下降,向下移动指定[层厚距离],首次不下降。
+  var code = `#1)成型缸下降,向下移动指定[层厚距离],首次不下降。
 if not self.first_layer :
     self.first_layer = False    #是否首次
     self.log.info("[1] self.first_layer: %s" % (self.first_layer))
@@ -451,14 +438,12 @@ if not self.first_layer :
 
     self.log.info("[1] buildPlat moving leave")
 
-self.log.info("-" * 40)
-`
+self.log.info("-" * 40)`
   return wrapWithComments(code, 'onLayerStart1');
 };
 
 Blockly.Python.forBlock['onLayerStart2'] = function (block) {
-  var code = `
-#2)铺粉车铺粉2,从中间位置移动到远端。
+  var code = `#2)铺粉车铺粉2,从中间位置移动到远端。
 travel2 = recoater.m_travel - recoater.m_travel1 #[总行程 - 前半程]
 if travel2 > 0 :
     oldPos = recoater.m_axis.getPosition() #起始位置
@@ -483,14 +468,12 @@ if travel2 > 0 :
         time.sleep(0.1)
 
 self.log.info("[2] recoater moving leave")
-self.log.info("-" * 40)
-`
+self.log.info("-" * 40)`
   return wrapWithComments(code, 'onLayerStart2');
 };
 
 Blockly.Python.forBlock['onLayerStart3'] = function (block) {
-  var code = `
-#3)成型缸下降避让铺粉车,下降一个固定距离,设为10mm
+  var code = `#3)成型缸下降避让铺粉车,下降一个固定距离,设为10mm
 #是否避让可配置,如果不避让则不下降。
 avoidance = 10 #成型缸避让距离
 oldPos = buildPlat.m_axis.getPosition() #起始位置
@@ -515,14 +498,12 @@ while True:
     time.sleep(0.1)
 
 self.log.info("[3] buildPlat moving leave")
-self.log.info("-" * 40)
-`
+self.log.info("-" * 40)`
   return wrapWithComments(code, 'onLayerStart3');
 };
 
 Blockly.Python.forBlock['onLayerStart4'] = function (block) {
-  var code = `
-#4)铺粉车回程2,从远端移动到中间
+  var code = `#4)铺粉车回程2,从远端移动到中间
 if travel2 > 0 :
     oldPos = recoater.m_axis.getPosition() #起始位置
     recoater.m_axis.moveOrigin(recoater.m_speed2, travel2)
@@ -547,14 +528,12 @@ if travel2 > 0 :
 
     self.log.info("[4] recoater moving leave")
 
-self.log.info("-" * 40)
-`
+self.log.info("-" * 40)`
   return wrapWithComments(code, 'onLayerStart4');
 };
 
 Blockly.Python.forBlock['onLayerStart5'] = function (block) {
-  var code = `
-#5)成型缸归位,上升到避让前位置
+  var code = `#5)成型缸归位,上升到避让前位置
 oldPos = buildPlat.m_axis.getPosition() #起始位置
 buildPlat.m_axis.moveUp(buildPlat.m_speed, avoidance)
 self.log.info("[5] buildPlat moving enter: start=%f, final=%f, travel=%f" % (oldPos, oldPos + avoidance, avoidance))
@@ -577,14 +556,12 @@ while True:
     time.sleep(0.1)
 
 self.log.info("[5] buildPlat moving leave")
-self.log.info("-" * 40)
-`
+self.log.info("-" * 40)`
   return wrapWithComments(code, 'onLayerStart5');
 };
 
 Blockly.Python.forBlock['onLayerStart6'] = function (block) {
-  var code = `
-#6)启动运行扫描期间的动作
+  var code = `#6)启动运行扫描期间的动作
 #并发调用,join到主线程
 self.log.info("[6] run scanning thread enter")
 
@@ -594,16 +571,13 @@ self.scanning_t.start()
 self.log.info("[6] run scanning thread leave")
 
 self.log.info("onLayerStart leave------------")
-return True
-`
+return True`
   return wrapWithComments(code, 'onLayerStart6');
 };
 
 Blockly.Python.forBlock['onLayerStart7'] = function (block) {
-  var code = `
-self.log.info("onLayerStart leave------------")
-return True
-`
+  var code = `self.log.info("onLayerStart leave------------")
+return True`
   return wrapWithComments(code, 'onLayerStart7');
 };
 
