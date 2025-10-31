@@ -533,7 +533,7 @@ Blockly.Python.forBlock['create_print_flow'] = function (block) {
       Blockly.VARIABLE_CATEGORY_NAME);
   var code = varName + ` = PrintFlow()
 `;
-  return code;
+  return wrapWithComments(code,'create_print_flow');
 };
 
 // 标准打印流模块代码生成
@@ -713,7 +713,7 @@ log.info('printFlow start')
   code += `${varName} = PrintFlow()
 `;
 
-  return code;
+  return wrapWithComments(code, 'standard_print_flow_module');
 };
 
 // 获取打印流对象
@@ -729,26 +729,30 @@ Blockly.Python.forBlock['print_flow_get_variable'] = function (block) {
 Blockly.Python.forBlock['print_flow_mark_start'] = function (block) {
   var printFlow = Blockly.Python.valueToCode(block, 'PRINT_FLOW',
       Blockly.Python.ORDER_MEMBER) || 'printFlow';
-  return printFlow + '.onMarkStart()\n';
+  var code = printFlow + '.onMarkStart()\n';
+  return wrapWithComments(code, 'print_flow_mark_start')
 };
 
 // 打印停止
 Blockly.Python.forBlock['print_flow_mark_stop'] = function (block) {
   var printFlow = Blockly.Python.valueToCode(block, 'PRINT_FLOW',
       Blockly.Python.ORDER_MEMBER) || 'printFlow';
-  return printFlow + '.onMarkStop()\n';
+  var code = printFlow + '.onMarkStop()\n';
+  return wrapWithComments(code, 'print_flow_mark_stop')
 };
 
 // 层扫描开始
 Blockly.Python.forBlock['print_flow_layer_start'] = function (block) {
   var printFlow = Blockly.Python.valueToCode(block, 'PRINT_FLOW',
       Blockly.Python.ORDER_MEMBER) || 'printFlow';
-  return printFlow + '.onLayerStart()\n';
+  var code = printFlow + '.onLayerStart()\n';
+  return wrapWithComments(code, 'print_flow_layer_start')
 };
 
 // 层扫描结束
 Blockly.Python.forBlock['print_flow_layer_finish'] = function (block) {
   var printFlow = Blockly.Python.valueToCode(block, 'PRINT_FLOW',
       Blockly.Python.ORDER_MEMBER) || 'printFlow';
-  return printFlow + '.onLayerFinish()\n';
+  var code = printFlow + '.onLayerFinish()\n';
+  return wrapWithComments(code, 'print_flow_layer_finish')
 };

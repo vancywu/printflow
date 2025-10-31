@@ -471,6 +471,10 @@ Blockly.Python.forBlock['powderBed_m_speed'] = function (block) {
   return ["powderBed.m_speed", Blockly.Python.ORDER_ATOMIC];
 }
 
+Blockly.Python.forBlock['powderBed_m_powderDistance'] = function (block) {
+  return ["powderBed.m_powderDistance", Blockly.Python.ORDER_ATOMIC];
+}
+
 Blockly.Python.forBlock['buildPlat_m_layerMoveDistance'] = function (block) {
   return ["powderBed.m_powderDistance", Blockly.Python.ORDER_ATOMIC];
 }

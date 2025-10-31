@@ -15,7 +15,7 @@ python.pythonGenerator.forBlock['print_message'] = function(block, generator) {
   var value_message = generator.valueToCode(block, 'MESSAGE', python.Order.ATOMIC);
   // TODO: Assemble python into code variable.
   var code = 'print_message(' + value_message + ')\n';
-  return code;
+  return wrapWithComments(code,'print_message')
 };
 
 Blockly.Blocks['import'] = {
@@ -35,5 +35,5 @@ python.pythonGenerator.forBlock['import'] = function(block, generator) {
   var value_name = generator.valueToCode(block, 'MODULE', python.Order.ATOMIC);
   // TODO: Assemble python into code variable.
   var code = 'import ' + value_name + '\n';
-  return code;
+  return wrapWithComments(code,'import')
 };
