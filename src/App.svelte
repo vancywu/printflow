@@ -224,7 +224,6 @@
     const existingBlockEdit = $openFiles.find(
       file => file.id === '__blockEdit__',
     );
-    console.log(existingBlockEdit);
     if (existingBlockEdit) {
       // 如果已经打开，直接切换到页面
       activeFile.set(existingBlockEdit);

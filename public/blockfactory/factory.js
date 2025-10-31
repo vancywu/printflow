@@ -193,6 +193,11 @@ BlockFactory.updateGenerator = function(block) {
     if (generatorTA) generatorTA.style.display = 'none';
     if (generatorPre) generatorPre.style.display = 'block';
   }
+  //未获取到手动编辑区的值
+  if(generatorTA.value==''){
+    var generatorStub = FactoryUtils.getGeneratorStub(block, language);
+    generatorTA.value = generatorStub;
+  }
   // 继续原有逻辑：根据选择语言生成存根并注入到预览区域
   FactoryUtils.injectCode(generatorTA.value, 'generatorPre');
 };

@@ -50,6 +50,7 @@ BlockLibraryController.prototype.getCurrentBlockType = function() {
 BlockLibraryController.prototype.removeFromBlockLibrary = function() {
   var blockType = this.getCurrentBlockType();
   this.storage.removeBlock(blockType);
+  removeFromLocal(blockType);
   this.storage.saveToLocalStorage();
   this.populateBlockLibrary();
   this.view.updateButtons(blockType, false, false);
