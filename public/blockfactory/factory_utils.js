@@ -52,92 +52,98 @@ FactoryUtils.cleanBlockType = function(blockType) {
 /**
  * 获取指定代码块的生成器代码。
  * @param {!Blockly.Block} block 在预览工作区渲染的代码块。
- * @param {string} generatorLanguage 'JavaScript'、'Python'、'PHP'、'Lua' 或 'Dart'。
+ * @param {string} generatorLanguage 'Python'。
  * @return {string} 多个代码块的生成器代码。
  */
 FactoryUtils.getGeneratorStub = function(block, generatorLanguage) {
-  // 从代码块构建工厂块
-  if (BlockFactory.updateBlocksFlag) {  // TODO: 移到 updatePreview()
-    BlockFactory.mainWorkspace.clear();
-    var xml = BlockDefinitionExtractor.buildBlockFactoryWorkspace(block);
-    Blockly.Xml.domToWorkspace(xml, BlockFactory.mainWorkspace);
-    // 计算定时器以避免无限循环更新
-    // TODO(#1267): 移除全局变量和任何无限循环。
-    BlockFactory.updateBlocksFlag = false;
-    setTimeout(
-        function() {BlockFactory.updateBlocksFlagDelayed = false;}, 3000);
-  }
-  BlockFactory.lastUpdatedBlock = block; // 用于共享块值的变量。
+  // 尝试从本地存储加载生成器代码
+  const generatorCode = loadStringFromLocalOrThrow(block.type);
+  if (generatorCode !== null) {
+    return generatorCode;
+  }else{
+    // 从代码块构建工厂块
+    if (BlockFactory.updateBlocksFlag) {  // TODO: 移到 updatePreview()
+      BlockFactory.mainWorkspace.clear();
+      var xml = BlockDefinitionExtractor.buildBlockFactoryWorkspace(block);
+      Blockly.Xml.domToWorkspace(xml, BlockFactory.mainWorkspace);
+      // 计算定时器以避免无限循环更新
+      // TODO(#1267): 移除全局变量和任何无限循环。
+      BlockFactory.updateBlocksFlag = false;
+      setTimeout(
+          function() {BlockFactory.updateBlocksFlagDelayed = false;}, 3000);
+    }
+    BlockFactory.lastUpdatedBlock = block; // 用于共享块值的变量。
 
-  function makeVar(root, name) {
-    name = name.toLowerCase().replace(/\W/g, '_');
-    return '  var ' + root + '_' + name;
-  }
-  // makevar 函数在原始 update generator 中。
-  var language = generatorLanguage.toLowerCase();
-  var code = [];
-  code.push(`${language}.${language}Generator.forBlock['${block.type}'] = ` +
-            'function(block, generator) {');
+    function makeVar(root, name) {
+      name = name.toLowerCase().replace(/\W/g, '_');
+      return '  var ' + root + '_' + name;
+    }
+    // makevar 函数在原始 update generator 中。
+    var language = generatorLanguage.toLowerCase();
+    var code = [];
+    code.push(`${language}.${language}Generator.forBlock['${block.type}'] = ` +
+              'function(block, generator) {');
 
-  // 为所有字段或输入生成 getter。
-  for (var i = 0, input; input = block.inputList[i]; i++) {
-    for (var j = 0, field; field = input.fieldRow[j]; j++) {
-      var name = field.name;
-      if (!name) {
-        continue;
+    // 为所有字段或输入生成 getter。
+    for (var i = 0, input; input = block.inputList[i]; i++) {
+      for (var j = 0, field; field = input.fieldRow[j]; j++) {
+        var name = field.name;
+        if (!name) {
+          continue;
+        }
+        if (field instanceof Blockly.FieldVariable) {
+          // FieldVariable 是 FieldDropdown 的子类，需优先判断。
+          code.push(`${makeVar('variable', name)} = ` +
+                    `generator.nameDB_.getName(block.getFieldValue('${name}'), ` +
+                    `Blockly.Variables.NAME_TYPE);`);
+        } else if (field instanceof Blockly.FieldCheckbox) {
+          code.push(`${makeVar('checkbox', name)} = ` +
+                    `block.getFieldValue('${name}') === 'TRUE';`);
+        } else {
+          let prefix =
+              // Angle 是 FieldTextInput 的子类，需优先判断。
+              field instanceof Blockly.FieldAngle ? 'angle' :
+              field instanceof Blockly.FieldColour ? 'colour' :
+              field instanceof Blockly.FieldDropdown ? 'dropdown' :
+              field instanceof Blockly.FieldNumber ? 'number' :
+              field instanceof Blockly.FieldTextInput ? 'text' :
+              'field';  // 未找到子类时默认
+          code.push(`${makeVar(prefix, name)} = block.getFieldValue('${name}');`);
+        }
       }
-      if (field instanceof Blockly.FieldVariable) {
-        // FieldVariable 是 FieldDropdown 的子类，需优先判断。
-        code.push(`${makeVar('variable', name)} = ` +
-                  `generator.nameDB_.getName(block.getFieldValue('${name}'), ` +
-                  `Blockly.Variables.NAME_TYPE);`);
-      } else if (field instanceof Blockly.FieldCheckbox) {
-        code.push(`${makeVar('checkbox', name)} = ` +
-                  `block.getFieldValue('${name}') === 'TRUE';`);
-      } else {
-        let prefix =
-            // Angle 是 FieldTextInput 的子类，需优先判断。
-            field instanceof Blockly.FieldAngle ? 'angle' :
-            field instanceof Blockly.FieldColour ? 'colour' :
-            field instanceof Blockly.FieldDropdown ? 'dropdown' :
-            field instanceof Blockly.FieldNumber ? 'number' :
-            field instanceof Blockly.FieldTextInput ? 'text' :
-            'field';  // 未找到子类时默认
-        code.push(`${makeVar(prefix, name)} = block.getFieldValue('${name}');`);
+      var name = input.name;
+      if (name) {
+        if (input.type === Blockly.INPUT_VALUE) {
+          code.push(`${makeVar('value', name)} = ` +
+                    `generator.valueToCode(block, '${name}', ` +
+                    `${language}.Order.ATOMIC);`);
+        } else if (input.type === Blockly.NEXT_STATEMENT) {
+          code.push(`${makeVar('statements', name)} = ` +
+                    `generator.statementToCode(block, '${name}');`);
+        }
       }
     }
-    var name = input.name;
-    if (name) {
-      if (input.type === Blockly.INPUT_VALUE) {
-        code.push(`${makeVar('value', name)} = ` +
-                  `generator.valueToCode(block, '${name}', ` +
-                  `${language}.Order.ATOMIC);`);
-      } else if (input.type === Blockly.NEXT_STATEMENT) {
-        code.push(`${makeVar('statements', name)} = ` +
-                  `generator.statementToCode(block, '${name}');`);
-      }
+    // 大多数语言以分号结尾，Python 和 Lua 不需要。
+    var lineEnd = {
+      'JavaScript': ';',
+      'Python': '',
+      'PHP': ';',
+      'Lua': '',
+      'Dart': ';'
+    };
+    code.push("  // TODO: 将 " + language + " 组装到 code 变量中。");
+    if (block.outputConnection) {
+      code.push("  var code = '...';");
+      code.push("  // TODO: 将 ORDER_NONE 改为正确的优先级。");
+      code.push("  return [code, Blockly." + language + ".ORDER_NONE];");
+    } else {
+      code.push("  var code = '..." + (lineEnd[language] || '') + "\\n';");
+      code.push("  return code;");
     }
-  }
-  // 大多数语言以分号结尾，Python 和 Lua 不需要。
-  var lineEnd = {
-    'JavaScript': ';',
-    'Python': '',
-    'PHP': ';',
-    'Lua': '',
-    'Dart': ';'
-  };
-  code.push("  // TODO: 将 " + language + " 组装到 code 变量中。");
-  if (block.outputConnection) {
-    code.push("  var code = '...';");
-    code.push("  // TODO: 将 ORDER_NONE 改为正确的优先级。");
-    code.push("  return [code, Blockly." + language + ".ORDER_NONE];");
-  } else {
-    code.push("  var code = '..." + (lineEnd[language] || '') + "\\n';");
-    code.push("  return code;");
-  }
-  code.push("};");
+    code.push("};");
 
-  return code.join('\n');
+    return code.join('\n');
+  }
 };
 
 /**
@@ -148,74 +154,106 @@ FactoryUtils.getGeneratorStub = function(block, generatorLanguage) {
  * @private
  */
 FactoryUtils.formatJson_ = function(blockType, rootBlock) {
+
+  // 创建输出对象 JS，用于最终 JSON.stringify
   var JS = {};
-  // type 不被 Blockly 使用，但可能被加载器使用。
+  // type 字段在 Blockly 中可能不直接使用，但对外部加载器或仓库有用
   JS.type = blockType;
-  // 生成输入。
+
+  // 用于构建 message0 字段（人可读的显示文本）和 args0（参数数组）
   var message = [];
   var args = [];
+
+  // 获取工厂 UI 中代表输入链的块（INPUTS 的第一个连接块）
   var contentsBlock = rootBlock.getInputTargetBlock('INPUTS');
   var lastInput = null;
+
+  // 遍历所有输入块，构建 message 与 args
   while (contentsBlock) {
+    // 只处理启用且非继承性禁用的输入块
     if (contentsBlock.isEnabled() && !contentsBlock.getInheritedDisabled()) {
+      // 获取该输入块下的字段定义（FIELDS 子块），返回 JSON 格式的字段数组
       var fields = FactoryUtils.getFieldsJson_(
           contentsBlock.getInputTargetBlock('FIELDS'));
+
+      // 将字段添加到 message / args 中：纯文本直接加入 message，字段对象加入 args 并在 message 中用占位符表示
       for (var i = 0; i < fields.length; i++) {
         if (typeof fields[i] === 'string') {
+          // 文本字段需要对 % 转义为 %%（JSON 表示时避免被视作占位符）
           message.push(fields[i].replace(/%/g, '%%'));
         } else {
+          // 字段对象加入 args，并在 message 中加入对应占位符 %n
           args.push(fields[i]);
           message.push('%' + args.length);
         }
       }
 
+      // 构建该输入项的描述对象（会成为 args 中的一个元素）
       var input = {type: contentsBlock.type};
-      // Dummy 输入没有名称，其他输入有。
+      // Dummy 输入没有 name，其他输入有 name（从 UI 输入框 INPUTNAME 获取）
       if (contentsBlock.type !== 'input_dummy' &&
           contentsBlock.type !== 'input_end_row') {
         input.name = contentsBlock.getFieldValue('INPUTNAME');
       }
+
+      // 获取可选的类型检查（TYPE 子块），如果存在则解析为 JSON 并赋给 check
       var check = JSON.parse(
           FactoryUtils.getOptTypesFrom(contentsBlock, 'TYPE') || 'null');
       if (check) {
         input.check = check;
       }
+
+      // 对齐方式默认 LEFT，只有非 LEFT 时才写入 align 字段以减少冗余
       var align = contentsBlock.getFieldValue('ALIGN');
       if (align !== 'LEFT') {
         input.align = align;
       }
+
+      // 将 input 对象加入 args，并在 message 中加入占位符
       args.push(input);
       message.push('%' + args.length);
+
+      // 记录最后处理的输入块，用于后续特殊处理（如最后一项为 dummy 的情况）
       lastInput = contentsBlock;
     }
+
+    // 移动到链上的下一个连接块
     contentsBlock = contentsBlock.nextConnection &&
         contentsBlock.nextConnection.targetBlock();
   }
-  // 如果最后一个输入是 dummy 且不为空，则移除。
+
+  // 处理结尾：如果最后一个输入是 input_dummy 且其 fields 非空，则将其从 args/message 中移除并记录隐式对齐
   if (lastInput && lastInput.type === 'input_dummy') {
     var fields = lastInput.getInputTargetBlock('FIELDS');
     if (fields && FactoryUtils.getFieldsJson_(fields).join('').trim() !== '') {
       var align = lastInput.getFieldValue('ALIGN');
       if (align !== 'LEFT') {
+        // 记录 implicitAlign0，保留对齐信息（用于恢复 UI 中的显示效果）
         JS.implicitAlign0 = align;
       }
+      // 移除最后一个 args 与 message 对应项（dummy 不应作为独立输入）
       args.pop();
       message.pop();
     }
   }
+
+  // 将构建好的 message 与 args 写入 JS 对象
   JS.message0 = message.join(' ');
   if (args.length) {
     JS.args0 = args;
   }
-  // 生成内联/外部切换。
+
+  // 处理 inputsInline（内联输入）设置：UI 中的选择值映射到 Boolean 或保留默认
   if (rootBlock.getFieldValue('INLINE') === 'EXT') {
     JS.inputsInline = false;
   } else if (rootBlock.getFieldValue('INLINE') === 'INT') {
     JS.inputsInline = true;
   }
-  // 生成输出或上下连接。
+
+  // 处理连接类型（输出 / 上下文连接），根据 UI 中 CONNECTIONS 字段决定输出 previous/next/ output
   switch (rootBlock.getFieldValue('CONNECTIONS')) {
     case 'LEFT':
+      // 输出类型从 OUTPUTTYPE 子块读取，FactoryUtils.getOptTypesFrom 返回字符串或 undefined
       JS.output =
           JSON.parse(
               FactoryUtils.getOptTypesFrom(rootBlock, 'OUTPUTTYPE') || 'null');
@@ -239,16 +277,19 @@ FactoryUtils.formatJson_ = function(blockType, rootBlock) {
               FactoryUtils.getOptTypesFrom(rootBlock, 'BOTTOMTYPE') || 'null');
       break;
   }
-  // 生成颜色。
+
+  // 读取颜色块（COLOUR 子块），如果存在则将 hue 写入 colour 字段（数值）
   var colourBlock = rootBlock.getInputTargetBlock('COLOUR');
   if (colourBlock && colourBlock.isEnabled()) {
     var hue = parseInt(colourBlock.getFieldValue('HUE'), 10);
     JS.colour = hue;
   }
 
+  // 提示和帮助链接从根块的对应子块获取，若不存在则返回空字符串
   JS.tooltip = FactoryUtils.getTooltipFromRootBlock_(rootBlock);
   JS.helpUrl = FactoryUtils.getHelpUrlFromRootBlock_(rootBlock);
 
+  // 最终将 JS 对象格式化为带缩进的 JSON 字符串返回
   return JSON.stringify(JS, null, '  ');
 };
 
@@ -680,50 +721,27 @@ FactoryUtils.makeVisible = function(elementID) {
   document.getElementById(elementID).visibility = 'visible';
 };
 
-// /**
-//  * 创建具有指定属性的文件并下载。
-//  * @param {string} contents 文件内容。
-//  * @param {string} filename 要保存的文件名。
-//  * @param {string} fileType 要保存的文件类型。
-//  */
-// FactoryUtils.createAndDownloadFile = function(contents, filename, fileType) {
-//   var data = new Blob([contents], {type: 'text/' + fileType});
-//   var clickEvent = new MouseEvent("click", {
-//     "view": window,
-//     "bubbles": true,
-//     "cancelable": false
-//   });
-
-//   var a = document.createElement('a');
-//   a.href = window.URL.createObjectURL(data);
-//   a.download = filename;
-//   a.textContent = 'Download file!';
-//   a.dispatchEvent(clickEvent);
-// };
-
-
-// client.js
-async function saveToServer(filename, contents) {
-  const res = await fetch('/save-file', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ filename, contents })
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || '保存失败');
-  return data;
-}
-
+/**
+ * 创建具有指定属性的文件并下载。
+ * @param {string} contents 文件内容。
+ * @param {string} filename 要保存的文件名。
+ * @param {string} fileType 要保存的文件类型。
+ */
 FactoryUtils.createAndDownloadFile = function(contents, filename, fileType) {
-  saveToServer(filename + '.js', contents)
-    .then(r => {
-      var msg = '导出成功。';
-      BlocklyDevTools.Analytics.onWarning(msg);
-      alert(msg);
-    })
-    .catch(e => console.error(e));;
-};
+  console.log(contents, '\n', filename, '\n', fileType,'------');
+  var data = new Blob([contents], {type: 'text/' + fileType});
+  var clickEvent = new MouseEvent("click", {
+    "view": window,
+    "bubbles": true,
+    "cancelable": false
+  });
 
+  var a = document.createElement('a');
+  a.href = window.URL.createObjectURL(data);
+  a.download = filename;
+  a.textContent = 'Download file!';
+  a.dispatchEvent(clickEvent);
+};
 
 /**
  * 在工作区渲染预定义块并获取 Blockly Block。

@@ -68,7 +68,22 @@
   svgResize$$module$build$src$core$common = function (a) { for (; a.options.parentWorkspace;)a = a.options.parentWorkspace; const b = a.getParentSvg(), c = a.getCachedParentSvgSize(); var d = b.parentElement; if (d instanceof HTMLElement) { var e = d.offsetWidth; d = d.offsetHeight; c.width !== e && (b.setAttribute("width", e + "px"), a.setCachedParentSvgSize(e, null)); c.height !== d && (b.setAttribute("height", d + "px"), a.setCachedParentSvgSize(null, d)); a.resize() } };
   getBlockTypeCounts$$module$build$src$core$common = function (a, b) { const c = Object.create(null), d = a.getDescendants(!0); b && (a = a.getNextBlock()) && (a = d.indexOf(a), d.splice(a, d.length - a)); for (let e = 0, f; f = d[e]; e++)c[f.type] ? c[f.type]++ : c[f.type] = 1; return c }; jsonInitFactory$$module$build$src$core$common = function (a) { return function () { this.jsonInit(a) } }; defineBlocksWithJsonArray$$module$build$src$core$common = function (a) { TEST_ONLY$$module$build$src$core$common.defineBlocksWithJsonArrayInternal(a) };
   defineBlocksWithJsonArrayInternal$$module$build$src$core$common = function (a) { $.defineBlocks$$module$build$src$core$common($.createBlockDefinitionsFromJsonArray$$module$build$src$core$common(a)) };
-  $.createBlockDefinitionsFromJsonArray$$module$build$src$core$common = function (a) { const b = {}; for (let c = 0; c < a.length; c++) { const d = a[c]; if (!d) { console.warn(`Block definition #${c} in JSON array is ${d}. Skipping`); continue } const e = d.type; e ? b[e] = { init: jsonInitFactory$$module$build$src$core$common(d) } : console.warn(`Block definition #${c} in JSON array is missing a type attribute. ` + "Skipping.") } return b };
+  $.createBlockDefinitionsFromJsonArray$$module$build$src$core$common = function (a) {
+    const b = {}; 
+    for (let c = 0; c < a.length; c++) { 
+      const d = a[c]; 
+      if (!d) { 
+        console.warn(`Block definition #${c} in JSON array is ${d}. Skipping`); 
+        continue 
+      } 
+      const e = d.type; 
+      e ? b[e] = { 
+        init: jsonInitFactory$$module$build$src$core$common(d) 
+      } : 
+      console.warn(`Block definition #${c} in JSON array is missing a type attribute. ` + "Skipping.") 
+    } 
+    return b 
+  };
   $.defineBlocks$$module$build$src$core$common = function (a) { for (const b of Object.keys(a)) { const c = a[b]; b in Blocks$$module$build$src$core$blocks && console.warn(`Block definiton "${b}" overwrites previous definition.`); Blocks$$module$build$src$core$blocks[b] = c } }; getNextUniqueId$$module$build$src$core$utils$idgenerator = function () { return "blockly-" + (nextId$$module$build$src$core$utils$idgenerator++).toString(36) }; genUid$$module$build$src$core$utils$idgenerator = function () { return internal$$module$build$src$core$utils$idgenerator.genUid() };
   setRecordUndo$$module$build$src$core$events$utils = function (a) { recordUndo$$module$build$src$core$events$utils = a }; getRecordUndo$$module$build$src$core$events$utils = function () { return recordUndo$$module$build$src$core$events$utils }; fire$$module$build$src$core$events$utils = function (a) { TEST_ONLY$$module$build$src$core$events$utils.fireInternal(a) };
   fireInternal$$module$build$src$core$events$utils = function (a) { if (isEnabled$$module$build$src$core$events$utils()) { if (!FIRE_QUEUE$$module$build$src$core$events$utils.length) try { requestAnimationFrame(() => { setTimeout(fireNow$$module$build$src$core$events$utils, 0) }) } catch (b) { setTimeout(fireNow$$module$build$src$core$events$utils, 0) } FIRE_QUEUE$$module$build$src$core$events$utils.push(a) } };
@@ -229,8 +244,27 @@
   shouldRenderRootBlock$$module$build$src$core$render_management = function (a) { return !a.isDisposed() && !a.getParent() }; renderBlock$$module$build$src$core$render_management = function (a) { if (dirtyBlocks$$module$build$src$core$render_management.has(a)) { for (const b of a.getChildren(!1)) renderBlock$$module$build$src$core$render_management(b); a.renderEfficiently() } };
   workspaceToDom$$module$build$src$core$xml = function (a, b) { const c = $.createElement$$module$build$src$core$utils$xml("xml"); var d = variablesToDom$$module$build$src$core$xml($.allUsedVarModels$$module$build$src$core$variables(a)); d.hasChildNodes() && c.appendChild(d); d = a.getTopComments(!0); for (let e = 0; e < d.length; e++)c.appendChild(d[e].toXmlWithXY(b)); a = a.getTopBlocks(!0); for (d = 0; d < a.length; d++)c.appendChild(blockToDomWithXY$$module$build$src$core$xml(a[d], b)); return c };
   variablesToDom$$module$build$src$core$xml = function (a) { const b = $.createElement$$module$build$src$core$utils$xml("variables"); for (let c = 0; c < a.length; c++) { const d = a[c], e = $.createElement$$module$build$src$core$utils$xml("variable"); e.appendChild($.createTextNode$$module$build$src$core$utils$xml(d.name)); d.type && e.setAttribute("type", d.type); e.id = d.getId(); b.appendChild(e) } return b };
-  blockToDomWithXY$$module$build$src$core$xml = function (a, b) { if (a.isInsertionMarker() && (a = a.getChildren(!1)[0], !a)) return new DocumentFragment; let c = 0; a.workspace.RTL && (c = a.workspace.getWidth()); b = blockToDom$$module$build$src$core$xml(a, b); if (isElement$$module$build$src$core$xml(b)) { const d = a.getRelativeToSurfaceXY(); b.setAttribute("x", String(Math.round(a.workspace.RTL ? c - d.x : d.x))); b.setAttribute("y", String(Math.round(d.y))) } return b };
-  fieldToDom$$module$build$src$core$xml = function (a) { if (a.isSerializable()) { const b = $.createElement$$module$build$src$core$utils$xml("field"); b.setAttribute("name", a.name || ""); return a.toXml(b) } return null }; allFieldsToDom$$module$build$src$core$xml = function (a, b) { for (let c = 0; c < a.inputList.length; c++) { const d = a.inputList[c]; for (let e = 0; e < d.fieldRow.length; e++) { const f = fieldToDom$$module$build$src$core$xml(d.fieldRow[e]); f && b.appendChild(f) } } };
+  blockToDomWithXY$$module$build$src$core$xml = function (a, b) {
+    if (a.isInsertionMarker() && (a = a.getChildren(!1)[0], !a)) 
+      return new DocumentFragment; 
+    let c = 0; a.workspace.RTL && (c = a.workspace.getWidth()); 
+    b = blockToDom$$module$build$src$core$xml(a, b); 
+    if (isElement$$module$build$src$core$xml(b)) { 
+      const d = a.getRelativeToSurfaceXY(); 
+      b.setAttribute("x", String(Math.round(a.workspace.RTL ? c - d.x : d.x))); 
+      b.setAttribute("y", String(Math.round(d.y))) 
+    } 
+    return b 
+  };
+  fieldToDom$$module$build$src$core$xml = function (a) {
+     if (a.isSerializable()) {
+       const b = $.createElement$$module$build$src$core$utils$xml("field"); 
+       b.setAttribute("name", a.name || ""); 
+       return a.toXml(b) 
+      } 
+      return null 
+    }; 
+    allFieldsToDom$$module$build$src$core$xml = function (a, b) { for (let c = 0; c < a.inputList.length; c++) { const d = a.inputList[c]; for (let e = 0; e < d.fieldRow.length; e++) { const f = fieldToDom$$module$build$src$core$xml(d.fieldRow[e]); f && b.appendChild(f) } } };
   blockToDom$$module$build$src$core$xml = function (a, b) {
     if (a.isInsertionMarker()) return (b = a.getChildren(!1)[0]) ? blockToDom$$module$build$src$core$xml(b) : new DocumentFragment; const c = $.createElement$$module$build$src$core$utils$xml(a.isShadow() ? "shadow" : "block"); c.setAttribute("type", a.type); b || (c.id = a.id); if (a.mutationToDom) { var d = a.mutationToDom(); d && (d.hasChildNodes() || d.hasAttributes()) && c.appendChild(d) } allFieldsToDom$$module$build$src$core$xml(a, c); if (d = a.getCommentText()) {
       var e = a.getIcon(IconType$$module$build$src$core$icons$icon_types.COMMENT),
@@ -2629,7 +2663,8 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
       const b = this.getEventWorkspace_(); if (!this.ids) throw Error("The block IDs are undefined. Either pass a block to the constructor, or call fromJson"); if (!this.oldJson) throw Error("The old block JSON is undefined. Either pass a block to the constructor, or call fromJson"); if (a) for (a = 0; a < this.ids.length; a++) { const c = this.ids[a], d = b.getBlockById(c); d ? d.dispose(!1) : c === this.blockId && console.warn("Can't delete non-existent block: " + c) } else append$$module$build$src$core$serialization$blocks(this.oldJson,
         b)
     }
-  }; register$$module$build$src$core$registry(Type$$module$build$src$core$registry.EVENT, $.DELETE$$module$build$src$core$events$utils, BlockDelete$$module$build$src$core$events$events_block_delete); var module$build$src$core$events$events_block_delete = {}; module$build$src$core$events$events_block_delete.BlockDelete = BlockDelete$$module$build$src$core$events$events_block_delete; var Block$$module$build$src$core$block = class {
+  }; register$$module$build$src$core$registry(Type$$module$build$src$core$registry.EVENT, $.DELETE$$module$build$src$core$events$utils, BlockDelete$$module$build$src$core$events$events_block_delete); var module$build$src$core$events$events_block_delete = {}; module$build$src$core$events$events_block_delete.BlockDelete = BlockDelete$$module$build$src$core$events$events_block_delete; 
+  var Block$$module$build$src$core$block = class {
     constructor(a, b, c) {
       this.data = null; this.disposed = !1; this.hue_ = null; this.colour_ = "#000000"; this.styleName_ = ""; this.suppressPrefixSuffix = !1; this.previousConnection = this.nextConnection = this.outputConnection = null; this.inputList = []; this.icons = []; this.disabled = !1; this.tooltip = ""; this.contextMenu = !0; this.parentBlock_ = null; this.childBlocks_ = []; this.editable_ = this.movable_ = this.deletable_ = !0; this.collapsed_ = this.isShadow_ = !1; this.outputShape_ = null; this.isInsertionMarker_ =
         this.disposing = !1; this.onchangeWrapper_ = this.helpUrl = this.rendered = null; this.statementInputCount = 0; this.workspace = a; this.id = c && !a.getBlockById(c) ? c : genUid$$module$build$src$core$utils$idgenerator(); a.setBlockById(this.id, this); this.xy_ = new Coordinate$$module$build$src$core$utils$coordinate(0, 0); this.isInFlyout = a.isFlyout; this.isInMutator = a.isMutator; this.RTL = a.RTL; if (b) {
