@@ -1,3 +1,39 @@
+:root {
+  /* 默认深色主题变量 */
+  --theme-background: #1e1e1e;
+  --theme-secondaryBackground: #252526;
+  --theme-panelBackground: #2d2d30;
+  --theme-border: #3e3e42;
+  --theme-text: #cccccc;
+  --theme-secondaryText: #969696;
+  --theme-disabledText: #6d6d6d;
+  --theme-accent: #007acc;
+  --theme-hover: #2a2d2e;
+  --theme-active: #37373d;
+  --theme-success: #89d185;
+  --theme-warning: #ffcc02;
+  --theme-error: #f85149;
+  --theme-info: #3794ff;
+}
+
+/* 浅色主题 */
+.theme-light {
+  --theme-background: #ffffff;
+  --theme-secondaryBackground: #f8f8f8;
+  --theme-panelBackground: #f3f3f3;
+  --theme-border: #e1e1e1;
+  --theme-text: #333333;
+  --theme-secondaryText: #666666;
+  --theme-disabledText: #999999;
+  --theme-accent: #007acc;
+  --theme-hover: #f0f0f0;
+  --theme-active: #e1e9f4;
+  --theme-success: #28a745;
+  --theme-warning: #ffc107;
+  --theme-error: #dc3545;
+  --theme-info: #17a2b8;
+}
+
 html,
 body {
   margin: 0;
@@ -69,22 +105,35 @@ body {
 
 
 #container {
+  background: black;
   display: flex;
-  height: 100vh;
+  height: 100vh; /* 减去顶部工具栏高度 */
   width: 100vw;
+  position: fixed;
+  left: 0;
+  z-index: 9;
+  overflow: hidden; /* 防止内容溢出 */
+}
+
+#workspaceDiv{
+  flex: 1;
+  height: 100%; /* 使用父容器的完整高度 */
+  min-width: 500px;
+  z-index: 9;
+  transition: width 0.3s ease;
 }
 
 #blocklyDiv {
   flex: 1;
-  height: 100vh;
-  min-width: 300px;
+  min-width: 500px;
+  height: 96%;
   transition: width 0.3s ease;
 }
 
 #sidebar {
   position: relative;
   width: 350px;
-  height: 100vh;
+  height: 100%; /* 使用父容器的完整高度 */
   background: #f8f8f8;
   border-left: 1px solid #e0e0e0;
   display: flex;
@@ -122,7 +171,7 @@ body {
 /* 浮动按钮 */
 .floating-toggle {
   position: fixed;
-  top: 20px;
+  top: 40px;
   right: 20px;
   width: 36px;
   height: 36px;
@@ -157,7 +206,7 @@ body {
   background: rgba(211, 211, 211, 0.95);
 }
 
-/* 拖拽手柄 */
+/* 确保 resize-handle 样式正确 */
 .resize-handle {
   position: absolute;
   left: -2px;
@@ -243,3 +292,188 @@ button::-moz-focus-inner {
 .dark-theme .resize-handle.resizing {
   box-shadow: 0 0 0 1px #64b5f6;
 }
+
+/* 修改 toolbox-container 的样式 */
+#toolbox-container {
+  position: relative;
+  width: 100%;
+  height: 4%;
+  overflow: visible; /* 允许内容溢出 */
+}
+
+/* 修改 main-menu-bar 的样式 */
+.main-menu-bar {
+  display: flex;
+  flex-direction: row;
+  padding: 0;
+  z-index: 1000;
+  min-height: 36px; /* 设置最小高度 */
+}
+
+
+.blocklyToolbox {
+  display: none !important;
+}
+
+/* 主菜单栏 */
+.main-menu-bar {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  padding: 0;
+  z-index: 1000;
+  min-height: 36px;
+}
+
+/* 分类按钮 */
+.category-button {
+  flex: 1; /* 平均分布宽度 */
+  padding: 0;
+  border: 1px solid #ddd;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 1000;
+  text-align: center; /* 文本居中 */
+}
+
+.category-button:hover {
+  background-color: #f5f5f5;
+}
+
+.submenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background-color: transparent;
+  border: none; /* 去除边框 */
+  overflow: visible;
+  z-index: 1000;
+  display: none;
+}
+
+
+
+.submenu.open {
+  display: block;
+}
+
+/* 子菜单项样式 */
+.submenu-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  border-bottom: 1px solid #eee;
+  background-color: white; /* 菜单项背景为白色 */
+}
+
+
+.submenu-item:hover {
+  background-color: #f0f8ff;
+}
+
+/* 移除最后一个子菜单项的下边框 */
+.submenu-item:last-child {
+  border-bottom: none;
+}
+/* 添加嵌套菜单样式 */
+.nested-menu {
+  position: static;
+  top: 0;
+  right: 100%;
+  display: none;
+  overflow: visible;
+  background-color: transparent;
+  border: none;
+}
+
+
+
+.nested-menu.open {
+  display: block;
+}
+
+/* 子菜单项的样式调整 */
+.submenu-item.has-children {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.expand-icon {
+  transition: transform 0.2s ease;
+}
+
+/* 隐藏工具箱的类 */
+.blocklyToolboxHidden {
+  display: none !important;
+}
+
+
+/* 在文件末尾添加 */
+
+/* 浅色主题工具箱样式 - 使用项目CSS变量 */
+.theme-light .main-menu-bar {
+  background-color: var(--theme-panelBackground);
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.theme-light .category-button {
+  background-color: var(--theme-panelBackground);
+  color: var(--theme-text);
+  border: 1px solid var(--theme-border);
+}
+
+.theme-light .category-button:hover {
+  background-color: var(--theme-hover);
+}
+
+.theme-light .submenu,
+.theme-light .nested-menu {
+  background-color: var(--theme-background);
+  border: 1px solid var(--theme-border);
+}
+
+.theme-light .submenu-item {
+  background-color: var(--theme-background);
+  color: var(--theme-text);
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.theme-light .submenu-item:hover {
+  background-color: var(--theme-hover);
+}
+
+/* 深色主题工具箱样式 - 使用项目CSS变量 */
+.theme-dark .main-menu-bar {
+  background-color: var(--theme-panelBackground);
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.theme-dark .category-button {
+  background-color: var(--theme-panelBackground);
+  color: var(--theme-text);
+  border: 1px solid var(--theme-border);
+}
+
+.theme-dark .category-button:hover {
+  background-color: var(--theme-hover);
+}
+
+.theme-dark .submenu,
+.theme-dark .nested-menu {
+  background-color: var(--theme-background);
+  border: 1px solid var(--theme-border);
+}
+
+.theme-dark .submenu-item {
+  background-color: var(--theme-background);
+  color: var(--theme-text);
+  border-bottom: 1px solid var(--theme-border);
+}
+
+.theme-dark .submenu-item:hover {
+  background-color: var(--theme-hover);
+}
+
+
+

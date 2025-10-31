@@ -9,6 +9,11 @@ let dragOverlay = null;
 let sidebarWidth = 350; // 默认宽度
 const sidebarMinWidth = 200; // 最小宽度
 const sidebarMaxWidth = 600; // 最大宽度
+let toolboxManager;
+
+// 在全局变量区域添加
+let highlightDecoration = null;
+let currentHighlightBlockId = null;
 
 // 深色主题
 const DARK_THEME = Blockly.Theme.defineTheme('custom-dark', {
@@ -43,11 +48,17 @@ async function insertXmlIntoBody(xmlPath) {
 async function initWorkspace() {
   let toolboxDom;
   try {
-    toolboxDom = await insertXmlIntoBody('toolbox.xml');
+    toolboxDom = await insertXmlIntoBody('new_toolbox.xml');
   } catch (e) {
     console.warn('未能加载外部 toolbox.xml', e);
     toolboxDom = document.getElementById('toolbox') || undefined;
   }
+
+  // 创建一个空的 flyout 工具箱
+  const emptyToolbox = document.createElement('xml');
+  emptyToolbox.id = 'empty-toolbox';
+  emptyToolbox.style.display = 'none';
+  document.body.appendChild(emptyToolbox);
 
   // 加载 extrabox.xml
   let extraboxDom;
@@ -97,30 +108,52 @@ async function initWorkspace() {
   // }
 
 
+  // 检测当前主题并设置初始主题
+  let currentTheme = 'dark'; // 默认深色
+  
+  // 优先从URL参数获取主题
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const urlTheme = params.get('theme');
+    if (urlTheme === 'light' || urlTheme === 'dark') {
+      currentTheme = urlTheme;
+    }
+  } catch (e) {
+    console.warn('解析URL主题参数失败:', e);
+  }
+  
+  // 如果URL没有主题参数，从body class获取
+  if (!new URLSearchParams(window.location.search).has('theme')) {
+    const isDarkTheme = document.body.classList.contains('dark-theme');
+    currentTheme = isDarkTheme ? 'dark' : 'light';
+  }
+  
+  const initialBlocklyTheme = currentTheme === 'dark' ? DARK_THEME : Blockly.Themes.Classic;
+
   workspace = Blockly.inject(document.getElementById('blocklyDiv'), {
-    toolbox: toolboxDom,
+    toolbox: emptyToolbox, // 初始使用空工具箱（flyout 模式）
     media: 'media/',
+    theme: initialBlocklyTheme, // 应用初始主题
     grid: { spacing: 20, length: 3, colour: '#ccc', snap: true },
     zoom: { controls: true, wheel: true, startScale: 1.0, maxScale: 3, minScale: 0.3, scaleSpeed: 1.2 },
-    trashcan: true
+    trashcan: true,
+    scrollbars: true  // 确保滚动条启用
   });
 
-  // 自动展开所有一级类别
+  console.log('Blockly workspace initialized with theme:', currentTheme);
+
+  // 初始化工具箱管理器
+  toolboxManager = new ToolboxManager();
+  await toolboxManager.init(workspace, toolboxDom);
+
+  // 初始化菜单
+  toolboxManager.initMenu();
+
+  // 初始化完成后隐藏工具箱
+  toolboxManager.hideToolbox();
+
   setTimeout(() => {
-    try {
-      // 获取工具箱的树状结构
-      const toolbox = workspace.getToolbox();
-      // 获取顶级类别节点
-      const topLevelCategories = toolbox.getToolboxItems();
-      // 遍历每个一级类别并展开
-      topLevelCategories.forEach(category => {
-        if (typeof category.setExpanded === 'function') {
-          category.setExpanded(true);
-        }
-      });
-    } catch (error) {
-      console.error('展开工具箱类别时出错:', error);
-    }
+    Blockly.svgResize(workspace);
   }, 100);
 
   // 变更通知父页面，同时更新Python代码
@@ -135,12 +168,49 @@ async function initWorkspace() {
     if (suppressChangeEvents) {
       return;
     }
+    //console.log('workspace change event:', event);
+    if (event  && event.type === 'selected') {
+      //console.log('selected block id:', event.newElementId);
+      const blockId = event.newElementId;
+      const blockPositions = window.blockPositions || {};
+
+      // 清除旧的高亮
+      if (monacoEditor && highlightDecoration) {
+        monacoEditor.deltaDecorations(highlightDecoration, []);
+        highlightDecoration = null;
+      }
+
+      if (blockId && blockPositions[blockId]) {
+        const { start, end } = blockPositions[blockId];
+        currentHighlightBlockId = blockId;
+
+        // 添加新装饰器（需要确保monaco已加载）
+        if (monacoEditor && window.monaco) {
+          // console.log(start,end);
+          highlightDecoration = monacoEditor.deltaDecorations([], [
+            {
+              range: new window.monaco.Range(start, 1, end, 1),
+              options: {
+                isWholeLine: true,
+                className: 'selectionHighlight', // 使用官方选择高亮样式
+                minimap: {
+                  color: { id: 'editor.selectionHighlightBackground' },
+                  position: 1 // 显示在右侧
+                }
+              }
+            }
+          ]);
+
+        }
+      } else {
+        currentHighlightBlockId = null;
+      }
+    }
 
     // 忽略纯UI事件（选择、滚动、点击等），仅对数据变更响应
     if (event && (event.isUiEvent || event.isUi)) {
       return;
     }
-
     // 通知父页面发生变化（用于自动保存与未保存指示器）
     window.parent.postMessage({ type: 'blockly-change' }, '*');
     updatePythonCode();
@@ -172,13 +242,15 @@ async function initWorkspace() {
   // 首次准备好
   window.parent.postMessage({ type: 'blockly-ready' }, '*');
 
+  // 请求父页面的当前主题设置
+  window.parent.postMessage({ type: 'request-current-theme' }, '*');
+
   // 初始化浮动按钮和拖拽功能
   initFloatingToggle();
   initResizeHandle();
 
   // 初始化Python代码生成器
   initPythonGenerator();
-
   // 初次生成代码
   setTimeout(() => updatePythonCode(), 100);
 
@@ -186,7 +258,42 @@ async function initWorkspace() {
 
 // 接收父页面的指令
 window.addEventListener('message', (event) => {
-  const { type, data } = event.data || {};
+  const { type, data, payload } = event.data || {};
+
+  // 处理来自父页面的主题切换消息（通过payload传递）
+  if (payload && (payload === 'dark' || payload === 'light')) {
+    try {
+      // 更新Blockly工作区主题
+      if (workspace) {
+        const theme = payload === 'dark' ? DARK_THEME : Blockly.Themes.Classic;
+        workspace.setTheme(theme);
+        
+        // 更新body类名
+        if (payload === 'dark') {
+          document.body.classList.add('dark-theme');
+          document.body.classList.remove('light-theme');
+        } else {
+          document.body.classList.remove('dark-theme');
+          document.body.classList.add('light-theme');
+        }
+      }
+
+      // 更新自定义工具箱主题
+      if (toolboxManager) {
+        toolboxManager.setTheme(payload);
+      }
+
+      // 更新Monaco编辑器主题
+      if (monacoEditor) {
+        const monacoTheme = payload === 'dark' ? 'vs-dark' : 'vs';
+        monacoEditor.updateOptions({ theme: monacoTheme });
+      }
+
+      console.log('主题已切换到:', payload);
+    } catch (error) {
+      console.error('切换主题失败:', error);
+    }
+  }
 
   // 监听获取自定义块文件列表请求
   if (type === 'get_blocksList') {
@@ -249,7 +356,7 @@ window.addEventListener('message', (event) => {
   if (type === 'export-bly' && workspace) {
     try {
       const metadata = data?.metadata || {};
-      const filename = data?.filename || 'blockly-project.bly';
+      const filename = data?.filename || 'printflow3d-project.bly';
       const blyData = exportWorkspaceToBlyFile(workspace, metadata, filename);
       window.parent.postMessage({
         type: 'bly-exported',
@@ -365,6 +472,11 @@ window.addEventListener('message', (event) => {
 
       workspace.setTheme(theme);
 
+      // 更新自定义工具箱主题
+      if (toolboxManager) {
+        toolboxManager.setTheme(data.theme);
+      }
+
       // 更新Monaco编辑器主题
       if (monacoEditor) {
         const monacoTheme = data.theme === 'dark' ? 'vs-dark' : 'vs';
@@ -438,6 +550,13 @@ window.addEventListener('message', (event) => {
 
 // Monaco编辑器初始化
 function initMonacoEditor() {
+  // 检查容器是否存在
+  const codeEditorContainer = document.getElementById('codeEditor');
+  if (!codeEditorContainer) {
+    console.error('Monaco Editor container not found');
+    return;
+  }
+
   // 动态加载loader.js
   const loaderScript = document.createElement('script');
   loaderScript.src = 'libs/monaco-editor/vs/loader.js';
@@ -464,45 +583,88 @@ function initMonacoEditor() {
     require.config({ paths: { 'vs': 'libs/monaco-editor/vs' } });
 
     require(['vs/editor/editor.main'], function () {
-      const codeEditorContainer = document.getElementById('codeEditor');
-
-      monacoEditor = monaco.editor.create(codeEditorContainer, {
-        value: getUIMessage('GENERATED_CODE_DISPLAY'),
-        language: 'python',
-        theme: 'vs',
-        readOnly: true,
-        readOnlyMessage: {
-          value: getUIMessage('READ_ONLY_EDITOR'),
-          isTrusted: true
-        },
-        automaticLayout: true,
-        fontSize: 16,
-        lineNumbers: 'on',
-        roundedSelection: false,
-        scrollBeyondLastLine: false,
-        minimap: {
-          enabled: false
-        },
-        contextmenu: false,
-        selectOnLineNumbers: false,
-        scrollbar: {
-          vertical: 'auto',
-          horizontal: 'auto'
+      try {
+        // 检测当前主题状态
+        let currentTheme = 'dark';
+        
+        // 优先从URL参数获取主题
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlTheme = params.get('theme');
+          if (urlTheme === 'light' || urlTheme === 'dark') {
+            currentTheme = urlTheme;
+          }
+        } catch (e) {
+          // 如果URL没有主题参数，从body class获取
+          const isDarkTheme = document.body.classList.contains('dark-theme');
+          currentTheme = isDarkTheme ? 'dark' : 'light';
         }
-      });
+        
+        const initialTheme = currentTheme === 'dark' ? 'vs-dark' : 'vs';
 
-      // 监听窗口大小变化
-      window.addEventListener('resize', () => {
-        if (monacoEditor) {
-          monacoEditor.layout();
-        }
-      });
+        monacoEditor = monaco.editor.create(codeEditorContainer, {
+          value: getUIMessage('GENERATED_CODE_DISPLAY'),
+          language: 'python',
+          theme: initialTheme, // 根据当前主题初始化
+          readOnly: true,
+          readOnlyMessage: {
+            value: getUIMessage('READ_ONLY_EDITOR'),
+            isTrusted: true
+          },
+          automaticLayout: true,
+          fontSize: 16,
+          lineNumbers: 'on',
+          roundedSelection: false,
+          scrollBeyondLastLine: false,
+          minimap: {
+            enabled: false
+          },
+          contextmenu: false,
+          selectOnLineNumbers: false,
+          scrollbar: {
+            vertical: 'auto',
+            horizontal: 'auto'
+          }
+        });
+
+        console.log('Monaco Editor initialized successfully with theme:', initialTheme);
+
+        // 监听窗口大小变化
+        window.addEventListener('resize', () => {
+          if (monacoEditor) {
+            try {
+              monacoEditor.layout();
+            } catch (e) {
+              console.error('Monaco layout error:', e);
+            }
+          }
+        });
+
+        // 通知父页面Monaco编辑器已就绪
+        window.parent.postMessage({ type: 'monaco-ready' }, '*');
+      } catch (error) {
+        console.error('Failed to create Monaco Editor:', error);
+        // 重试一次
+        setTimeout(() => {
+          if (!monacoEditor) {
+            console.log('Retrying Monaco Editor initialization...');
+            initMonacoEditor();
+          }
+        }, 1000);
+      }
     });
   };
 
   // 添加错误处理
-  loaderScript.onerror = function () {
-    console.error('Failed to load Monaco Editor loader.js');
+  loaderScript.onerror = function (error) {
+    console.error('Failed to load Monaco Editor loader.js:', error);
+    // 重试一次
+    setTimeout(() => {
+      if (!monacoEditor && !document.querySelector('script[src*="monaco-editor/vs/loader.js"]')) {
+        console.log('Retrying Monaco Editor loader...');
+        initMonacoEditor();
+      }
+    }, 2000);
   };
 
   // 将脚本添加到DOM
@@ -542,6 +704,54 @@ function initPythonGenerator() {
   };
 }
 
+// 版本配置导入
+let versionConfig;
+try {
+  // 尝试导入版本配置
+  if (typeof module !== 'undefined' && module.exports) {
+    versionConfig = require('./config/versionConfig.js');
+  } else if (window.versionConfig) {
+    versionConfig = window.versionConfig;
+  } else {
+    // 回退默认配置
+    versionConfig = {
+      generatorVersion: '1.0.0',
+      apiVersion: '1.0.0',
+      moduleMappings: {}
+    };
+  }
+} catch (e) {
+  // 导入失败时使用默认配置
+  versionConfig = {
+    generatorVersion: '1.0.0',
+    apiVersion: '1.0.0',
+    moduleMappings: {}
+  };
+  console.warn('无法加载版本配置文件，使用默认配置');
+}
+
+// 生成文件头注释
+function generateHeaderComment() {
+  const now = new Date();
+  const dateString = now.toISOString().replace('T', ' ').substring(0, 19);
+  
+  const header = `"""
+# 3D打印流程控制代码
+# 生成时间: ${dateString}
+# 生成器版本: ${versionConfig.generatorVersion}
+# API版本: ${versionConfig.apiVersion}
+# 一致性标定状态: 已标定
+
+注意：
+- 此代码由Blockly可视化编程工具自动生成
+- 请确保运行环境中的3D打印运动控制库API版本与上述版本兼容
+- 如需修改，请在Blockly编辑器中进行，直接修改此文件可能导致版本不匹配问题
+"""
+`;
+  
+  return header;
+}
+
 // 生成Python代码
 function generatePythonCode() {
   if (!workspace) {
@@ -549,13 +759,184 @@ function generatePythonCode() {
   }
 
   try {
-    // 使用Blockly内置Python生成器
-    const code = Blockly.Python.workspaceToCode(workspace);
-    return code || getUIMessage('START_CREATING');
+    // 使用Blockly内置Python生成器，并获取块位置映射
+    const { cleanCode, blockPositions } = generateBlocksRange(workspace);
+    window.blockPositions = blockPositions;
+    
+    // 添加文件头注释
+    const header = generateHeaderComment();
+    
+    // 组合最终代码：文件头 + 生成的代码
+    const finalCode = header + '\n' + (cleanCode || getUIMessage('START_CREATING'));
+    
+    return finalCode;
   } catch (error) {
     console.error('代码生成失败:', error);
     return getUIMessage('CODE_GENERATION_ERROR', error.message);
   }
+}
+function generateBlocksRange(workspace) {
+  // 获取整个工作区的python代码
+  // 用正则表达式来匹配所有的定位注释
+  // function wrapWithComments(code, blockType) {//这是注释的生成格式
+  //     return `#BLOCKLY START:${blockType}#${code}#BLOCKLY END:${blockType}#`;
+  // }
+  //将blockType作为键值，将在代码块中的上下限存入Map<String,vector<Pair<Integer,Integer>>>中
+  // 其中Pair<Integer,Integer>表示代码块的起始位置和结束位置
+  //而且一个块可能用了多个，所以每一种块都需要vector存下所有的位置
+
+  //然后遍历工作区中所有的块，按照块的类型，得到vector<Pair<Integer,Integer>>，然后再按照同种块，不同先后顺序，得到块id和位置的唯一对应关系，存入Map<String,Pair<Integer,Integer>>中
+  //返回块id和位置的唯一对应关系Map<String,Pair<Integer,Integer>>和去掉定位注释的python代码
+
+  let code = Blockly.Python.workspaceToCode(workspace);
+  const lines = code.split('\n');
+  const blockMap = new Map();
+  const stack = [];
+
+  // 直接修改原始行数组
+  for (let lineIdx = 0; lineIdx < lines.length; lineIdx++) {
+    let line = lines[lineIdx];
+    let newLine = line;
+    let offset = 0;
+
+    // 处理当前行中的所有标记
+    while (true) {
+      const startIndex = newLine.indexOf('#BLOCKLY START:', offset);
+      const endIndex = newLine.indexOf('#BLOCKLY END:', offset);
+
+      let markerPos = -1;
+      let isStart = false;
+
+      // 确定最先出现的标记
+      if (startIndex !== -1 && (endIndex === -1 || startIndex < endIndex)) {
+        markerPos = startIndex;
+        isStart = true;
+      } else if (endIndex !== -1) {
+        markerPos = endIndex;
+        isStart = false;
+      }
+
+      if (markerPos === -1) break;
+
+      if (isStart) {
+        // 处理开始标记
+        const prefixLength = 15; // "#BLOCKLY START:".length
+        const endTagIndex = newLine.indexOf('#', markerPos + prefixLength);
+        // 直接截取类型部分
+        const blockType = newLine.substring(markerPos + prefixLength, endTagIndex);
+        stack.push({ type: blockType, line: lineIdx + 1 });
+
+        // 替换标记为空字符串
+        newLine = newLine.substring(0, markerPos) + newLine.substring(endTagIndex + 1);
+        offset = markerPos;
+      } else {
+        // 处理结束标记
+        const prefixLength = 13; // "#BLOCKLY END:".length
+        const endTagIndex = newLine.indexOf('#', markerPos + prefixLength);
+        // 直接截取类型部分
+        const blockType = newLine.substring(markerPos + prefixLength, endTagIndex);
+
+        if (!stack.length || stack[stack.length-1].type !== blockType) {
+          throw new Error(`Unmatched END tag for ${blockType} at line ${lineIdx+1}`);
+        }
+
+        const started = stack.pop();
+        if (!blockMap.has(blockType)) {
+          blockMap.set(blockType, []);
+        }
+        blockMap.get(blockType).push({
+          start: started.line,
+          end: lineIdx + 1
+        });
+
+        // 替换标记为空字符串
+        newLine = newLine.substring(0, markerPos) + newLine.substring(endTagIndex + 1);
+        offset = markerPos;
+      }
+    }
+
+    // 保留原始行（仅修改内容）
+    lines[lineIdx] = newLine;
+    if(lines[lineIdx].length===0){
+      lines[lineIdx]+=' ';
+    }
+  }
+
+  // 排序逻辑保持不变
+  for (const [type, positions] of blockMap) {
+    positions.sort((a, b) => a.start - b.start);
+  }
+  //将blockly块id和位置一一对应，步骤：
+  //预处理出来所有顶级块（无父节点）
+  //创建一个Map<String,vector<String>> ,key是块类型，value是所有该类型块的id，按照遍历到的先后顺序排序
+  //遍历所有顶级块,将出现的所有块类型和块id存入Map<String,vector<String>>中
+  //将现在得到的Map和之前处理代码时候得到的Map进行一一对应，得到Map<String,String>块id和位置的唯一对应关系
+  // 返回最终的Map<String,String>块id和位置的唯一对应关系
+
+  const idToPositions = new Map();
+  const allBlocks = [];
+  // 第一阶段：获取所有顶级块（无父块的块）
+  const topBlocks = workspace.getTopBlocks(false);
+  // console.log('顶级块数量:', topBlocks.length, '详情:', topBlocks);
+
+  const collectSubBlocks = (block) => {
+    allBlocks.push(block);
+    // console.log('收集块:', block.id, block.type);
+    // 获取直接子块（不包含嵌套子块）
+    const children = block.getChildren(false);
+    children.forEach(child => {
+      // console.log('处理子块:', child.id, '属于父块:', block.id);
+      collectSubBlocks(child);
+    });
+  };
+
+  // 遍历所有顶级块
+  topBlocks.forEach(topBlock => {
+    // console.log('开始处理顶级块:', topBlock.id);
+    collectSubBlocks(topBlock);
+  });
+
+  // console.log('总收集块数量:', allBlocks.length);
+
+  const typeToIds = new Map();
+  allBlocks.forEach(block => {
+    const type = block.type;
+    if (!typeToIds.has(type)) {
+      typeToIds.set(type, []);
+    }
+    typeToIds.get(type).push(block.id);
+  });
+  // console.log('typeToIds',typeToIds);
+  for (const [type, ids] of typeToIds.entries()) {
+    const positions = blockMap.get(type) || [];
+    // console.log('正在处理类型:', type, '找到位置:', positions, '对应IDs:', ids);
+
+    if (positions.length === 0) {
+      // console.warn(`类型 ${type} 在代码注释中未找到对应位置`);
+      // console.log('blockMap',blockMap);
+      continue;
+    }
+
+    // 添加更严格的长度校验
+    if (positions.length !== ids.length) {
+      // console.warn(`类型 ${type} 位置数量(${positions.length})与块数量(${ids.length})不匹配`,
+      //     '位置:', positions, 'IDs:', ids);
+      continue;
+    }
+
+    // 建立映射关系时添加索引输出
+    positions.forEach((pos, index) => {
+      // console.log(`映射 ${type}[${index}] -> ${ids[index]}`, pos);
+      idToPositions.set(ids[index], pos);
+    });
+  }
+  // console.log('blockMap',blockMap);
+  // console.log('topBlocks',workspace.getTopBlocks(false));
+  // console.log('idToPositions',idToPositions);
+  return {
+    cleanCode: lines.join('\n'),
+    blockPositions: Object.fromEntries(idToPositions)
+  };
 }
 
 // 更新Python代码显示
@@ -789,7 +1170,20 @@ window.BlocklyCodeAPI = {
   isSidebarVisible: () => isSidebarVisible,
   getSidebarState,
   setSidebarWidth,
-  initUIInternationalization
+  initUIInternationalization,
+  // 版本控制相关接口
+  getVersionInfo: () => ({
+    generatorVersion: versionConfig.generatorVersion,
+    apiVersion: versionConfig.apiVersion,
+    moduleMappings: versionConfig.moduleMappings
+  }),
+  // 检查API兼容性
+  checkApiCompatibility: (apiVersion) => {
+    if (versionConfig.checkCompatibility) {
+      return versionConfig.checkCompatibility(apiVersion);
+    }
+    return { compatible: true };
+  }
 };
 
 if (document.readyState === 'loading') {

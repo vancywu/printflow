@@ -118,7 +118,7 @@ export function showEditorsReloadPromptForLanguage(newLocale) {
 
         // 请求重载（每个容器独立配置）
         requestReload(container, RELOAD_TYPES.LANGUAGE, newLocale, {
-          // 代码编辑器显示“刷新”按钮并刷新浏览器 而Blockly重载自身
+          // 代码编辑器显示“刷新”按钮并刷新浏览器 而可视化编程工作区重载自身
           refreshLabels: !!isCode,
           onDirectReload: async (container) => {
             if (isCode) {
@@ -126,7 +126,7 @@ export function showEditorsReloadPromptForLanguage(newLocale) {
               window.location.reload();
               return;
             }
-            // Blockly重建工作区
+            // 可视化编程工作区重建工作区
             await reloadSingleEditorForLocale(container, newLocale);
             updateCurrentState(container, RELOAD_TYPES.LANGUAGE, newLocale);
           },

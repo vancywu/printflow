@@ -178,24 +178,35 @@
     align-items: center;
     justify-content: center;
     z-index: 1000;
+    animation: backdropFadeIn 0.2s ease-out;
+  }
+
+  @keyframes backdropFadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   .modal-container {
     background: var(--theme-panelBackground);
-    border-radius: 4px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
     border: 1px solid var(--theme-border);
     min-width: 420px;
     max-width: 560px;
     max-height: 80vh;
     overflow: hidden;
     animation: modalAppear 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    /* 移除绝对定位，使用 flexbox 居中（由 modal-backdrop 提供） */
   }
 
   @keyframes modalAppear {
     from {
       opacity: 0;
-      transform: scale(0.9) translateY(-8px);
+      transform: scale(0.95) translateY(-10px);
     }
     to {
       opacity: 1;
@@ -206,9 +217,10 @@
   .modal-header {
     display: flex;
     align-items: center;
-    padding: 16px 24px;
+    padding: 12px 16px;
     border-bottom: 1px solid var(--theme-border);
     gap: 8px;
+    background: var(--theme-secondaryBackground);
   }
 
   .modal-icon {
@@ -221,8 +233,8 @@
 
   .modal-title {
     margin: 0;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: 14px;
+    font-weight: 500;
     color: var(--theme-text);
     flex: 1;
     line-height: 1.4;
@@ -247,7 +259,7 @@
   }
 
   .modal-body {
-    padding: 16px 24px 20px;
+    padding: 16px;
   }
 
   .modal-message {
@@ -283,21 +295,22 @@
   .modal-footer {
     display: flex;
     justify-content: flex-end;
-    gap: 6px;
-    padding: 14px 24px 16px;
-    background: var(--theme-panelBackground);
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--theme-secondaryBackground);
+    border-top: 1px solid var(--theme-border);
   }
 
   .modal-button {
-    padding: 6px 14px;
-    border-radius: 2px;
-    font-size: 13px;
-    font-weight: 400;
+    padding: 5px 12px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-weight: 500;
     cursor: pointer;
-    transition: all 0.1s ease;
+    transition: all 0.15s ease;
     border: 1px solid transparent;
-    min-width: 75px;
-    height: 28px;
+    min-width: 70px;
+    height: 26px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -305,7 +318,7 @@
   }
 
   .modal-button-cancel {
-    background: var(--theme-panelBackground);
+    background: var(--theme-secondaryBackground);
     color: var(--theme-text);
     border-color: var(--theme-border);
   }
@@ -315,14 +328,14 @@
   }
 
   .modal-button-confirm {
-    background: #0e639c;
+    background: #0078d4;
     color: #ffffff;
-    border-color: #0e639c;
+    border-color: #0078d4;
   }
 
   .modal-button-confirm:hover {
-    background: #1177bb;
-    border-color: #1177bb;
+    background: #106ebe;
+    border-color: #106ebe;
   }
 
   .modal-button-confirm:active {

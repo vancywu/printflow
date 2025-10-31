@@ -1,7 +1,6 @@
 /**
  * Python 面向对象积木
  */
-
 // ------------------------
 // 工具函数
 // ------------------------
@@ -79,7 +78,8 @@ Blockly.Blocks['py_decorator'] = {
 Blockly.Python.forBlock['py_decorator'] = function (block) {
   const expr = block.getFieldValue('DEC_EXPR') || '';
   if (!expr) return '';
-  return `@${expr}\n`;
+  let code = `@${expr}\n`;
+  return wrapWithComments(code,'py_decorator');
 };
 
 // 基类/混入条目
@@ -97,7 +97,8 @@ Blockly.Blocks['py_base_item'] = {
 
 Blockly.Python.forBlock['py_base_item'] = function (block) {
   const expr = block.getFieldValue('BASE_EXPR') || '';
-  return expr ? expr + '\n' : '';
+  let code = expr ? expr + '\n' : '';
+  return wrapWithComments(code,'py_base_item');
 };
 
 // 参数项（用于 __init__ 与 方法定义）
@@ -148,7 +149,8 @@ Blockly.Python.forBlock['py_class_var'] = function (block) {
   const type = (block.getFieldValue('TYPE') || '').trim();
   const value = Blockly.Python.valueToCode(block, 'VALUE', Blockly.Python.ORDER_NONE) || 'None';
   const annotated = type ? `${name}: ${type}` : name;
-  return `${annotated} = ${value}\n`;
+  let code = `${annotated} = ${value}\n`;
+  return wrapWithComments(code,'py_class_var');
 };
 
 // __init__
@@ -171,7 +173,8 @@ Blockly.Python.forBlock['py_init_def'] = function (block) {
   const params = buildParamsFromChain(block, 'PARAMS', 'self');
   let body = Blockly.Python.statementToCode(block, 'BODY') || '';
   if (!body.trim()) body = getIndent() + 'pass\n';
-  return `\ndef __init__(${params}):\n${body}`;
+  let code = `\ndef __init__(${params}):\n${body}`;
+  return wrapWithComments(code,'py_init_def');
 };
 
 // 方法定义
@@ -218,7 +221,8 @@ Blockly.Python.forBlock['py_method_def'] = function (block) {
   if (!body.trim()) body = getIndent() + 'pass\n';
 
   const retAnn = ret ? ` -> ${ret}` : '';
-  return `\n${decos}def ${name}(${params})${retAnn}:\n${body}`;
+  let code = `\n${decos}def ${name}(${params})${retAnn}:\n${body}`;
+  return wrapWithComments(code,'py_method_def');
 };
 
 // @property getter
@@ -244,7 +248,8 @@ Blockly.Python.forBlock['py_property_getter'] = function (block) {
   let body = Blockly.Python.statementToCode(block, 'BODY') || '';
   if (!body.trim()) body = getIndent() + 'pass\n';
   const retAnn = ret ? ` -> ${ret}` : '';
-  return `\n@property\ndef ${name}(self)${retAnn}:\n${body}`;
+  let code = `\n@property\ndef ${name}(self)${retAnn}:\n${body}`;
+  return wrapWithComments(code,'py_property_getter');
 };
 
 // @<name>.setter
@@ -274,7 +279,8 @@ Blockly.Python.forBlock['py_property_setter'] = function (block) {
   if (valType) param += `: ${valType}`;
   let body = Blockly.Python.statementToCode(block, 'BODY') || '';
   if (!body.trim()) body = getIndent() + 'pass\n';
-  return `\n@${name}.setter\ndef ${name}(self, ${param}):\n${body}`;
+  let code = `\n@${name}.setter\ndef ${name}(self, ${param}):\n${body}`;
+  return wrapWithComments(code,'py_property_setter');
 };
 
 // return 语句
@@ -292,7 +298,8 @@ Blockly.Blocks['py_return'] = {
 
 Blockly.Python.forBlock['py_return'] = function (block) {
   const value = Blockly.Python.valueToCode(block, 'VALUE', Blockly.Python.ORDER_NONE) || '';
-  return value ? `return ${value}\n` : 'return\n';
+  let code = value ? `return ${value}\n` : 'return\n';
+  return wrapWithComments(code,'py_return');
 };
 
 // 类定义（聚合：装饰器 / 基类 / 成员）
@@ -326,7 +333,8 @@ Blockly.Python.forBlock['py_class_def'] = function (block) {
   if (decos) lines.push(decos);
   lines.push(`class ${className}${bases}:`);
   lines.push(body);
-  return lines.join('\n');
+  let code = lines.join('\n');
+  return wrapWithComments(code,'py_class_def');
 };
 
 // ------------------------
@@ -442,7 +450,8 @@ Blockly.Python.forBlock['py_new_instance_assign'] = function (block) {
   for (let i = 0; i < block.paramCount_; i++) {
     args.push(Blockly.Python.valueToCode(block, 'ARG' + i, Blockly.Python.ORDER_FUNCTION_CALL) || 'None');
   }
-  return `${varName} = ${className}(${args.join(', ')})\n`;
+  let code = `${varName} = ${className}(${args.join(', ')})\n`;
+  return wrapWithComments(code,'py_new_instance_assign');
 };
 
 // 方法调用（表达式/语句）
@@ -535,7 +544,8 @@ Blockly.Python.forBlock['py_attr_set'] = function (block) {
   const instance = Blockly.Python.valueToCode(block, 'INSTANCE', Blockly.Python.ORDER_MEMBER) || 'obj';
   const prop = block.getFieldValue('PROP_NAME') || 'prop';
   const value = Blockly.Python.valueToCode(block, 'VALUE', Blockly.Python.ORDER_ATOMIC) || 'None';
-  return `${instance}.${prop} = ${value}\n`;
+  let code = `${instance}.${prop} = ${value}\n`;
+  return wrapWithComments(code,'py_attr_set');
 };
 
 // 类变量访问/设置
@@ -571,7 +581,8 @@ Blockly.Python.forBlock['py_class_var_set2'] = function (block) {
   const cls = block.getFieldValue('CLASS_NAME') || 'MyClass';
   const varName = block.getFieldValue('VAR_NAME') || 'class_var';
   const value = Blockly.Python.valueToCode(block, 'VALUE', Blockly.Python.ORDER_ATOMIC) || 'None';
-  return `${cls}.${varName} = ${value}\n`;
+  let code = `${cls}.${varName} = ${value}\n`;
+  return wrapWithComments(code,'py_class_var_set2');
 };
 
 // super 调用（表达式/语句）
@@ -635,7 +646,8 @@ Blockly.Python.forBlock['py_instance_var'] = function (block) {
   const type = (block.getFieldValue('TYPE') || '').trim();
   const value = Blockly.Python.valueToCode(block, 'VALUE', Blockly.Python.ORDER_NONE) || 'None';
   const left = type ? `self.${name}: ${type}` : `self.${name}`;
-  return `${left} = ${value}\n`;
+  let code = `${left} = ${value}\n`;
+  return wrapWithComments(code,'py_instance_var');
 };
 
 // 调用类方法（ClassName.method(...)）
@@ -713,5 +725,6 @@ Blockly.Blocks['py_class_param_set'] = {
 Blockly.Python.forBlock['py_class_param_set'] = function (block) {
   const varName = block.getFieldValue('VAR_NAME') || 'param';
   const value = Blockly.Python.valueToCode(block, 'VALUE', Blockly.Python.ORDER_ATOMIC) || 'None';
-  return `${varName} = ${value}\n`;
+  let code = `${varName} = ${value}\n`;
+  return wrapWithComments(code,'py_class_param_set');
 };

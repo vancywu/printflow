@@ -2,8 +2,8 @@
 
 const files = [
   'print_message.js',
-  'print_number.js',
-  'import.js'
+  'say_something.js',
+  'test_block.js'
   // 可以继续添加更多自定义块文件
 ];
 

@@ -15,13 +15,13 @@ export const themeActions = {
     applyTheme(themeId);
 
     // 保存到localStorage
-    localStorage.setItem('blockly-ide-theme', themeId);
+    localStorage.setItem('printflow3d-theme', themeId);
   },
 
   // 切换自动主题模式
   setAutoTheme: (auto) => {
     autoTheme.set(auto);
-    localStorage.setItem('blockly-ide-auto-theme', auto.toString());
+    localStorage.setItem('printflow3d-auto-theme', auto.toString());
 
     if (auto) {
       // 跟随系统主题
@@ -34,8 +34,8 @@ export const themeActions = {
   // 初始化主题
   initTheme: () => {
     // 加载保存的设置
-    const savedTheme = localStorage.getItem('blockly-ide-theme');
-    const savedAutoTheme = localStorage.getItem('blockly-ide-auto-theme') === 'true';
+    const savedTheme = localStorage.getItem('printflow3d-theme');
+    const savedAutoTheme = localStorage.getItem('printflow3d-auto-theme') === 'true';
 
     autoTheme.set(savedAutoTheme);
 

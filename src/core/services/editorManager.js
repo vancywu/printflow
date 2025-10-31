@@ -113,7 +113,7 @@ class EditorManager {
    */
   async getOrCreateEditor(file, currentLanguage, parentContainer) {
     const editorType = this.getEditorType(file, currentLanguage);
-    const editorKey = `${file.id}_${editorType}`;
+    const editorKey = `${file.id}:${editorType}`;
 
     // 如果编辑器已存在，直接返回
     if (this.editors.has(editorKey)) {
@@ -179,8 +179,22 @@ class EditorManager {
       };
     } catch (error) {
       console.error('创建编辑器失败:', error);
+      console.error('错误详情:', {
+        fileName: file.name,
+        fileId: file.id,
+        editorType: editorType,
+        currentLanguage: currentLanguage,
+        errorMessage: error.message,
+        errorStack: error.stack
+      });
       parentContainer.removeChild(container);
-      throw error;
+      
+      // 重新抛出错误
+      const detailedError = /** @type {any} */ (new Error(
+        `创建${editorType}编辑器失败: ${error.message}`
+      ));
+      detailedError.originalError = error;
+      throw detailedError;
     }
   }
 
@@ -188,47 +202,74 @@ class EditorManager {
    * 创建代码编辑器实例
    */
   async createCodeEditor(container, file, currentLanguage) {
-    // 动态导入Monaco Editor相关代码
-    const { default: loader } = await import('@monaco-editor/loader');
     const { getEditorConfig } = await import('../services/editorConfig.js');
-
-    // 配置Monaco Editor（含界面语言）
-    const monacoLocale = this.getMonacoLocaleForCurrent();
-
-    // 配置 Monaco Environment - 返回空对象避免 AMD 加载问题
     const anyWindow = /** @type {any} */ (window);
-    if (!anyWindow.MonacoEnvironment) {
-      anyWindow.MonacoEnvironment = {
-        getWorker: function () {
-          return new Promise((resolve) => {
-            resolve({
-              postMessage: () => { },
-              addEventListener: () => { },
-              removeEventListener: () => { },
-              dispatchEvent: () => false,
-              terminate: () => { },
-              onerror: null,
-              onmessage: null,
-              onmessageerror: null
+    
+    let monaco;
+
+    // 优先使用全局Monaco对象
+    if (anyWindow.monaco && anyWindow.monaco.editor) {
+      console.log('使用已加载的全局Monaco对象');
+      monaco = anyWindow.monaco;
+    } else {
+      // 如果全局对象不存在，使用loader初始化
+      console.log('全局Monaco对象不存在，使用loader初始化...');
+      
+      const { default: loader } = await import('@monaco-editor/loader');
+      const monacoLocale = this.getMonacoLocaleForCurrent();
+
+      // 配置 Monaco Environment
+      if (!anyWindow.MonacoEnvironment) {
+        anyWindow.MonacoEnvironment = {
+          getWorker: function () {
+            return new Promise((resolve) => {
+              resolve({
+                postMessage: () => { },
+                addEventListener: () => { },
+                removeEventListener: () => { },
+                dispatchEvent: () => false,
+                terminate: () => { },
+                onerror: null,
+                onmessage: null,
+                onmessageerror: null
+              });
             });
-          });
+          }
+        };
+        console.log('已配置Monaco Environment');
+      }
+
+      loader.config({
+        paths: {
+          vs: '/blockly/libs/monaco-editor/vs',
+        },
+        'vs/nls': {
+          availableLanguages: { '*': monacoLocale },
+        },
+      });
+
+      monaco = await loader.init();
+
+      // 验证loader初始化结果
+      if (!monaco || !monaco.editor) {
+        // loader.init()返回undefined，检查全局对象
+        if (anyWindow.monaco && anyWindow.monaco.editor) {
+          console.log('loader已将Monaco加载到全局对象，使用全局monaco对象');
+          monaco = anyWindow.monaco;
+        } else {
+          const errorMsg = 'Monaco Editor初始化失败：loader.init()返回undefined且全局对象不可用';
+          console.error(errorMsg);
+          throw new Error(errorMsg);
         }
-      };
+      } else {
+        console.log('loader.init()成功返回Monaco对象');
+      }
     }
 
-    loader.config({
-      paths: {
-        vs: '/blockly/libs/monaco-editor/vs',
-      },
-      'vs/nls': {
-        availableLanguages: { '*': monacoLocale },
-      },
-    });
-
-    const monaco = await loader.init();
     const editorConfig = getEditorConfig();
 
     // 创建编辑器实例
+    console.log('创建Monaco编辑器实例，语言:', currentLanguage);
     const editor = monaco.editor.create(container, {
       value: file.content || '',
       language: currentLanguage,
@@ -348,10 +389,19 @@ class EditorManager {
     container.style.display = 'block';
     container.style.visibility = 'hidden';
 
-    // 创建iframe容器（附带界面语言）
+    // 获取当前主题
+    let currentTheme = 'dark'; // 默认深色主题
+    try {
+      const { getCurrentAppliedTheme } = await import('../../features/settings/themes/themes.js');
+      currentTheme = getCurrentAppliedTheme() || 'dark';
+    } catch (e) {
+      console.warn('无法获取当前主题，使用默认深色主题');
+    }
+
+    // 创建iframe容器（附带界面语言和主题）
     const iframe = document.createElement('iframe');
     const blocklyLang = this.getBlocklyLangForCurrent();
-    iframe.src = `/blockly/index.html?lang=${encodeURIComponent(blocklyLang)}`;
+    iframe.src = `/blockly/index.html?lang=${encodeURIComponent(blocklyLang)}&theme=${encodeURIComponent(currentTheme)}`;
     iframe.style.cssText = `
       width: 100%;
       height: 100%;
@@ -430,7 +480,7 @@ class EditorManager {
               version: '1.0.0',
               metadata: {
                 name: file.name,
-                description: '由Blockly IDE创建',
+                description: '由PrintFlow3D创建',
                 created: file.created || new Date().toISOString(),
                 modified: new Date().toISOString()
               },
@@ -496,7 +546,7 @@ class EditorManager {
                   version: '1.0.0',
                   metadata: {
                     name: file.name,
-                    description: '由Blockly IDE创建'
+                    description: '由PrintFlow3D创建'
                   },
                   workspace: workspaceData
                 }, null, 2);
@@ -767,7 +817,7 @@ class EditorManager {
    */
   switchToEditor(file, currentLanguage) {
     const editorType = this.getEditorType(file, currentLanguage);
-    const editorKey = `${file.id}_${editorType}`;
+    const editorKey = `${file.id}:${editorType}`;
 
     // 隐藏所有编辑器
     this.containers.forEach((container) => {
@@ -795,7 +845,7 @@ class EditorManager {
    */
   getEditor(file, currentLanguage) {
     const editorType = this.getEditorType(file, currentLanguage);
-    const editorKey = `${file.id}_${editorType}`;
+    const editorKey = `${file.id}:${editorType}`;
     return this.editors.get(editorKey);
   }
 
@@ -804,7 +854,7 @@ class EditorManager {
    */
   destroyEditor(file, currentLanguage) {
     const editorType = this.getEditorType(file, currentLanguage);
-    const editorKey = `${file.id}_${editorType}`;
+    const editorKey = `${file.id}:${editorType}`;
 
     const editor = this.editors.get(editorKey);
     const container = this.containers.get(editorKey);
@@ -855,7 +905,7 @@ class EditorManager {
     const fileIdsToDelete = new Set();
 
     this.editors.forEach((editor, key) => {
-      const fileId = key.split('_')[0];
+      const fileId = key.split(':')[0];
       if (!openFileIds.includes(fileId)) {
         keysToDelete.push(key);
         fileIdsToDelete.add(fileId);
@@ -907,6 +957,32 @@ class EditorManager {
       const customEvent = /** @type {CustomEvent} */ (event);
       const { iframe } = customEvent.detail;
       await this.handleBlocklyReloadComplete(iframe);
+    });
+
+    // 监听来自Blockly iframe的消息
+    window.addEventListener('message', async (event) => {
+      const { type } = event.data || {};
+      
+      // 处理主题请求
+      if (type === 'request-current-theme') {
+        try {
+          // 动态导入主题模块
+          const { getCurrentAppliedTheme } = await import('../../features/settings/themes/themes.js');
+          const currentTheme = getCurrentAppliedTheme();
+          
+          // 向请求的iframe发送当前主题
+          if (event.source && event.source.postMessage) {
+            // @ts-ignore - postMessage accepts string as second parameter
+            event.source.postMessage({
+              type: 'apply-theme',
+              data: { theme: currentTheme }
+            }, { targetOrigin: '*' });
+            console.log('已响应主题请求，发送主题:', currentTheme);
+          }
+        } catch (error) {
+          console.error('处理主题请求失败:', error);
+        }
+      }
     });
   }
 
