@@ -15,5 +15,5 @@ python.pythonGenerator.forBlock['test_block'] = function(block, generator) {
   var value_name = generator.valueToCode(block, 'NAME', python.Order.ATOMIC);
   // TODO: 将 python 组装到 code 变量中。
   var code = 'test';
-  return code;
+  return wrapWithComments(code, 'test_block');
 };

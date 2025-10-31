@@ -16,5 +16,5 @@ Blockly.Blocks['say_something'] = {
 Blockly.Python.forBlock['say_something'] = function (block) {
   var message = Blockly.Python.valueToCode(block, 'MESSAGE', Blockly.Python.ORDER_ATOMIC) || '""';
   var code = 'say(' + message + ')\n';
-  return code;
+  return wrapWithComments(code, 'say_something');
 };

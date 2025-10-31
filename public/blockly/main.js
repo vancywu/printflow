@@ -759,13 +759,12 @@ function generatePythonCode() {
   }
 
   try {
-    // 使用Blockly内置Python生成器，并获取块位置映射
-    const { cleanCode, blockPositions } = generateBlocksRange(workspace);
-    window.blockPositions = blockPositions;
-    
     // 添加文件头注释
     const header = generateHeaderComment();
-    
+    // 使用Blockly内置Python生成器，并获取块位置映射
+    const { cleanCode, blockPositions } = generateBlocksRange(workspace,header.split('\n').length);
+    window.blockPositions = blockPositions;
+
     // 组合最终代码：文件头 + 生成的代码
     const finalCode = header + '\n' + (cleanCode || getUIMessage('START_CREATING'));
     
@@ -775,7 +774,7 @@ function generatePythonCode() {
     return getUIMessage('CODE_GENERATION_ERROR', error.message);
   }
 }
-function generateBlocksRange(workspace) {
+function generateBlocksRange(workspace,headerLineCount) {
   // 获取整个工作区的python代码
   // 用正则表达式来匹配所有的定位注释
   // function wrapWithComments(code, blockType) {//这是注释的生成格式
@@ -845,8 +844,8 @@ function generateBlocksRange(workspace) {
           blockMap.set(blockType, []);
         }
         blockMap.get(blockType).push({
-          start: started.line,
-          end: lineIdx + 1
+          start: started.line+headerLineCount,
+          end: lineIdx + 1 + headerLineCount
         });
 
         // 替换标记为空字符串
