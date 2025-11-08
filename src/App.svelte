@@ -209,6 +209,17 @@
     }
   }
 
+  const channel = new BroadcastChannel('BlockEditChannel');
+  channel.onmessage = (e) => {console.log('模块收到:', e.data);
+    openBlockEditor();
+    const Subchannel = new BroadcastChannel('BlockEditChannel_Factory');
+    setTimeout(() => {
+      // console.log('延迟 2 秒后执行这段代码');
+      Subchannel.postMessage({ blockType: e.data });
+      // 这里写后续逻辑
+    }, 1000);
+  };
+
     // 显示块编辑页面
   function openBlockEditor() {
     // 创建页面文件对象

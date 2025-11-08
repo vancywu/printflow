@@ -202,6 +202,19 @@ BlockFactory.updateGenerator = function(block) {
   FactoryUtils.injectCode(generatorTA.value, 'generatorPre');
 };
 
+
+
+
+const channel = new BroadcastChannel('BlockEditChannel_Factory');
+channel.onmessage = (e) => {
+  console.log('factory模块收到:', e.data);
+  
+};
+
+
+
+
+
 /**
  * 初始化生成器代码区域。
  * 单次加载storage中的生成器代码到文本区域。
@@ -212,12 +225,6 @@ BlockFactory.initGenerator = function(blockType) {
   if (!languageSelect) {
     return;
   }
-  var previewBlock = BlockFactory.previewWorkspace.newBlock(blockType);
-  previewBlock.initSvg();
-  previewBlock.render();
-  previewBlock.setMovable(false);
-  previewBlock.setDeletable(false);
-  previewBlock.moveBy(15, 10);
   var language = languageSelect.value;
   var mask = document.getElementById('blocklyMask');
   var generatorPre = document.getElementById('generatorPre');
@@ -233,7 +240,7 @@ BlockFactory.initGenerator = function(blockType) {
       // 预填充生成的存根以供用户编辑
       try {
         var baseLang = 'Python';
-        var stub = FactoryUtils.getGeneratorStub(previewBlock, baseLang);
+        var stub = FactoryUtils.getGeneratorStubByName(blockType, baseLang);
         generatorTA.value = stub;
       } catch (e) {
         generatorTA.value = '';
@@ -250,7 +257,7 @@ BlockFactory.initGenerator = function(blockType) {
   }
 
   // 继续原有逻辑：根据选择语言生成存根并注入到预览区域
-  var generatorStub = FactoryUtils.getGeneratorStub(previewBlock, language);
+  var generatorStub = FactoryUtils.getGeneratorStubByName(blockType, language);
   generatorTA.value = generatorStub;
   FactoryUtils.injectCode(generatorStub, 'generatorPre');
 }
@@ -321,7 +328,7 @@ BlockFactory.updatePreview = function() {
       }
     }
     blockCreated = true;
-
+    console.log('更新预览，代码块类型:', blockType);
     // 创建预览代码块。
     var previewBlock = BlockFactory.previewWorkspace.newBlock(blockType);
     previewBlock.initSvg();
@@ -398,6 +405,7 @@ BlockFactory.showStarterBlock = function() {
   BlockFactory.mainWorkspace.clear();
   var xml = Blockly.utils.xml.textToDom(BlockFactory.STARTER_BLOCK_XML_TEXT);
   Blockly.Xml.domToWorkspace(xml, BlockFactory.mainWorkspace);
+  BlockFactory.initGenerator('block_type');
 };
 
 /**

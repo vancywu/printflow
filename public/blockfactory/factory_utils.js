@@ -49,6 +49,31 @@ FactoryUtils.cleanBlockType = function(blockType) {
   return blockType.replace(/\W/g, '_').replace(/^(\d)/, '_$1');
 };
 
+
+/**
+ * 通过名称获取指定代码块的生成器代码。
+ * @param {string} blockType 在预览工作区渲染的代码块名称。
+ * @param {string} generatorLanguage 'Python'。
+ * @return {string} 代码块的生成器代码。
+ */
+FactoryUtils.getGeneratorStubByName = function(blockType, language) {
+  if (blockType == 'block_type'){
+    var code = [];
+    code.push(`${language}.${language}Generator.forBlock['${blockType}'] = function(block, generator) {\n\tvar code = '#在这里输入想要生成的代码';\n\treturn code;\n};`)
+    return code.join('\n');
+  }
+  // 尝试从本地存储加载生成器代码
+  const generatorCode = loadStringFromLocalOrThrow(blockType);
+  if (generatorCode !== null) {
+    return generatorCode;
+  }else{
+    var code = [];
+    code.push(`${language}.${language}Generator.forBlock['${blockType}'] = function(block, generator) {\n\tvar code = '#在这里输入想要生成的代码';\n\treturn code;\n};`)
+    return code.join('\n');
+  }
+}
+
+
 /**
  * 获取指定代码块的生成器代码。
  * @param {!Blockly.Block} block 在预览工作区渲染的代码块。
@@ -131,7 +156,6 @@ FactoryUtils.getGeneratorStub = function(block, generatorLanguage) {
       'Lua': '',
       'Dart': ';'
     };
-    code.push("  // TODO: 将 " + language + " 组装到 code 变量中。");
     if (block.outputConnection) {
       code.push("  var code = '...';");
       code.push("  // TODO: 将 ORDER_NONE 改为正确的优先级。");
