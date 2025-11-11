@@ -434,6 +434,10 @@ Blockly.Blocks['standard_print_flow_module'] = {
     this.appendStatementInput("ON_LAYER_FINISH_BODY")
         .setCheck(null)
         .appendField("层扫描结束处理");
+    this.appendDummyInput("EPSILON")
+        .appendField("位置精度容差")
+        .appendField(new Blockly.FieldNumber(5, 0, 100), "EPSILON")
+        .setAlign(Blockly.ALIGN_RIGHT);
 
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
@@ -688,26 +692,23 @@ log.info('printFlow start')
 `;
   }
 
-  // isReachedPosition 工具方法
-  code += `    def isReachedPosition(self, distance, travel):
-`;
-  code += `        # 判断轴动计划和行程是否已到位
-`;
-  code += `        # distance: 轴动距离
-`;
-  code += `        # travel:   计划行程
-`;
-  code += `        EPSILON = 5 #轴位置精度容差,单位(mm)
-`;
-  code += `        #轴动距离-计划行程<=位置容差,已到位
-`;
-  code += `        isReached = (math.fabs(distance - travel) <= EPSILON)
-`;
-  code += `        log.info("    is reached position: %s = |%f - %f| <= %f" % (isReached, distance, travel, EPSILON))
-`;
-  code += `        return isReached
+  var epsilonValue = block.getFieldValue('EPSILON') || '5';
 
+  const template = `
+    def isReachedPosition(self, distance, travel):
+      # 判断轴动计划和行程是否已到位
+      # distance: 轴动距离
+      # travel:   计划行程
+      EPSILON = {{EPSILON_VALUE}} #轴位置精度容差,单位(mm)
+      #轴动距离-计划行程<=位置容差,已到位
+      isReached = (math.fabs(distance - travel) <= EPSILON)
+      log.info("    is reached position: %s = |%f - %f| <= %f" % (isReached, distance, travel, EPSILON))
+      return isReached
 `;
+
+// 动态替换EPSILON值
+  const isReachedPositionCode = template.replace('{{EPSILON_VALUE}}',epsilonValue );
+  code += isReachedPositionCode;
 
   // 创建实例
   code += `${varName} = PrintFlow()
