@@ -32,7 +32,7 @@
   <script src="run_prettify.js"></script>
   <!-- <link rel="stylesheet" href="cp.css"> -->
   <!-- 默认暗色 -->
-  <link id='themeLink' rel="stylesheet" href="factory_dark.css">
+  <!-- <link id='themeLink' rel="stylesheet" href="factory_dark.css"> -->
   <script>
     var blocklyFactory;
     var init = function() {
@@ -43,8 +43,68 @@
       window.addEventListener('beforeunload', blocklyFactory.confirmLeavePage);
     };
     window.addEventListener('load', init);
+
+    (function() {
+      let theme = 'dark'; // 默认深色主题
+      
+      // 优先从URL参数获取主题
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urlTheme = params.get('theme');
+        if (urlTheme === 'light' || urlTheme === 'dark') {
+          theme = urlTheme;
+          console.log('从URL参数获取主题:', theme);
+        }
+      } catch (e) {
+        console.warn('解析URL参数失败:', e);
+      }
+      
+      // 如果URL没有主题参数，尝试从父窗口获取
+      if (!new URLSearchParams(window.location.search).has('theme')) {
+        try {
+          if (window.parent && window.parent !== window) {
+            const rootEl = window.parent.document.documentElement;
+            if (rootEl) {
+              // 检查父页面的主题
+              if (rootEl.classList.contains('theme-light') || rootEl.getAttribute('data-theme') === 'light') {
+                theme = 'light';
+                console.log('从父页面获取主题: light');
+              } else if (rootEl.classList.contains('theme-dark') || rootEl.getAttribute('data-theme') === 'dark') {
+                theme = 'dark';
+                console.log('从父页面获取主题: dark');
+              }
+            }
+          }
+        } catch (e) {
+          // 跨域访问失败，使用默认主题
+          console.log('无法访问父页面主题，使用默认深色主题');
+        }
+      }
+      
+      // 动态创建并加载对应的样式表
+      const styleFile = theme === 'dark' ? 'factory_dark.css' : 'factory_light.css';
+      const link = document.createElement('link');
+      link.id = 'themeLink';
+      link.rel = 'stylesheet';
+      link.href = styleFile;
+      document.head.appendChild(link);
+      
+      // 同时设置body的class
+      document.addEventListener('DOMContentLoaded', function() {
+        if (theme === 'dark') {
+          document.body.classList.add('factory_dark.css');
+          document.body.classList.remove('factory_light.css');
+        } else {
+          document.body.classList.add('factory_light.css');
+          document.body.classList.remove('factory_dark.css');
+        }
+      });
+      
+      console.log('初始主题设置为:', theme);
+    })();
   </script>
 </head>
+
 <body>
   <div id="tabContainer">
     <div id="blockFactory_tab" class="tab tabon">代码块编辑区</div>
@@ -59,13 +119,40 @@
         const linkEl = document.getElementById('themeLink');
         const parts = linkEl.href.split('/');
         const currentTheme = parts[parts.length - 1];
-        if (theme === 'dark' && currentTheme === 'factory_light.css'){
+        if (theme === 'dark' && currentTheme === 'factory_light.css') {
           linkEl.href = 'factory_dark.css';
           console.log('收到父页面主题切换:', theme);
-        } else if (theme === 'light' && currentTheme === 'factory_dark.css'){
+        } else if (theme === 'light' && currentTheme === 'factory_dark.css') {
           linkEl.href = 'factory_light.css';
           console.log('收到父页面主题切换:', theme);
         }
+      }
+  
+      // 只处理包含 payload 的主题切换消息
+      if (!event.data || !event.data.payload) return;
+      
+      // 只处理有效的主题值
+      if (theme !== 'dark' && theme !== 'light') return;
+      
+      console.log(`收到父页面主题切换消息: ${theme}`);
+      
+      const linkEl = document.getElementById('themeLink');
+      if (!linkEl) return;
+      
+      const parts = linkEl.href.split('/');
+      const currentTheme = parts[parts.length - 1];
+      
+      // 切换样式表
+      if (theme === 'dark' && currentTheme !== 'style_dark.css') {
+        linkEl.href = 'factory_dark.css';
+        document.body.classList.add('factory_dark.css');
+        document.body.classList.remove('factory_light.css');
+        console.log('✓ 已切换到深色主题');
+      } else if (theme === 'light' && currentTheme !== 'factory_light.css') {
+        linkEl.href = 'factory_light.css';
+        document.body.classList.add('factory_light.css');
+        document.body.classList.remove('factory_dark.css');
+        console.log('✓ 已切换到浅色主题');
       }
     });
   </script>
@@ -104,29 +191,29 @@
         <label><input type="checkbox" id="blockDefCheck">代码块定义</label><br>
         <div id="blockDefSettings" class="subsettings">
           <label>格式:
-          <select id="exportFormat">
-            <option value="JSON">JSON</option>
-            <option value="JavaScript">JavaScript</option>
-          </select></label>
+            <select id="exportFormat">
+              <option value="JSON">JSON</option>
+              <option value="JavaScript">JavaScript</option>
+            </select></label>
           <br>
           <label>文件名:<br>
-          <input type="text" id="blockDef_filename"></label>
+            <input type="text" id="blockDef_filename"></label>
         </div>
         <br>
 
         <label><input type="checkbox" id="genStubCheck">生成器存根</label><br>
         <div id="genStubSettings" class="subsettings">
           <label>语言:
-          <select id="exportLanguage">
-            <option value="JavaScript">JavaScript</option>
-            <option value="Python">Python</option>
-            <option value="PHP">PHP</option>
-            <option value="Lua">Lua</option>
-            <option value="Dart">Dart</option>
-          </select></label>
+            <select id="exportLanguage">
+              <option value="JavaScript">JavaScript</option>
+              <option value="Python">Python</option>
+              <option value="PHP">PHP</option>
+              <option value="Lua">Lua</option>
+              <option value="Dart">Dart</option>
+            </select></label>
           <br>
           <label>文件名:<br>
-          <input type="text" id="generatorStub_filename"></label><br>
+            <input type="text" id="generatorStub_filename"></label><br>
         </div>
         <br>
       </form>
@@ -152,37 +239,37 @@
   <div id="workspaceFactoryContent">
     <div id="factoryHeader">
       <p>
-        <div class="dropdown">
+      <div class="dropdown">
         <button id="button_importBlocks">导入自定义代码块</button>
-          <div id="dropdownDiv_importBlocks" class="dropdown-content">
-            <input type="file" id="input_importBlocksJson" accept=".js, .json, .txt" class="inputfile">
-            <label for="input_importBlocksJson">从 JSON 导入</label>
-            <input type="file" id="input_importBlocksJs" accept=".js, .txt" class="inputfile">
-            <label for="input_importBlocksJs">从 Javascript 导入</label>
-          </div>
+        <div id="dropdownDiv_importBlocks" class="dropdown-content">
+          <input type="file" id="input_importBlocksJson" accept=".js, .json, .txt" class="inputfile">
+          <label for="input_importBlocksJson">从 JSON 导入</label>
+          <input type="file" id="input_importBlocksJs" accept=".js, .txt" class="inputfile">
+          <label for="input_importBlocksJs">从 Javascript 导入</label>
         </div>
+      </div>
 
-        <div class="dropdown">
+      <div class="dropdown">
         <button id="button_load">加载编辑</button>
-          <div id="dropdownDiv_load" class="dropdown-content">
-            <input type="file" id="input_loadToolbox" accept=".xml" class="inputfile">
-            <label for="input_loadToolbox">工具箱</label>
-            <input type="file" id="input_loadPreload" accept=".xml" class="inputfile">
-            <label for="input_loadPreload">工作区代码块</label>
-          </div>
+        <div id="dropdownDiv_load" class="dropdown-content">
+          <input type="file" id="input_loadToolbox" accept=".xml" class="inputfile">
+          <label for="input_loadToolbox">工具箱</label>
+          <input type="file" id="input_loadPreload" accept=".xml" class="inputfile">
+          <label for="input_loadPreload">工作区代码块</label>
         </div>
+      </div>
 
-        <div class="dropdown">
+      <div class="dropdown">
         <button id="button_export">导出</button>
-          <div id="dropdownDiv_export" class="dropdown-content">
-            <a id="dropdown_exportOptions">起始代码</a>
-            <a id="dropdown_exportToolbox">工具箱</a>
-            <a id="dropdown_exportPreload">工作区代码块</a>
-            <a id="dropdown_exportAll">全部</a>
-          </div>
+        <div id="dropdownDiv_export" class="dropdown-content">
+          <a id="dropdown_exportOptions">起始代码</a>
+          <a id="dropdown_exportToolbox">工具箱</a>
+          <a id="dropdown_exportPreload">工作区代码块</a>
+          <a id="dropdown_exportAll">全部</a>
         </div>
+      </div>
 
-        <button id="button_clear">清空</button>
+      <button id="button_clear">清空</button>
       </p>
     </div>
 
@@ -278,7 +365,7 @@
             <label><input type="checkbox" id="option_toolboxPosition_checkbox">工具箱末端</label><br>
             <label><input type="checkbox" id="option_oneBasedIndex_checkbox">一基索引</label><br>
             <label><input type="checkbox" id="option_sounds_checkbox">声音<br>
-            <label><input type="checkbox" id="option_trashcan_checkbox">垃圾桶</label><br>
+              <label><input type="checkbox" id="option_trashcan_checkbox">垃圾桶</label><br>
           </div>
         </div>
       </aside>
@@ -303,24 +390,24 @@
         <table>
           <tr id="blockLibrary">
             <td id="blockLibraryContainer">
-            <span>
-              <div class="dropdown">
-                <button id="button_blockLib">代码块库</button>
-                <div id="dropdownDiv_blockLib" class="dropdown-content">
-                  <a id="createNewBlockButton">创建新代码块</a>
+              <span>
+                <div class="dropdown">
+                  <button id="button_blockLib">代码块库</button>
+                  <div id="dropdownDiv_blockLib" class="dropdown-content">
+                    <a id="createNewBlockButton">创建新代码块</a>
+                  </div>
                 </div>
-              </div>
-              <select id="blockLibraryDropdown" style="display:none">
-              </select>
-            </span>
+                <select id="blockLibraryDropdown" style="display:none">
+                </select>
+              </span>
             </td>
             <td id="blockLibraryControls">
-            <button id="saveToBlockLibraryButton" title="保存代码块到代码块库。">
-              保存 "block_type"
-            </button>
-            <button id="removeBlockFromLibraryButton" title="从代码块库删除代码块。">
-              删除 "block_type"
-            </button>
+              <button id="saveToBlockLibraryButton" title="保存代码块到代码块库。">
+                保存 "block_type"
+              </button>
+              <button id="removeBlockFromLibraryButton" title="从代码块库删除代码块。">
+                删除 "block_type"
+              </button>
             </td>
           </tr>
         </table>
@@ -346,8 +433,7 @@
               <label for="files" class="buttonStyle">
                 <span class=>导入代码块库</span>
               </label>
-              <input id="files" type="file" name="files"
-                  accept="application/xml">
+              <input id="files" type="file" name="files" accept="application/xml">
               <button id="localSaveButton" title="将代码块库 XML 下载到本地文件。">
                 <span>下载代码块库</span>
               </button>
@@ -385,7 +471,7 @@
                     // TODO(#1269): 在重新启用“手动 JavaScript”模式前，用 JS-Interpreter 替换 eval()。
                     if (document.location.href.startsWith('file://')) {
                       document.write(
-                          '<option value="Manual-JS">手动 JavaScript&hellip;</option>');
+                        '<option value="Manual-JS">手动 JavaScript&hellip;</option>');
                     }
                   </script>
                 </select>
@@ -420,7 +506,7 @@
           </tr>
         </table>
       </td>
-      </tr>
+    </tr>
   </table>
 
   <div id="modalShadow"></div>
@@ -463,15 +549,42 @@
       <block type="type_other"></block>
     </category>
     <category name="Colour" id="colourCategory">
-      <block type="colour_hue"><mutation colour="20"></mutation><field name="HUE">20</field></block>
-      <block type="colour_hue"><mutation colour="65"></mutation><field name="HUE">65</field></block>
-      <block type="colour_hue"><mutation colour="120"></mutation><field name="HUE">120</field></block>
-      <block type="colour_hue"><mutation colour="160"></mutation><field name="HUE">160</field></block>
-      <block type="colour_hue"><mutation colour="210"></mutation><field name="HUE">210</field></block>
-      <block type="colour_hue"><mutation colour="230"></mutation><field name="HUE">230</field></block>
-      <block type="colour_hue"><mutation colour="260"></mutation><field name="HUE">260</field></block>
-      <block type="colour_hue"><mutation colour="290"></mutation><field name="HUE">290</field></block>
-      <block type="colour_hue"><mutation colour="330"></mutation><field name="HUE">330</field></block>
+      <block type="colour_hue">
+        <mutation colour="20"></mutation>
+        <field name="HUE">20</field>
+      </block>
+      <block type="colour_hue">
+        <mutation colour="65"></mutation>
+        <field name="HUE">65</field>
+      </block>
+      <block type="colour_hue">
+        <mutation colour="120"></mutation>
+        <field name="HUE">120</field>
+      </block>
+      <block type="colour_hue">
+        <mutation colour="160"></mutation>
+        <field name="HUE">160</field>
+      </block>
+      <block type="colour_hue">
+        <mutation colour="210"></mutation>
+        <field name="HUE">210</field>
+      </block>
+      <block type="colour_hue">
+        <mutation colour="230"></mutation>
+        <field name="HUE">230</field>
+      </block>
+      <block type="colour_hue">
+        <mutation colour="260"></mutation>
+        <field name="HUE">260</field>
+      </block>
+      <block type="colour_hue">
+        <mutation colour="290"></mutation>
+        <field name="HUE">290</field>
+      </block>
+      <block type="colour_hue">
+        <mutation colour="330"></mutation>
+        <field name="HUE">330</field>
+      </block>
     </category>
   </xml>
 
@@ -776,4 +889,5 @@
   </xml>
 
 </body>
+
 </html>
