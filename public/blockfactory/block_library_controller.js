@@ -61,6 +61,7 @@ BlockLibraryController.prototype.removeFromBlockLibrary = function() {
  * @param {string} blockType 要在 Block Factory 编辑的代码块。
  */
 BlockLibraryController.prototype.openBlock = function(blockType) {
+  console.log('从代码块库打开代码块，类型:', blockType);
   if (blockType) {
     var xml = this.storage.getBlockXml(blockType);
     BlockFactory.mainWorkspace.clear();

@@ -214,10 +214,9 @@
     openBlockEditor();
     const Subchannel = new BroadcastChannel('BlockEditChannel_Factory');
     setTimeout(() => {
-      // console.log('延迟 2 秒后执行这段代码');
       Subchannel.postMessage({ blockType: e.data });
       // 这里写后续逻辑
-    }, 1000);
+    }, 500);
   };
 
     // 显示块编辑页面

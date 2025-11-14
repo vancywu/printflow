@@ -446,8 +446,6 @@
       h.setEnabled(g.enabled); 
       if (g.enabled) 
         h.onAction(function (k, l) { 
-          // console.log(777777777777777);
-          // console.log(a,'----',b,'----',c,'----',d,'----',g);
           hide$$module$build$src$core$contextmenu(); 
           requestAnimationFrame(() => { 
             setTimeout(() => { 
@@ -475,19 +473,59 @@
     const c = $.createElement$$module$build$src$core$utils$xml("comment"); b || c.setAttribute("id", a.id); b = a.workspace; const d = a.getRelativeToSurfaceXY(); d.x = b.RTL ? b.getWidth() - d.x : d.x; c.setAttribute("x", `${d.x}`); c.setAttribute("y", `${d.y}`); c.setAttribute("w", `${a.getSize().width}`); c.setAttribute("h", `${a.getSize().height}`); a.getText() && (c.textContent = a.getText()); a.isCollapsed() && c.setAttribute("collapsed", "true"); a.isOwnEditable() || c.setAttribute("editable",
       "false"); a.isOwnMovable() || c.setAttribute("movable", "false"); a.isOwnDeletable() || c.setAttribute("deletable", "false"); return c
   }; variablesToDom$$module$build$src$core$xml = function (a) { const b = $.createElement$$module$build$src$core$utils$xml("variables"); for (let c = 0; c < a.length; c++) { const d = a[c], e = $.createElement$$module$build$src$core$utils$xml("variable"); e.appendChild($.createTextNode$$module$build$src$core$utils$xml(d.getName())); d.getType() && e.setAttribute("type", d.getType()); e.id = d.getId(); b.appendChild(e) } return b };
-  blockToDomWithXY$$module$build$src$core$xml = function (a, b) { if (a.isInsertionMarker() && (a = a.getChildren(!1)[0], !a)) return new DocumentFragment; let c = 0; a.workspace.RTL && (c = a.workspace.getWidth()); b = blockToDom$$module$build$src$core$xml(a, b); if (isElement$$module$build$src$core$xml(b)) { const d = a.getRelativeToSurfaceXY(); b.setAttribute("x", String(Math.round(a.workspace.RTL ? c - d.x : d.x))); b.setAttribute("y", String(Math.round(d.y))) } return b };
+  blockToDomWithXY$$module$build$src$core$xml = function (a, b) { 
+    if (a.isInsertionMarker() && (a = a.getChildren(!1)[0], !a)) 
+      return new DocumentFragment; 
+    let c = 0; 
+    a.workspace.RTL && (c = a.workspace.getWidth()); 
+    b = blockToDom$$module$build$src$core$xml(a, b); 
+    if (isElement$$module$build$src$core$xml(b)) { 
+      const d = a.getRelativeToSurfaceXY(); 
+      b.setAttribute("x", String(Math.round(a.workspace.RTL ? c - d.x : d.x))); 
+      b.setAttribute("y", String(Math.round(d.y))) 
+    } 
+    return b 
+  };
   fieldToDom$$module$build$src$core$xml = function (a) { if (a.isSerializable()) { const b = $.createElement$$module$build$src$core$utils$xml("field"); b.setAttribute("name", a.name || ""); return a.toXml(b) } return null }; allFieldsToDom$$module$build$src$core$xml = function (a, b) { for (const c of a.getFields()) (a = fieldToDom$$module$build$src$core$xml(c)) && b.appendChild(a) };
   blockToDom$$module$build$src$core$xml = function (a, b) {
-    if (a.isInsertionMarker()) return (b = a.getChildren(!1)[0]) ? blockToDom$$module$build$src$core$xml(b) : new DocumentFragment; const c = $.createElement$$module$build$src$core$utils$xml(a.isShadow() ? "shadow" : "block"); c.setAttribute("type", a.type); b || (c.id = a.id); if (a.mutationToDom) { var d = a.mutationToDom(); d && (d.hasChildNodes() || d.hasAttributes()) && c.appendChild(d) } allFieldsToDom$$module$build$src$core$xml(a, c); if (d = a.getCommentText()) {
-      var e = a.getIcon(IconType$$module$build$src$core$icons$icon_types.COMMENT),
-      f = e.getBubbleSize(), g = e.bubbleIsVisible(); e = e.getBubbleLocation(); var h = $.createElement$$module$build$src$core$utils$xml("comment"); h.appendChild($.createTextNode$$module$build$src$core$utils$xml(d)); h.setAttribute("pinned", `${g}`); h.setAttribute("h", `${f.height}`); h.setAttribute("w", `${f.width}`); e && (h.setAttribute("x", `${a.workspace.RTL ? a.workspace.getWidth() - (e.x + f.width) : e.x}`), h.setAttribute("y", `${e.y}`)); c.appendChild(h)
-    } a.data && (d = $.createElement$$module$build$src$core$utils$xml("data"), d.appendChild($.createTextNode$$module$build$src$core$utils$xml(a.data)),
-      c.appendChild(d)); for (d = 0; d < a.inputList.length; d++) {
+    if (a.isInsertionMarker()) 
+      return (b = a.getChildren(!1)[0]) ? blockToDom$$module$build$src$core$xml(b) : new DocumentFragment; 
+    const c = $.createElement$$module$build$src$core$utils$xml(a.isShadow() ? "shadow" : "block"); 
+    c.setAttribute("type", a.type); 
+    b || (c.id = a.id); 
+    if (a.mutationToDom) { 
+      var d = a.mutationToDom(); 
+      d && (d.hasChildNodes() || d.hasAttributes()) && c.appendChild(d) 
+    } 
+    allFieldsToDom$$module$build$src$core$xml(a, c); 
+    if (d = a.getCommentText()) {
+      var e = a.getIcon(IconType$$module$build$src$core$icons$icon_types.COMMENT), f = e.getBubbleSize(), g = e.bubbleIsVisible(); 
+      e = e.getBubbleLocation(); 
+      var h = $.createElement$$module$build$src$core$utils$xml("comment"); 
+      h.appendChild($.createTextNode$$module$build$src$core$utils$xml(d)); 
+      h.setAttribute("pinned", `${g}`); 
+      h.setAttribute("h", `${f.height}`); 
+      h.setAttribute("w", `${f.width}`); 
+      e && (h.setAttribute("x", `${a.workspace.RTL ? a.workspace.getWidth() - (e.x + f.width) : e.x}`), h.setAttribute("y", `${e.y}`)); 
+      c.appendChild(h)
+    } 
+    a.data && (d = $.createElement$$module$build$src$core$utils$xml("data"), d.appendChild($.createTextNode$$module$build$src$core$utils$xml(a.data)), c.appendChild(d)); for (d = 0; d < a.inputList.length; d++) {
         f = a.inputList[d]; var k = void 0; g = !0; f.type !== $.inputTypes$$module$build$src$core$inputs$input_types.DUMMY && f.type !== $.inputTypes$$module$build$src$core$inputs$input_types.END_ROW && (e = f.connection.targetBlock(), f.type === $.inputTypes$$module$build$src$core$inputs$input_types.VALUE ? k = $.createElement$$module$build$src$core$utils$xml("value") : f.type === $.inputTypes$$module$build$src$core$inputs$input_types.STATEMENT && (k = $.createElement$$module$build$src$core$utils$xml("statement")),
           h = f.connection.getShadowDom(), !h || e && e.isShadow() || k.appendChild(cloneShadow$$module$build$src$core$xml(h, b)), e && (e = blockToDom$$module$build$src$core$xml(e, b), e.nodeType === NodeType$$module$build$src$core$utils$dom.ELEMENT_NODE && (k.appendChild(e), g = !1)), k.setAttribute("name", f.name), g || c.appendChild(k))
-      } a.inputsInline !== void 0 && a.inputsInline !== a.inputsInlineDefault && c.setAttribute("inline", String(a.inputsInline)); a.isCollapsed() && c.setAttribute("collapsed", "true"); a.isEnabled() || c.setAttribute("disabled-reasons",
-        Array.from(a.getDisabledReasons()).map(encodeURIComponent).join(",")); a.isOwnDeletable() || c.setAttribute("deletable", "false"); a.isOwnMovable() || c.setAttribute("movable", "false"); a.isOwnEditable() || c.setAttribute("editable", "false"); k = a.getNextBlock(); let l; k && (d = blockToDom$$module$build$src$core$xml(k, b), d.nodeType === NodeType$$module$build$src$core$utils$dom.ELEMENT_NODE && (l = $.createElement$$module$build$src$core$utils$xml("next"), l.appendChild(d), c.appendChild(l))); a = a.nextConnection && a.nextConnection.getShadowDom();
-    !a || k && k.isShadow() || l.appendChild(cloneShadow$$module$build$src$core$xml(a, b)); return c
+    } 
+    a.inputsInline !== void 0 && a.inputsInline !== a.inputsInlineDefault && c.setAttribute("inline", String(a.inputsInline)); 
+    a.isCollapsed() && c.setAttribute("collapsed", "true"); 
+    a.isEnabled() || c.setAttribute("disabled-reasons", Array.from(a.getDisabledReasons()).map(encodeURIComponent).join(",")); 
+    a.isOwnDeletable() || c.setAttribute("deletable", "false"); 
+    a.isOwnMovable() || c.setAttribute("movable", "false"); 
+    a.isOwnEditable() || c.setAttribute("editable", "false"); 
+    k = a.getNextBlock(); 
+    let l; 
+    k && (d = blockToDom$$module$build$src$core$xml(k, b), d.nodeType === NodeType$$module$build$src$core$utils$dom.ELEMENT_NODE && (l = $.createElement$$module$build$src$core$utils$xml("next"), l.appendChild(d), c.appendChild(l))); 
+    a = a.nextConnection && a.nextConnection.getShadowDom();
+    !a || k && k.isShadow() || l.appendChild(cloneShadow$$module$build$src$core$xml(a, b)); 
+
+    return c
   };
   cloneShadow$$module$build$src$core$xml = function (a, b) {
     let c = a = a.cloneNode(!0), d; for (; c;)if (b && c.nodeName === "shadow" && c.removeAttribute("id"), c.firstChild) c = c.firstChild; else {
@@ -521,7 +559,11 @@
       var d = c.bottom; c = b.RTL ? c.right : c.left; var e = Infinity; let f = -Infinity, g = Infinity; for (let h = 0; h < a.length; h++) { const k = b.getBlockById(a[h]).getRelativeToSurfaceXY(); k.y < g && (g = k.y); k.x < e && (e = k.x); k.x > f && (f = k.x) } d = d - g + 10; c = b.RTL ? c - f : c - e; for (e = 0; e < a.length; e++)b.getBlockById(a[e]).moveBy(c,
         d, ["create"])
     } return a
-  }; $.domToBlock$$module$build$src$core$xml = function (a, b) { a = domToBlockInternal$$module$build$src$core$xml(a, b); b.rendered && triggerQueuedRenders$$module$build$src$core$render_management(); return a };
+  }; $.domToBlock$$module$build$src$core$xml = function (a, b) { 
+    a = domToBlockInternal$$module$build$src$core$xml(a, b); 
+    b.rendered && triggerQueuedRenders$$module$build$src$core$render_management(); 
+    return a 
+  };
   domToBlockInternal$$module$build$src$core$xml = function (a, b) {
     $.disable$$module$build$src$core$events$utils(); var c = b.getAllVariables(); let d; try {
       if (d = domToBlockHeadless$$module$build$src$core$xml(a, b), b.rendered) { const e = d, f = d.getDescendants(!1); e.setConnectionTracking(!1); for (let g = f.length - 1; g >= 0; g--)f[g].initSvg(); for (let g = f.length - 1; g >= 0; g--)f[g].queueRender(); setTimeout(function () { e.disposed || e.setConnectionTracking(!0) }, 1); b.resizeContents() } else {
@@ -878,16 +920,21 @@
       }, 
       callback(a) { 
         if (a.block) { 
-          console.log("编辑块", a.block.type);
-          console.log(a);
+          //创建信道
           const channel = new BroadcastChannel('BlockEditChannel');
-
-          // const svgElem = document.querySelector(a.block);
-          // const svgData = new XMLSerializer().serializeToString(svgElem);
-          // console.log(svgData);
-          // channel.postMessage({ svg: svgData });
-
-          channel.postMessage({ blockType: a.block.type });
+          //获取文本信息
+          try {
+            localStorage.setItem(a.block.type+'_#BLOCK#', a.block);
+            var blockText = localStorage.getItem(a.block.type+'_#BLOCK#');
+            localStorage.removeItem(a.block.type+'_#BLOCK#');
+          } catch (e) {
+            throw new Error('保存失败: ' + (e && e.message ? e.message : e));
+          }
+          // 将要编辑的块信息保存到window.parent的全局变量中
+          window.parent.tempEditBlock = a;
+          console.log('已保存到window.parent全局变量 valueA：', window.parent.tempEditBlock);
+          // 发送消息通知其他窗口
+          channel.postMessage({ blockType: a.block.type , blockTextData: blockText});
         } 
       }, 
       scopeType: ContextMenuRegistry$$module$build$src$core$contextmenu_registry.ScopeType.BLOCK,
@@ -1663,7 +1710,6 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
     } 
     //--------------------------------------------------------------------------------------------------------------------------------
     getContextMenuOptions(a, b) {
-      // console.log(a.block.type, 6666666666666, a, b);
       const c = []; 
       for (const d of this.registeredItems.values()) {
         if (d.scopeType) { 
@@ -1674,31 +1720,20 @@ ${b} to its parent, because: ${a}`); this.childBlock = c; this.childState = d
           if (d.scopeType === ScopeType$$module$build$src$core$contextmenu_registry.WORKSPACE && !a.workspace) 
             continue 
         } 
-        // console.log('+++++++++',d);
         let e; 
         e = { scope: a, weight: d.weight }; 
         if (d.separator){ 
           e = Object.assign({}, e, { separator: !0 }); 
-          // console.log(111111111111111);
         }
         else {
           const f = d.preconditionFn(a, b); 
-          // console.log('**********',f);
           if (f === "hidden") 
             continue; 
-          // console.log(22222222222222);
           const g = typeof d.displayText === "function" ? d.displayText(a) : d.displayText; 
           e = Object.assign({}, e, { text: g, callback: d.callback, enabled: f === "enabled" })
         } 
-        // console.log('-------',e);
         c.push(e)
       } 
-      // let e; 
-      // e = { scope: a, weight: d.weight }; 
-      // const g = typeof d.displayText === "function" ? d.displayText(a) : d.displayText; 
-      // e = Object.assign({}, e, { text: g, callback: d.callback, enabled: true })
-      // c.push;
-
       c.sort(function (d, e) { return d.weight - e.weight }); 
       return c
     }

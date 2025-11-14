@@ -126,7 +126,6 @@ BlockFactory.updateLanguage = function() {
     var format = document.getElementById('format').value;
     if (format === 'Manual-JSON' && BlockFactory.updateBlocksFlagDelayed) {
       var json_code = document.getElementById('languageTA').value;
-      console.log('手动编辑的 JSON 更新代码块定义',json_code);
     }
 
     if (format === 'Manual-JSON') {
@@ -149,15 +148,6 @@ BlockFactory.updateLanguage = function() {
   BlockFactory.updatePreview();
 };
 
-/**
- * 更新生成器代码。
- * @param {!Blockly.Block} block 在预览工作区渲染的代码块。
- */
-BlockFactory.updateGenerator = function(block) {
-  var language = document.getElementById('language').value;
-  var generatorStub = FactoryUtils.getGeneratorStub(block, language);
-  FactoryUtils.injectCode(generatorStub, 'generatorPre');
-};
 
 /**
  * 更新生成器代码。每次刷新时调用。
@@ -169,7 +159,6 @@ BlockFactory.updateGenerator = function(block) {
     return;
   }
   var language = languageSelect.value;
-  console.log('更新生成器，语言:', language);
 
   var mask = document.getElementById('blocklyMask');
   var generatorPre = document.getElementById('generatorPre');
@@ -205,10 +194,53 @@ BlockFactory.updateGenerator = function(block) {
 
 
 
+/**
+ * 接收修改已有代码块的消息。
+ * 获取该代码块的Blockly定义与生成器代码。
+ * @param {!Blockly.Block} editBlockTarget 请求修改的代码块。
+ */
 const channel = new BroadcastChannel('BlockEditChannel_Factory');
 channel.onmessage = (e) => {
-  console.log('factory模块收到:', e.data);
-  
+  console.log('factory模块收到:', e);
+  //从父页面全局变量获取tempEditBlock
+  //blockly定义
+  var editBlockTarget = window.parent.tempEditBlock;
+  console.log('factory模块获取tempBlock:', editBlockTarget);
+  //xml定义
+  var xmlText = Blockly.Xml.blockToDom(editBlockTarget.block);
+  //文本信息
+  var textInfo = e.data.blockType.blockTextData;
+  //代码块名称
+  var blockType = e.data.blockType.blockType;
+
+  console.log(editBlockTarget, '|||||', xmlText, '|||||', textInfo, '|||||', blockType);
+
+
+  var xmlElement = Blockly.utils.xml.createElement('xml');
+  var domTMP = Blockly.Xml.blockToDomWithXY(editBlockTarget.block);
+  domTMP.textContent = textInfo;
+  console.log('domTMP:', domTMP);
+
+  var xml1111111 = convertSimpleToFactoryDOM(domTMP);
+  console.log('xml1111111:', xml1111111);
+
+  // xmlElement.appendChild(domTMP);
+  // console.log('xmlElement:', xmlElement);
+  // var xmlTextTMP = Blockly.Xml.domToText(xmlElement);
+  // console.log('xmlTextTMP:', xmlTextTMP);
+
+  // var xmlTextTmp = '<xml xmlns="https://developers.google.com/blockly/xml"><block type="factory_base" id="fnvGyK,q;8CuJ1q9,O{(" deletable="false" movable="false" x="10" y="10"><mutation connections="NONE"></mutation><field name="NAME">test</field><field name="INLINE">AUTO</field><field name="CONNECTIONS">NONE</field><statement name="INPUTS"><block type="input_dummy" id=")1dB.rUGO#_ozty7j=qz"><field name="ALIGN">LEFT</field><statement name="FIELDS"><block type="field_static" id="yJoHOIoMBN5h)CrHrI{Z"><field name="TEXT">测试信息</field></block></statement></block></statement><value name="TOOLTIP"><block type="text" id="j2qF;Q6L.+c9ddRMwD.9" deletable="false" movable="false"><field name="TEXT"></field></block></value><value name="HELPURL"><block type="text" id="6(JPE$6gZ+.OO,m$N`~Y" deletable="false" movable="false"><field name="TEXT"></field></block></value><value name="COLOUR"><block type="colour_hue" id="7nEzF$E)8s|4@XmY;}I3"><mutation colour="#5b67a5"></mutation><field name="HUE">230</field></block></value></block></xml>';
+  // BlockFactory.mainWorkspace.clear();
+  // xmlText = Blockly.utils.xml.textToDom(xmlTextTmp);
+
+  var finalXml = Blockly.utils.xml.createElement('xml');
+  finalXml.appendChild(xml1111111);
+
+  BlockFactory.mainWorkspace.clear();
+  Blockly.Xml.domToWorkspace(finalXml, BlockFactory.mainWorkspace);
+  BlockFactory.updatePreview();
+  // var xmlText_2 = Blockly.Xml.blockToDom(editBlockTarget.focusedNode);
+  // console.log('|||||', xmlText_2);
 };
 
 
@@ -328,7 +360,13 @@ BlockFactory.updatePreview = function() {
       }
     }
     blockCreated = true;
-    console.log('更新预览，代码块类型:', blockType);
+    // console.log('更新预览，代码块类型:', blockType);
+
+    // var curXml = Blockly.Xml.workspaceToDom(BlockFactory.mainWorkspace);
+    // console.log('当前主工作区 XML:', curXml);
+    // var xmlText = Blockly.Xml.domToText(curXml);
+    // console.log('当前主工作区 XML 文本:', xmlText);
+
     // 创建预览代码块。
     var previewBlock = BlockFactory.previewWorkspace.newBlock(blockType);
     previewBlock.initSvg();
@@ -404,6 +442,7 @@ BlockFactory.disableEnableLink = function() {
 BlockFactory.showStarterBlock = function() {
   BlockFactory.mainWorkspace.clear();
   var xml = Blockly.utils.xml.textToDom(BlockFactory.STARTER_BLOCK_XML_TEXT);
+  console.log('渲染起始块，xml:', xml);
   Blockly.Xml.domToWorkspace(xml, BlockFactory.mainWorkspace);
   BlockFactory.initGenerator('block_type');
 };
