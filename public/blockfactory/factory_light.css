@@ -44,6 +44,20 @@ p {
   padding: 5px 0;
 }
 
+.prettyprint, .prettyprint * {
+  font-family: Consolas, "Courier New", monospace;
+    font-weight: normal;
+    font-size: 15px;
+}
+
+
+#generatorTA {
+  display: none;
+  font-family: Consolas, "Courier New", monospace;
+  font-weight: normal;
+  font-size: 15px;
+}
+
 #factoryHeader {
   display: table;
   height: 10%;
@@ -76,7 +90,9 @@ pre,
 
 #languageTA {
   display: none;
-  font: 10pt monospace;
+  font-family: Consolas, "Courier New", monospace;
+  font-weight: normal;
+  font-size: 15px;
 }
 
 .downloadButton {
