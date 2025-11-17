@@ -64,10 +64,20 @@ async function executeCodeWithSelectedInterpreter(code, interpreterSettings) {
     const configuredTimeoutMs = Number(interpreterSettings?.timeoutMs) || 60000;
     const timeoutMs = Math.max(100, Math.min(60000, configuredTimeoutMs));
 
+    const env = { ...process.env, PYTHONUNBUFFERED: '1' };
+
+    // 如果有自定义库路径，添加到 PYTHONPATH
+    if (interpreterSettings.libPaths && Array.isArray(interpreterSettings.libPaths)) {
+      const customPaths = interpreterSettings.libPaths.join(path.delimiter);
+      env.PYTHONPATH = env.PYTHONPATH
+          ? `${customPaths}${path.delimiter}${env.PYTHONPATH}`
+          : customPaths;
+    }
+
     const child = spawn(command[0], command.slice(1), {
       stdio: ['pipe', 'pipe', 'pipe'],
       shell: false,
-      env: { ...process.env, PYTHONUNBUFFERED: '1' }
+      env: env
     });
 
     // 收集标准输出/错误
