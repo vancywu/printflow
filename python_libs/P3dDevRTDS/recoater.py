@@ -10,8 +10,8 @@ class recoater:
         m_speed1 (float): 铺粉1速度
         m_speed2 (float): 铺粉2速度
     """
-
-     # 静态属性，存储单例实例
+    # 静态属性，存储单例实例
+    m_axis = None
     _instance = None
     _initialized = False
 
@@ -35,11 +35,11 @@ class recoater:
         self.m_travel1 = travel1
         self.m_speed1 = speed1
         self.m_speed2 = speed2
-        self.m_axis = PrinterAxis()
+        # m_axis属性将在模块级别设置
 
     @classmethod
     def get_instance(cls):
-        """获取 buildPlat 单例实例"""
+        """获取 recoater 单例实例"""
         return cls()
 
     def isOrigin(self) -> bool:
@@ -58,38 +58,25 @@ class recoater:
         """获取当前位置"""
         return PrinterAxis.get_instance().getPosition("recoater")
 
-    def moveFar(self, speed: float) -> None:
-        """向远端运动（指定速度）"""
-        PrinterAxis.get_instance().moveFar("recoater", speed)
-
-    def moveFar(self, speed: float, distance: float) -> None:
-        """向远端运动（指定速度和距离）"""
+    def moveFar(self, speed: float, distance: float = None) -> None:
+        """向远端运动（指定速度，可选距离）"""
         PrinterAxis.get_instance().moveFar("recoater", speed, distance)
 
-    def moveOrigin(self, speed: float) -> None:
-        """向原点运动（指定速度）"""
-        PrinterAxis.get_instance().moveOrigin("recoater", speed)
-
-    def moveOrigin(self, speed: float, distance: float) -> None:
-        """向原点运动（指定速度和距离）"""
+    def moveOrigin(self, speed: float, distance: float = None) -> None:
+        """向原点运动（指定速度，可选距离）"""
         PrinterAxis.get_instance().moveOrigin("recoater", speed, distance)
 
-    def moveUp(self, speed: float) -> None:
-        """向上运动（指定速度）"""
-        PrinterAxis.get_instance().moveUp("recoater", speed)
-
-    def moveUp(self, speed: float, distance: float) -> None:
-        """向上运动（指定速度和距离）"""
+    def moveUp(self, speed: float, distance: float = None) -> None:
+        """向上运动（指定速度，可选距离）"""
         PrinterAxis.get_instance().moveUp("recoater", speed, distance)
 
-    def moveDown(self, speed: float) -> None:
-        """向下运动（指定速度）"""
-        PrinterAxis.get_instance().moveDown("recoater", speed)
-
-    def moveDown(self, speed: float, distance: float) -> None:
-        """向下运动（指定速度和距离）"""
+    def moveDown(self, speed: float, distance: float = None) -> None:
+        """向下运动（指定速度，可选距离）"""
         PrinterAxis.get_instance().moveDown("recoater", speed, distance)
 
     def stop(self) -> None:
         """停止运动"""
         PrinterAxis.get_instance().stop("recoater")
+
+# 创建全局实例
+recoater.m_axis = recoater()

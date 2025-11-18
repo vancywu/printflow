@@ -1,10 +1,8 @@
 from .PrinterAxis import PrinterAxis
 
 class buildPlat:
-
     # 静态属性，存储单例实例
-
-     # 静态属性，存储单例实例
+    m_axis = None
     _instance = None
     _initialized = False
 
@@ -26,7 +24,6 @@ class buildPlat:
         self.m_travel = travel
         self.m_speed = speed
         self.m_layerMoveDistance = layer_move_distance
-        self.m_axis = PrinterAxis()
 
     @classmethod
     def get_instance(cls):
@@ -49,38 +46,24 @@ class buildPlat:
         """获取当前位置"""
         return PrinterAxis.get_instance().getPosition("buildPlat")
 
-    def moveFar(self, speed: float) -> None:
-        """向远端运动（指定速度）"""
-        PrinterAxis.get_instance().moveFar("buildPlat", speed)
-
-    def moveFar(self, speed: float, distance: float) -> None:
-        """向远端运动（指定速度和距离）"""
+    def moveFar(self, speed: float, distance: float = None) -> None:
+        """向远端运动（指定速度，可选距离）"""
         PrinterAxis.get_instance().moveFar("buildPlat", speed, distance)
 
-    def moveOrigin(self, speed: float) -> None:
-        """向原点运动（指定速度）"""
-        PrinterAxis.get_instance().moveOrigin("buildPlat", speed)
-
-    def moveOrigin(self, speed: float, distance: float) -> None:
-        """向原点运动（指定速度和距离）"""
+    def moveOrigin(self, speed: float, distance: float = None) -> None:
+        """向原点运动（指定速度，可选距离）"""
         PrinterAxis.get_instance().moveOrigin("buildPlat", speed, distance)
 
-    def moveUp(self, speed: float) -> None:
-        """向上运动（指定速度）"""
-        PrinterAxis.get_instance().moveUp("buildPlat", speed)
-
-    def moveUp(self, speed: float, distance: float) -> None:
-        """向上运动（指定速度和距离）"""
+    def moveUp(self, speed: float, distance: float = None) -> None:
+        """向上运动（指定速度，可选距离）"""
         PrinterAxis.get_instance().moveUp("buildPlat", speed, distance)
 
-    def moveDown(self, speed: float) -> None:
-        """向下运动（指定速度）"""
-        PrinterAxis.get_instance().moveDown("buildPlat", speed)
-
-    def moveDown(self, speed: float, distance: float) -> None:
-        """向下运动（指定速度和距离）"""
+    def moveDown(self, speed: float, distance: float = None) -> None:
+        """向下运动（指定速度，可选距离）"""
         PrinterAxis.get_instance().moveDown("buildPlat", speed, distance)
 
     def stop(self) -> None:
         """停止运动"""
         PrinterAxis.get_instance().stop("buildPlat")
+# 创建全局实例
+buildPlat.m_axis = buildPlat()

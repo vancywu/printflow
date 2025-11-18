@@ -20,9 +20,11 @@ class PrinterAxis:
 
     def __init__(self):
         """初始化方法"""
-        if not self._initialized:
+        if not PrinterAxis._initialized:
             # 初始化逻辑
-            self._initialized = True
+            PrinterAxis._initialized = True
+    
+
 
     def isOrigin(self, axis_type: str) -> bool:
         """检查是否在原点位置"""
@@ -44,37 +46,33 @@ class PrinterAxis:
         print(f"[INFO] [{axis_type}] 获取当前位置")
         return 0.0
 
-    def moveFar(self, axis_type: str, speed: float) -> None:
-        """向远端运动（指定速度）"""
-        print(f"[INFO] [{axis_type}] 向远端运动，速度：{speed}")
+    def moveFar(self, axis_type: str, speed: float, distance: float = None) -> None:
+        """向远端运动（指定速度，可选距离）"""
+        if distance is not None:
+            print(f"[INFO] [{axis_type}] 向远端运动，速度：{speed}，距离：{distance}")
+        else:
+            print(f"[INFO] [{axis_type}] 向远端运动，速度：{speed}")
 
-    def moveFar(self, axis_type: str, speed: float, distance: float) -> None:
-        """向远端运动（指定速度和距离）"""
-        print(f"[INFO] [{axis_type}] 向远端运动，速度：{speed}，距离：{distance}")
+    def moveOrigin(self, axis_type: str, speed: float, distance: float = None) -> None:
+        """向原点运动（指定速度，可选距离）"""
+        if distance is not None:
+            print(f"[INFO] [{axis_type}] 向原点运动，速度：{speed}，距离：{distance}")
+        else:
+            print(f"[INFO] [{axis_type}] 向原点运动，速度：{speed}")
 
-    def moveOrigin(self, axis_type: str, speed: float) -> None:
-        """向原点运动（指定速度）"""
-        print(f"[INFO] [{axis_type}] 向原点运动，速度：{speed}")
+    def moveUp(self, axis_type: str, speed: float, distance: float = None) -> None:
+        """向上运动（指定速度，可选距离）"""
+        if distance is not None:
+            print(f"[INFO] [{axis_type}] 向上运动，速度：{speed}，距离：{distance}")
+        else:
+            print(f"[INFO] [{axis_type}] 向上运动，速度：{speed}")
 
-    def moveOrigin(self, axis_type: str, speed: float, distance: float) -> None:
-        """向原点运动（指定速度和距离）"""
-        print(f"[INFO] [{axis_type}] 向原点运动，速度：{speed}，距离：{distance}")
-
-    def moveUp(self, axis_type: str, speed: float) -> None:
-        """向上运动（指定速度）"""
-        print(f"[INFO] [{axis_type}] 向上运动，速度：{speed}")
-
-    def moveUp(self, axis_type: str, speed: float, distance: float) -> None:
-        """向上运动（指定速度和距离）"""
-        print(f"[INFO] [{axis_type}] 向上运动，速度：{speed}，距离：{distance}")
-
-    def moveDown(self, axis_type: str, speed: float) -> None:
-        """向下运动（指定速度）"""
-        print(f"[INFO] [{axis_type}] 向下运动，速度：{speed}")
-
-    def moveDown(self, axis_type: str, speed: float, distance: float) -> None:
-        """向下运动（指定速度和距离）"""
-        print(f"[INFO] [{axis_type}] 向下运动，速度：{speed}，距离：{distance}")
+    def moveDown(self, axis_type: str, speed: float, distance: float = None) -> None:
+        """向下运动（指定速度，可选距离）"""
+        if distance is not None:
+            print(f"[INFO] [{axis_type}] 向下运动，速度：{speed}，距离：{distance}")
+        else:
+            print(f"[INFO] [{axis_type}] 向下运动，速度：{speed}")
 
     def stop(self, axis_type: str) -> None:
         """停止运动"""
