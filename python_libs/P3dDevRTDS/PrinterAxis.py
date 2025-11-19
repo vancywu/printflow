@@ -1,79 +1,60 @@
+from .Log import Log
+
 class PrinterAxis:
-    """
-    打印机运动轴单例类
-
-    提供通用的运动轴操作接口，作为单例模式实现。
-
-    Attributes:
-        _instance (PrinterAxis): 单例实例
-        _initialized (bool): 是否已初始化
-    """
-
-    _instance = None
-    _initialized = False
-
-    def __new__(cls):
-        """重写 __new__ 方法实现单例模式"""
-        if cls._instance is None:
-            cls._instance = super().__new__(cls)
-        return cls._instance
-
-    def __init__(self):
-        """初始化方法"""
-        if not PrinterAxis._initialized:
-            # 初始化逻辑
-            PrinterAxis._initialized = True
+    """打印机运动轴类"""
     
+    def __init__(self, axis_name: str = "unknown"):
+        self.axis_name = axis_name
+        self.log = Log("P3dDevRTDS", axis_name)
 
-
-    def isOrigin(self, axis_type: str) -> bool:
+    def isOrigin(self) -> bool:
         """检查是否在原点位置"""
-        print(f"[INFO] [{axis_type}] 检查是否在原点位置")
+        self.log.info("isOrigin called")
         return True
 
-    def isFar(self, axis_type: str) -> bool:
+    def isFar(self) -> bool:
         """检查是否在远端位置"""
-        print(f"[INFO] [{axis_type}] 检查是否在远端位置")
-        return True
+        self.log.info("isFar called")
+        return False
 
-    def isIdle(self, axis_type: str) -> bool:
+    def isIdle(self) -> bool:
         """检查是否处于空闲状态"""
-        print(f"[INFO] [{axis_type}] 检查是否处于空闲状态")
+        self.log.info("isIdle called")
         return True
 
-    def getPosition(self, axis_type: str) -> float:
+    def getPosition(self) -> float:
         """获取当前位置"""
-        print(f"[INFO] [{axis_type}] 获取当前位置")
+        self.log.info("getPosition called")
         return 0.0
 
-    def moveFar(self, axis_type: str, speed: float, distance: float = None) -> None:
-        """向远端运动（指定速度，可选距离）"""
-        if distance is not None:
-            print(f"[INFO] [{axis_type}] 向远端运动，速度：{speed}，距离：{distance}")
+    def moveFar(self, speed: float, distance: float = None) -> None:
+        """向远端运动"""
+        if distance:
+            self.log.info(f"moveFar called: speed={speed}, distance={distance}")
         else:
-            print(f"[INFO] [{axis_type}] 向远端运动，速度：{speed}")
+            self.log.info(f"moveFar called: speed={speed}")
 
-    def moveOrigin(self, axis_type: str, speed: float, distance: float = None) -> None:
-        """向原点运动（指定速度，可选距离）"""
-        if distance is not None:
-            print(f"[INFO] [{axis_type}] 向原点运动，速度：{speed}，距离：{distance}")
+    def moveOrigin(self, speed: float, distance: float = None) -> None:
+        """向原点运动"""
+        if distance:
+            self.log.info(f"moveOrigin called: speed={speed}, distance={distance}")
         else:
-            print(f"[INFO] [{axis_type}] 向原点运动，速度：{speed}")
+            self.log.info(f"moveOrigin called: speed={speed}")
 
-    def moveUp(self, axis_type: str, speed: float, distance: float = None) -> None:
-        """向上运动（指定速度，可选距离）"""
-        if distance is not None:
-            print(f"[INFO] [{axis_type}] 向上运动，速度：{speed}，距离：{distance}")
+    def moveUp(self, speed: float, distance: float = None) -> None:
+        """向上运动"""
+        if distance:
+            self.log.info(f"moveUp called: speed={speed}, distance={distance}")
         else:
-            print(f"[INFO] [{axis_type}] 向上运动，速度：{speed}")
+            self.log.info(f"moveUp called: speed={speed}")
 
-    def moveDown(self, axis_type: str, speed: float, distance: float = None) -> None:
-        """向下运动（指定速度，可选距离）"""
-        if distance is not None:
-            print(f"[INFO] [{axis_type}] 向下运动，速度：{speed}，距离：{distance}")
+    def moveDown(self, speed: float, distance: float = None) -> None:
+        """向下运动"""
+        if distance:
+            self.log.info(f"moveDown called: speed={speed}, distance={distance}")
         else:
-            print(f"[INFO] [{axis_type}] 向下运动，速度：{speed}")
+            self.log.info(f"moveDown called: speed={speed}")
 
-    def stop(self, axis_type: str) -> None:
+    def stop(self) -> None:
         """停止运动"""
-        print(f"[INFO] [{axis_type}] 停止运动")
+        self.log.info("stop called")
