@@ -685,7 +685,7 @@ AppController.prototype.init = function() {
        toolbox: toolbox,
        comments: false,
        disable: false,
-       media: '../../media/'});
+       media: '../blockly/media/'});
 
   // 添加标签处理程序，以便在块工厂和块导出器之间切换。
   this.addTabHandlers(this.tabMap);

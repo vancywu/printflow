@@ -65,8 +65,9 @@ p {
 }
 
 .prettyprint, .prettyprint * {
-    font-weight: 700 !important;
-    font-size: 14px;
+  font-family: Consolas, "Courier New", monospace;
+    font-weight: normal;
+    font-size: 15px;
 }
 .pln {
   color: #dcdcdc !important;
@@ -93,7 +94,6 @@ p {
 .blocklyFlyoutBackground {
   fill: #515151 !important;
 }
-
 
 #factoryHeader {
   display: table;
@@ -131,7 +131,9 @@ pre,
 
 #languageTA {
   display: none;
-  font: 10pt monospace;
+  font-family: Consolas, "Courier New", monospace;
+  font-weight: normal;
+  font-size: 15px;
 }
 
 pre,
@@ -147,7 +149,9 @@ pre,
 
 #generatorTA {
   display: none;
-  font: 10pt monospace;
+  font-family: Consolas, "Courier New", monospace;
+  font-weight: normal;
+  font-size: 15px;
 }
 
 .downloadButton {
