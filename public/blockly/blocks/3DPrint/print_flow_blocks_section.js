@@ -567,6 +567,14 @@ except ImportError:
 
 `;
 
+    // 初始化日志
+  code += `log = P3dDevRTDS.Log('python', 'printFlow')
+log.info('enter printFlow Test')
+log.info('printFlow start')
+
+
+`;
+
   // 导入buildPlat
   code += `try:
     from P3dDevRTDS import buildPlat
@@ -586,7 +594,7 @@ except ImportError:
     log.error("recoater isn't defined")
     raise ImportError(-1)
 if (recoater.m_axis is None):
-    log.error("buildPlat.m_axis isn't defined")
+    log.error("recoater.m_axis isn't defined")
     raise ImportError(-1)
 
 `;
@@ -604,13 +612,6 @@ if (powderBed.m_axis is None):
 
 `;
 
-  // 初始化日志
-  code += `log = P3dDevRTDS.Log('python', 'printFlow')
-log.info('enter printFlow Test')
-log.info('printFlow start')
-
-
-`;
 
   // 定义打印流类和创建实例
   code += `class PrintFlow:
