@@ -90,6 +90,7 @@ Blockly.Msg["DIALOG_OK"] = "确认";
 Blockly.Msg["DISABLE_BLOCK"] = "禁用块";
 Blockly.Msg["DUPLICATE_BLOCK"] = "复制";
 Blockly.Msg["DUPLICATE_COMMENT"] = "复制注释";
+Blockly.Msg["EDIT_BLOCK"] = "编辑块内容";
 Blockly.Msg["EDIT_BLOCK_CONTENTS"] = "Edit Block contents";  // untranslated
 Blockly.Msg["ENABLE_BLOCK"] = "启用块";
 Blockly.Msg["EXPAND_ALL"] = "展开块";

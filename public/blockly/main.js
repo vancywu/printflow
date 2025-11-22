@@ -48,7 +48,7 @@ async function insertXmlIntoBody(xmlPath) {
 async function initWorkspace() {
   let toolboxDom;
   try {
-    toolboxDom = await insertXmlIntoBody('new_new_toolbox.xml');
+    toolboxDom = await insertXmlIntoBody('new_new_new_toolbox.xml');
   } catch (e) {
     console.warn('未能加载外部 toolbox.xml', e);
     toolboxDom = document.getElementById('toolbox') || undefined;

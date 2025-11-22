@@ -106,7 +106,8 @@ class PythonRunner {
       pythonPath: '',
       condaPath: '',
       condaEnv: 'base',
-      ...currentSettings.interpreter
+      ...currentSettings.interpreter,
+      libPaths: ['./python_libs']
     };
     this.settingsTimestamp = currentTimestamp;
 
