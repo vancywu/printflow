@@ -50,6 +50,7 @@ BlockLibraryController.prototype.getCurrentBlockType = function() {
 BlockLibraryController.prototype.removeFromBlockLibrary = function() {
   var blockType = this.getCurrentBlockType();
   this.storage.removeBlock(blockType);
+  removeFromLocal(blockType);
   this.storage.saveToLocalStorage();
   this.populateBlockLibrary();
   this.view.updateButtons(blockType, false, false);
@@ -60,6 +61,7 @@ BlockLibraryController.prototype.removeFromBlockLibrary = function() {
  * @param {string} blockType 要在 Block Factory 编辑的代码块。
  */
 BlockLibraryController.prototype.openBlock = function(blockType) {
+  console.log('从代码块库打开代码块，类型:', blockType);
   if (blockType) {
     var xml = this.storage.getBlockXml(blockType);
     BlockFactory.mainWorkspace.clear();
@@ -118,10 +120,7 @@ BlockLibraryController.prototype.saveToBlockLibrary = function() {
   var xmlElement = Blockly.utils.xml.createElement('xml');
   var block = FactoryUtils.getRootBlock(BlockFactory.mainWorkspace);
 
-  console.log(xmlElement);
-  console.log(block, '123456');
   xmlElement.appendChild(Blockly.Xml.blockToDomWithXY(block));
-  console.log(xmlElement, '78910');
 
   // 如果代码块类型已在库中，则不再添加选项。
   if (!this.has(blockType)) {
@@ -138,6 +137,14 @@ BlockLibraryController.prototype.saveToBlockLibrary = function() {
   // 为新选项添加选择处理器。
   this.addOptionSelectHandler(blockType);
   BlocklyDevTools.Analytics.onSave('Block');
+
+  var generatorTA = document.getElementById('generatorTA');
+  var generatorCode = generatorTA.value;
+  //保存生成器代码到本地存储
+  console.log('保存生成器代码到本地存储，blockType:', blockType);
+  saveStringToLocal(blockType, generatorCode);
+  // const txt = loadStringFromLocalOrThrow('myKey')
+  // removeFromLocal('myKey')
 };
 
 /**
@@ -271,6 +278,8 @@ BlockLibraryController.prototype.addOptionSelectHandler = function(blockType) {
     // 因此，按钮显示为禁用的更新按钮和启用的删除按钮。
     self.view.updateButtons(blockType, true, true);
     blocklyFactory.closeModal();
+    // 初始化生成器代码
+    BlockFactory.initGenerator(blockType);
   };
 
   // 返回一个代码块选项选择处理器。

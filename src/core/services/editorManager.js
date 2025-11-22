@@ -753,7 +753,7 @@ class EditorManager {
     /** @type {HTMLIFrameElement} */
     const iframe = document.createElement('iframe');
     iframe.id = 'blocklyEditorIframe';
-    iframe.src = '../../../public/blockfactory/index.html';
+    iframe.src = '/blockfactory/index.html';
     iframe.style.cssText = `
       width: 100%;
       height: 100%;

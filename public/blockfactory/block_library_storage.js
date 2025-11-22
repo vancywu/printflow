@@ -84,6 +84,7 @@ BlockLibraryStorage.prototype.removeBlock = function(blockType) {
  */
 BlockLibraryStorage.prototype.getBlockXml = function(blockType) {
   var xml = this.blocks[blockType] || null;
+  // console.log('获取代码块库中代码块，类型:', blockType, 'xml:', xml);
   if (xml) {
     var xml = Blockly.utils.xml.textToDom(xml);
   }
