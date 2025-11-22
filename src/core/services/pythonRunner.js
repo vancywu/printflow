@@ -107,7 +107,7 @@ class PythonRunner {
       condaPath: '',
       condaEnv: 'base',
       ...currentSettings.interpreter,
-      libPaths: ['E:\\IDEA_project\\low-code-platform-blockly\\python_libs']
+      libPaths: ['./python_libs']
     };
     this.settingsTimestamp = currentTimestamp;
 
