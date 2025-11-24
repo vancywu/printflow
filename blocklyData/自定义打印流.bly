@@ -4,8 +4,8 @@
   "metadata": {
     "name": "test.bly",
     "description": "由PrintFlow3D创建",
-    "created": "2025-11-19T13:15:11.936Z",
-    "modified": "2025-11-19T13:15:11.936Z"
+    "created": "2025-11-24T12:46:26.266Z",
+    "modified": "2025-11-24T12:46:26.266Z"
   },
   "workspace": {
     "blocks": {
@@ -14,8 +14,8 @@
         {
           "type": "standard_print_flow_module",
           "id": "A1+za:K$B9lya:mVs{(R",
-          "x": 34,
-          "y": 62,
+          "x": 10,
+          "y": 10,
           "fields": {
             "VAR_NAME": {
               "id": "NHKbh,09nBED7flHII/3"
@@ -560,46 +560,54 @@
                                                                                       },
                                                                                       "exceptionCheck": {
                                                                                         "block": {
-                                                                                          "type": "printer_axis_check_isFar",
-                                                                                          "id": "|,+kILgKVBEf!J)]gs:M"
-                                                                                        }
-                                                                                      },
-                                                                                      "exceptionLog": {
-                                                                                        "block": {
-                                                                                          "type": "log_info",
-                                                                                          "id": "`SN70-l+9659t7MZ3W6D",
+                                                                                          "type": "printer_axis_exception_handle",
+                                                                                          "id": "_s?Gpw9kl,~Kog*6iP[-",
                                                                                           "inputs": {
-                                                                                            "LOG_INSTANCE": {
-                                                                                              "shadow": {
-                                                                                                "type": "variables_get",
-                                                                                                "id": "Hv(#7_Tg5tn!XI7cTV7V",
-                                                                                                "fields": {
-                                                                                                  "VAR": {
-                                                                                                    "id": "mizwm(ES=ZZD#lJ2/U1q",
-                                                                                                    "name": "log",
-                                                                                                    "type": ""
+                                                                                            "exceptionCheck": {
+                                                                                              "block": {
+                                                                                                "type": "printer_axis_check_isFar",
+                                                                                                "id": "5%|D1V*lnypU}sZ(]J[Y"
+                                                                                              }
+                                                                                            },
+                                                                                            "exceptionLog": {
+                                                                                              "block": {
+                                                                                                "type": "log_info",
+                                                                                                "id": "=|JgyTa[SZ6T7DbA24?H",
+                                                                                                "inputs": {
+                                                                                                  "LOG_INSTANCE": {
+                                                                                                    "shadow": {
+                                                                                                      "type": "variables_get",
+                                                                                                      "id": "$xqpv|%%rN%`A.oN0nm2",
+                                                                                                      "fields": {
+                                                                                                        "VAR": {
+                                                                                                          "id": "mizwm(ES=ZZD#lJ2/U1q",
+                                                                                                          "name": "log",
+                                                                                                          "type": ""
+                                                                                                        }
+                                                                                                      }
+                                                                                                    }
+                                                                                                  },
+                                                                                                  "MESSAGE": {
+                                                                                                    "shadow": {
+                                                                                                      "type": "text",
+                                                                                                      "id": "!O8yy14JfkaJ;#4YGM_@",
+                                                                                                      "fields": {
+                                                                                                        "TEXT": "[2] powderbed reached [far limit]"
+                                                                                                      }
+                                                                                                    }
                                                                                                   }
                                                                                                 }
                                                                                               }
                                                                                             },
-                                                                                            "MESSAGE": {
-                                                                                              "shadow": {
-                                                                                                "type": "text",
-                                                                                                "id": "3zhg1DtOpjjB%W7mu+4P",
+                                                                                            "exceptionReturn": {
+                                                                                              "block": {
+                                                                                                "type": "logic_boolean",
+                                                                                                "id": "zJ#rvjxWpa,f}m~]b`bn",
                                                                                                 "fields": {
-                                                                                                  "TEXT": "[2] powderbed reached [far limit]"
+                                                                                                  "BOOL": "FALSE"
                                                                                                 }
                                                                                               }
                                                                                             }
-                                                                                          }
-                                                                                        }
-                                                                                      },
-                                                                                      "exceptionReturn": {
-                                                                                        "block": {
-                                                                                          "type": "logic_boolean",
-                                                                                          "id": "p5UsmsoTz4h{v?x{s,SF",
-                                                                                          "fields": {
-                                                                                            "BOOL": "FALSE"
                                                                                           }
                                                                                         }
                                                                                       },
@@ -902,46 +910,54 @@
                                                                                                           },
                                                                                                           "exceptionCheck": {
                                                                                                             "block": {
-                                                                                                              "type": "printer_axis_check_isFar",
-                                                                                                              "id": "OE)H{6*iZN^wls8C8#D2"
-                                                                                                            }
-                                                                                                          },
-                                                                                                          "exceptionLog": {
-                                                                                                            "block": {
-                                                                                                              "type": "log_info",
-                                                                                                              "id": "vyr?;eE2UL|-b6Tg5Qf8",
+                                                                                                              "type": "printer_axis_exception_handle",
+                                                                                                              "id": ":k88nLH(qNb,.Do5MJWm",
                                                                                                               "inputs": {
-                                                                                                                "LOG_INSTANCE": {
-                                                                                                                  "shadow": {
-                                                                                                                    "type": "variables_get",
-                                                                                                                    "id": "+)q!?8.TJmzDe)J^f=}f",
-                                                                                                                    "fields": {
-                                                                                                                      "VAR": {
-                                                                                                                        "id": "mizwm(ES=ZZD#lJ2/U1q",
-                                                                                                                        "name": "log",
-                                                                                                                        "type": ""
+                                                                                                                "exceptionCheck": {
+                                                                                                                  "block": {
+                                                                                                                    "type": "printer_axis_check_isFar",
+                                                                                                                    "id": "7jOS2.+=_tHw2gLOr^^$"
+                                                                                                                  }
+                                                                                                                },
+                                                                                                                "exceptionLog": {
+                                                                                                                  "block": {
+                                                                                                                    "type": "log_info",
+                                                                                                                    "id": "Xy/KCEpcu[[qO@r(kI+g",
+                                                                                                                    "inputs": {
+                                                                                                                      "LOG_INSTANCE": {
+                                                                                                                        "shadow": {
+                                                                                                                          "type": "variables_get",
+                                                                                                                          "id": "9SM%L7yN0#[26$V9$a.`",
+                                                                                                                          "fields": {
+                                                                                                                            "VAR": {
+                                                                                                                              "id": "mizwm(ES=ZZD#lJ2/U1q",
+                                                                                                                              "name": "log",
+                                                                                                                              "type": ""
+                                                                                                                            }
+                                                                                                                          }
+                                                                                                                        }
+                                                                                                                      },
+                                                                                                                      "MESSAGE": {
+                                                                                                                        "shadow": {
+                                                                                                                          "type": "text",
+                                                                                                                          "id": "yJ*W@cE-iqxg+e]X:21n",
+                                                                                                                          "fields": {
+                                                                                                                            "TEXT": "[3] recoater reached [far limit]"
+                                                                                                                          }
+                                                                                                                        }
                                                                                                                       }
                                                                                                                     }
                                                                                                                   }
                                                                                                                 },
-                                                                                                                "MESSAGE": {
-                                                                                                                  "shadow": {
-                                                                                                                    "type": "text",
-                                                                                                                    "id": "N0$6g.`hnHec_VSk3zP3",
+                                                                                                                "exceptionReturn": {
+                                                                                                                  "block": {
+                                                                                                                    "type": "logic_boolean",
+                                                                                                                    "id": ")(nCFX;.Bi8?}aujC_up",
                                                                                                                     "fields": {
-                                                                                                                      "TEXT": "[3] recoater reached [far limit]"
+                                                                                                                      "BOOL": "FALSE"
                                                                                                                     }
                                                                                                                   }
                                                                                                                 }
-                                                                                                              }
-                                                                                                            }
-                                                                                                          },
-                                                                                                          "exceptionReturn": {
-                                                                                                            "block": {
-                                                                                                              "type": "logic_boolean",
-                                                                                                              "id": "sHY%Nf5%SEM6/pAH`6j4",
-                                                                                                              "fields": {
-                                                                                                                "BOOL": "FALSE"
                                                                                                               }
                                                                                                             }
                                                                                                           },
@@ -1516,46 +1532,54 @@
                                                                     },
                                                                     "exceptionCheck": {
                                                                       "block": {
-                                                                        "type": "printer_axis_check_isFar",
-                                                                        "id": "7NuC?|j(-(S:/)xZsMnB"
-                                                                      }
-                                                                    },
-                                                                    "exceptionLog": {
-                                                                      "block": {
-                                                                        "type": "log_info",
-                                                                        "id": "4%*%Ay[`f7FP}MvCZv[j",
+                                                                        "type": "printer_axis_exception_handle",
+                                                                        "id": ")xapr{3H|484A!72-/Tl",
                                                                         "inputs": {
-                                                                          "LOG_INSTANCE": {
-                                                                            "shadow": {
-                                                                              "type": "variables_get",
-                                                                              "id": "_PgdWqd[{oNBPT6S1fp;",
-                                                                              "fields": {
-                                                                                "VAR": {
-                                                                                  "id": "mizwm(ES=ZZD#lJ2/U1q",
-                                                                                  "name": "log",
-                                                                                  "type": ""
+                                                                          "exceptionCheck": {
+                                                                            "block": {
+                                                                              "type": "printer_axis_check_isFar",
+                                                                              "id": "PQ@DPF^{nRL-N3zB*HW$"
+                                                                            }
+                                                                          },
+                                                                          "exceptionLog": {
+                                                                            "block": {
+                                                                              "type": "log_info",
+                                                                              "id": "8Ha9Fn=3ex.K;I=6^Ok{",
+                                                                              "inputs": {
+                                                                                "LOG_INSTANCE": {
+                                                                                  "shadow": {
+                                                                                    "type": "variables_get",
+                                                                                    "id": "[]sENa?Lmu=o8NcHpP*u",
+                                                                                    "fields": {
+                                                                                      "VAR": {
+                                                                                        "id": "mizwm(ES=ZZD#lJ2/U1q",
+                                                                                        "name": "log",
+                                                                                        "type": ""
+                                                                                      }
+                                                                                    }
+                                                                                  }
+                                                                                },
+                                                                                "MESSAGE": {
+                                                                                  "shadow": {
+                                                                                    "type": "text",
+                                                                                    "id": "Jfx=*x%1T_9iqX)/-DQQ",
+                                                                                    "fields": {
+                                                                                      "TEXT": "[1] buildPlat reached [far limit]"
+                                                                                    }
+                                                                                  }
                                                                                 }
                                                                               }
                                                                             }
                                                                           },
-                                                                          "MESSAGE": {
-                                                                            "shadow": {
-                                                                              "type": "text",
-                                                                              "id": "brVnc8Yv3MO{4d.T|qph",
+                                                                          "exceptionReturn": {
+                                                                            "block": {
+                                                                              "type": "logic_boolean",
+                                                                              "id": "#0E1-3/XGnf0FljunTUk",
                                                                               "fields": {
-                                                                                "TEXT": "[1] buildPlat reached [far limit]"
+                                                                                "BOOL": "FALSE"
                                                                               }
                                                                             }
                                                                           }
-                                                                        }
-                                                                      }
-                                                                    },
-                                                                    "exceptionReturn": {
-                                                                      "block": {
-                                                                        "type": "logic_boolean",
-                                                                        "id": "LsA=r+K+*w1oh4e-Xzwa",
-                                                                        "fields": {
-                                                                          "BOOL": "FALSE"
                                                                         }
                                                                       }
                                                                     },
@@ -1961,34 +1985,42 @@
                                                                             },
                                                                             "exceptionCheck": {
                                                                               "block": {
-                                                                                "type": "printer_axis_check_isFar",
-                                                                                "id": "5%Vs;o68.S8!}/AX6#kN"
-                                                                              }
-                                                                            },
-                                                                            "exceptionLog": {
-                                                                              "block": {
-                                                                                "type": "log_info",
-                                                                                "id": "ASphsL4H2L4KLh3eF(Q@",
+                                                                                "type": "printer_axis_exception_handle",
+                                                                                "id": "5Bo|1m4Qr5X:Lc2n}*IN",
                                                                                 "inputs": {
-                                                                                  "LOG_INSTANCE": {
-                                                                                    "shadow": {
-                                                                                      "type": "variables_get",
-                                                                                      "id": "l7~!)b/w1uEMN48~ripe",
-                                                                                      "fields": {
-                                                                                        "VAR": {
-                                                                                          "id": "mizwm(ES=ZZD#lJ2/U1q",
-                                                                                          "name": "log",
-                                                                                          "type": ""
-                                                                                        }
-                                                                                      }
+                                                                                  "exceptionCheck": {
+                                                                                    "block": {
+                                                                                      "type": "printer_axis_check_isFar",
+                                                                                      "id": "K]2dlO06wovcs2m4uCd2"
                                                                                     }
                                                                                   },
-                                                                                  "MESSAGE": {
-                                                                                    "shadow": {
-                                                                                      "type": "text",
-                                                                                      "id": "0ZH[op:nI!d291c5[b#n",
-                                                                                      "fields": {
-                                                                                        "TEXT": "[2] recoater reached [far limit]"
+                                                                                  "exceptionLog": {
+                                                                                    "block": {
+                                                                                      "type": "log_info",
+                                                                                      "id": "i5=pXfG1TgRK4v~:7[-W",
+                                                                                      "inputs": {
+                                                                                        "LOG_INSTANCE": {
+                                                                                          "shadow": {
+                                                                                            "type": "variables_get",
+                                                                                            "id": "dfuWOuk;^*7:g3%L6glW",
+                                                                                            "fields": {
+                                                                                              "VAR": {
+                                                                                                "id": "mizwm(ES=ZZD#lJ2/U1q",
+                                                                                                "name": "log",
+                                                                                                "type": ""
+                                                                                              }
+                                                                                            }
+                                                                                          }
+                                                                                        },
+                                                                                        "MESSAGE": {
+                                                                                          "shadow": {
+                                                                                            "type": "text",
+                                                                                            "id": "}7diV:J5fQ@,0G1~_qOP",
+                                                                                            "fields": {
+                                                                                              "TEXT": "[2] recoater reached [far limit]"
+                                                                                            }
+                                                                                          }
+                                                                                        }
                                                                                       }
                                                                                     }
                                                                                   }
@@ -2331,46 +2363,54 @@
                                                                                       },
                                                                                       "exceptionCheck": {
                                                                                         "block": {
-                                                                                          "type": "printer_axis_check_isFar",
-                                                                                          "id": "Ew7SlQHor/#7~;C(kkO9"
-                                                                                        }
-                                                                                      },
-                                                                                      "exceptionLog": {
-                                                                                        "block": {
-                                                                                          "type": "log_info",
-                                                                                          "id": ")YARQCGF7~yH/~m^0@q[",
+                                                                                          "type": "printer_axis_exception_handle",
+                                                                                          "id": "*9G`glEX1b-,%5-K0?L~",
                                                                                           "inputs": {
-                                                                                            "LOG_INSTANCE": {
-                                                                                              "shadow": {
-                                                                                                "type": "variables_get",
-                                                                                                "id": "jbm~!@Th(s^ldYVQcIRN",
-                                                                                                "fields": {
-                                                                                                  "VAR": {
-                                                                                                    "id": "mizwm(ES=ZZD#lJ2/U1q",
-                                                                                                    "name": "log",
-                                                                                                    "type": ""
+                                                                                            "exceptionCheck": {
+                                                                                              "block": {
+                                                                                                "type": "printer_axis_check_isFar",
+                                                                                                "id": "bjwA;-t:hA]]I!Py5wD+"
+                                                                                              }
+                                                                                            },
+                                                                                            "exceptionLog": {
+                                                                                              "block": {
+                                                                                                "type": "log_info",
+                                                                                                "id": "ywmvkg*DAjB~9)d3zhV]",
+                                                                                                "inputs": {
+                                                                                                  "LOG_INSTANCE": {
+                                                                                                    "shadow": {
+                                                                                                      "type": "variables_get",
+                                                                                                      "id": "s-.9u+0VdLzAMKz4#wqN",
+                                                                                                      "fields": {
+                                                                                                        "VAR": {
+                                                                                                          "id": "mizwm(ES=ZZD#lJ2/U1q",
+                                                                                                          "name": "log",
+                                                                                                          "type": ""
+                                                                                                        }
+                                                                                                      }
+                                                                                                    }
+                                                                                                  },
+                                                                                                  "MESSAGE": {
+                                                                                                    "shadow": {
+                                                                                                      "type": "text",
+                                                                                                      "id": "sMZu0JNf6H3YyK_I!8wz",
+                                                                                                      "fields": {
+                                                                                                        "TEXT": "[3] buildPlat reached [far limit]"
+                                                                                                      }
+                                                                                                    }
                                                                                                   }
                                                                                                 }
                                                                                               }
                                                                                             },
-                                                                                            "MESSAGE": {
-                                                                                              "shadow": {
-                                                                                                "type": "text",
-                                                                                                "id": "R3Z|*ug;dS_ZIFIEI[dy",
+                                                                                            "exceptionReturn": {
+                                                                                              "block": {
+                                                                                                "type": "logic_boolean",
+                                                                                                "id": "S@a8]tbBM~oLV~(l;c?{",
                                                                                                 "fields": {
-                                                                                                  "TEXT": "[3] buildPlat reached [far limit]"
+                                                                                                  "BOOL": "FALSE"
                                                                                                 }
                                                                                               }
                                                                                             }
-                                                                                          }
-                                                                                        }
-                                                                                      },
-                                                                                      "exceptionReturn": {
-                                                                                        "block": {
-                                                                                          "type": "logic_boolean",
-                                                                                          "id": "!D8J5UEAbY_AkSLpUNwP",
-                                                                                          "fields": {
-                                                                                            "BOOL": "FALSE"
                                                                                           }
                                                                                         }
                                                                                       },
@@ -2719,34 +2759,42 @@
                                                                                                                 },
                                                                                                                 "exceptionCheck": {
                                                                                                                   "block": {
-                                                                                                                    "type": "printer_axis_check_isOrigin",
-                                                                                                                    "id": "G,l#]1Doa--$wRs56YO*"
-                                                                                                                  }
-                                                                                                                },
-                                                                                                                "exceptionLog": {
-                                                                                                                  "block": {
-                                                                                                                    "type": "log_info",
-                                                                                                                    "id": "$j0!p9m;m8K|!HP[gMcA",
+                                                                                                                    "type": "printer_axis_exception_handle",
+                                                                                                                    "id": "r71TYp6!3x_zHSy?*qvP",
                                                                                                                     "inputs": {
-                                                                                                                      "LOG_INSTANCE": {
-                                                                                                                        "shadow": {
-                                                                                                                          "type": "variables_get",
-                                                                                                                          "id": "KX6,9#]lO*uRQz-oj=^2",
-                                                                                                                          "fields": {
-                                                                                                                            "VAR": {
-                                                                                                                              "id": "mizwm(ES=ZZD#lJ2/U1q",
-                                                                                                                              "name": "log",
-                                                                                                                              "type": ""
-                                                                                                                            }
-                                                                                                                          }
+                                                                                                                      "exceptionCheck": {
+                                                                                                                        "block": {
+                                                                                                                          "type": "printer_axis_check_isOrigin",
+                                                                                                                          "id": "M4v9}N*fg-(?+M{y3}n4"
                                                                                                                         }
                                                                                                                       },
-                                                                                                                      "MESSAGE": {
-                                                                                                                        "shadow": {
-                                                                                                                          "type": "text",
-                                                                                                                          "id": "J*E~n2(b([iYSVD#yM2_",
-                                                                                                                          "fields": {
-                                                                                                                            "TEXT": "[4] recoater reached [origin limit]"
+                                                                                                                      "exceptionLog": {
+                                                                                                                        "block": {
+                                                                                                                          "type": "log_info",
+                                                                                                                          "id": "_5R=RCRg98ho[NK5Q(95",
+                                                                                                                          "inputs": {
+                                                                                                                            "LOG_INSTANCE": {
+                                                                                                                              "shadow": {
+                                                                                                                                "type": "variables_get",
+                                                                                                                                "id": "|4K*mwz3nE]mrIaKV#cL",
+                                                                                                                                "fields": {
+                                                                                                                                  "VAR": {
+                                                                                                                                    "id": "mizwm(ES=ZZD#lJ2/U1q",
+                                                                                                                                    "name": "log",
+                                                                                                                                    "type": ""
+                                                                                                                                  }
+                                                                                                                                }
+                                                                                                                              }
+                                                                                                                            },
+                                                                                                                            "MESSAGE": {
+                                                                                                                              "shadow": {
+                                                                                                                                "type": "text",
+                                                                                                                                "id": "S8`^C!2t*4,mVz0JKD36",
+                                                                                                                                "fields": {
+                                                                                                                                  "TEXT": "[4] recoater reached [origin limit]"
+                                                                                                                                }
+                                                                                                                              }
+                                                                                                                            }
                                                                                                                           }
                                                                                                                         }
                                                                                                                       }
@@ -3073,46 +3121,54 @@
                                                                                                                   },
                                                                                                                   "exceptionCheck": {
                                                                                                                     "block": {
-                                                                                                                      "type": "printer_axis_check_isOrigin",
-                                                                                                                      "id": "D26k0Cw,$L#mY^U?g]8K"
-                                                                                                                    }
-                                                                                                                  },
-                                                                                                                  "exceptionLog": {
-                                                                                                                    "block": {
-                                                                                                                      "type": "log_info",
-                                                                                                                      "id": "za^GK#!lslbHZE+pVw{J",
+                                                                                                                      "type": "printer_axis_exception_handle",
+                                                                                                                      "id": "PBf.(!hXFZE1UU3tr0zn",
                                                                                                                       "inputs": {
-                                                                                                                        "LOG_INSTANCE": {
-                                                                                                                          "shadow": {
-                                                                                                                            "type": "variables_get",
-                                                                                                                            "id": "CAyASP=^v6UhX(?4Z4nm",
-                                                                                                                            "fields": {
-                                                                                                                              "VAR": {
-                                                                                                                                "id": "mizwm(ES=ZZD#lJ2/U1q",
-                                                                                                                                "name": "log",
-                                                                                                                                "type": ""
+                                                                                                                        "exceptionCheck": {
+                                                                                                                          "block": {
+                                                                                                                            "type": "printer_axis_check_isOrigin",
+                                                                                                                            "id": "o*by-SWp1foCc@kAP.9k"
+                                                                                                                          }
+                                                                                                                        },
+                                                                                                                        "exceptionLog": {
+                                                                                                                          "block": {
+                                                                                                                            "type": "log_info",
+                                                                                                                            "id": "S88R2OW6*89-6vT$!L?}",
+                                                                                                                            "inputs": {
+                                                                                                                              "LOG_INSTANCE": {
+                                                                                                                                "shadow": {
+                                                                                                                                  "type": "variables_get",
+                                                                                                                                  "id": "diW.9u`5;M^`XDAK@bn#",
+                                                                                                                                  "fields": {
+                                                                                                                                    "VAR": {
+                                                                                                                                      "id": "mizwm(ES=ZZD#lJ2/U1q",
+                                                                                                                                      "name": "log",
+                                                                                                                                      "type": ""
+                                                                                                                                    }
+                                                                                                                                  }
+                                                                                                                                }
+                                                                                                                              },
+                                                                                                                              "MESSAGE": {
+                                                                                                                                "shadow": {
+                                                                                                                                  "type": "text",
+                                                                                                                                  "id": "kF{`W*7Rc.jei.H!?g(M",
+                                                                                                                                  "fields": {
+                                                                                                                                    "TEXT": "[5] buildPlat reached [origin limit]"
+                                                                                                                                  }
+                                                                                                                                }
                                                                                                                               }
                                                                                                                             }
                                                                                                                           }
                                                                                                                         },
-                                                                                                                        "MESSAGE": {
-                                                                                                                          "shadow": {
-                                                                                                                            "type": "text",
-                                                                                                                            "id": "F-jyUgRL3;Bd:)PJXM@Q",
+                                                                                                                        "exceptionReturn": {
+                                                                                                                          "block": {
+                                                                                                                            "type": "logic_boolean",
+                                                                                                                            "id": "XxQY)LTCV:7BoN}lm-!K",
                                                                                                                             "fields": {
-                                                                                                                              "TEXT": "[5] buildPlat reached [origin limit]"
+                                                                                                                              "BOOL": "FALSE"
                                                                                                                             }
                                                                                                                           }
                                                                                                                         }
-                                                                                                                      }
-                                                                                                                    }
-                                                                                                                  },
-                                                                                                                  "exceptionReturn": {
-                                                                                                                    "block": {
-                                                                                                                      "type": "logic_boolean",
-                                                                                                                      "id": "!E@2tC*EYW6G8[c%1F*e",
-                                                                                                                      "fields": {
-                                                                                                                        "BOOL": "FALSE"
                                                                                                                       }
                                                                                                                     }
                                                                                                                   },
@@ -3712,46 +3768,54 @@
                                                           },
                                                           "exceptionCheck": {
                                                             "block": {
-                                                              "type": "printer_axis_check_isOrigin",
-                                                              "id": "#|{X[ZuxO~|MIS7Y#!z`"
-                                                            }
-                                                          },
-                                                          "exceptionLog": {
-                                                            "block": {
-                                                              "type": "log_info",
-                                                              "id": "[Rz7GuM=O]=GBar=|%_.",
+                                                              "type": "printer_axis_exception_handle",
+                                                              "id": "1w%*6qRNJ1m(1P}!K*c@",
                                                               "inputs": {
-                                                                "LOG_INSTANCE": {
-                                                                  "shadow": {
-                                                                    "type": "variables_get",
-                                                                    "id": "vtq#OCOsQ4_cQ)7hNo0t",
-                                                                    "fields": {
-                                                                      "VAR": {
-                                                                        "id": "mizwm(ES=ZZD#lJ2/U1q",
-                                                                        "name": "log",
-                                                                        "type": ""
+                                                                "exceptionCheck": {
+                                                                  "block": {
+                                                                    "type": "printer_axis_check_isOrigin",
+                                                                    "id": "$`9c3Anhz/J@q_N[=Pt}"
+                                                                  }
+                                                                },
+                                                                "exceptionLog": {
+                                                                  "block": {
+                                                                    "type": "log_info",
+                                                                    "id": "ov7XTxDmQ{z)$i#Pseit",
+                                                                    "inputs": {
+                                                                      "LOG_INSTANCE": {
+                                                                        "shadow": {
+                                                                          "type": "variables_get",
+                                                                          "id": "[W%hV7fFTiEr8vMS0oIM",
+                                                                          "fields": {
+                                                                            "VAR": {
+                                                                              "id": "mizwm(ES=ZZD#lJ2/U1q",
+                                                                              "name": "log",
+                                                                              "type": ""
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      },
+                                                                      "MESSAGE": {
+                                                                        "shadow": {
+                                                                          "type": "text",
+                                                                          "id": "vwlPyu)#0DbXCQ4W[rJr",
+                                                                          "fields": {
+                                                                            "TEXT": "[1] powderbed reached [origin limit]"
+                                                                          }
+                                                                        }
                                                                       }
                                                                     }
                                                                   }
                                                                 },
-                                                                "MESSAGE": {
-                                                                  "shadow": {
-                                                                    "type": "text",
-                                                                    "id": "mzZJpk{tAoQ,)U;qG%M!",
+                                                                "exceptionReturn": {
+                                                                  "block": {
+                                                                    "type": "logic_boolean",
+                                                                    "id": "$4ZBIqc#GQzT-K,*X*+v",
                                                                     "fields": {
-                                                                      "TEXT": "[1] powderbed reached [origin limit]"
+                                                                      "BOOL": "FALSE"
                                                                     }
                                                                   }
                                                                 }
-                                                              }
-                                                            }
-                                                          },
-                                                          "exceptionReturn": {
-                                                            "block": {
-                                                              "type": "logic_boolean",
-                                                              "id": "P+%fb]as3M]$hD5sqUqx",
-                                                              "fields": {
-                                                                "BOOL": "FALSE"
                                                               }
                                                             }
                                                           },
@@ -4417,46 +4481,54 @@
                                                                                                       },
                                                                                                       "exceptionCheck": {
                                                                                                         "block": {
-                                                                                                          "type": "printer_axis_check_isFar",
-                                                                                                          "id": "YP%jn})_U^zt6NXL4fy/"
-                                                                                                        }
-                                                                                                      },
-                                                                                                      "exceptionLog": {
-                                                                                                        "block": {
-                                                                                                          "type": "log_info",
-                                                                                                          "id": "ooS,6QR$Vfy|OVR.(@8m",
+                                                                                                          "type": "printer_axis_exception_handle",
+                                                                                                          "id": "Q/4P:?ZU.Z~Qu$3ViII]",
                                                                                                           "inputs": {
-                                                                                                            "LOG_INSTANCE": {
-                                                                                                              "shadow": {
-                                                                                                                "type": "variables_get",
-                                                                                                                "id": "Xpn43NV/0cGh:[5)V76c",
-                                                                                                                "fields": {
-                                                                                                                  "VAR": {
-                                                                                                                    "id": "mizwm(ES=ZZD#lJ2/U1q",
-                                                                                                                    "name": "log",
-                                                                                                                    "type": ""
+                                                                                                            "exceptionCheck": {
+                                                                                                              "block": {
+                                                                                                                "type": "printer_axis_check_isFar",
+                                                                                                                "id": "E|?hzcGi]?]?l5K_egqB"
+                                                                                                              }
+                                                                                                            },
+                                                                                                            "exceptionLog": {
+                                                                                                              "block": {
+                                                                                                                "type": "log_info",
+                                                                                                                "id": "RZl`gSQHi3yY}T8idn:v",
+                                                                                                                "inputs": {
+                                                                                                                  "LOG_INSTANCE": {
+                                                                                                                    "shadow": {
+                                                                                                                      "type": "variables_get",
+                                                                                                                      "id": "/z%;Qv==xX~+lu]@)NGA",
+                                                                                                                      "fields": {
+                                                                                                                        "VAR": {
+                                                                                                                          "id": "mizwm(ES=ZZD#lJ2/U1q",
+                                                                                                                          "name": "log",
+                                                                                                                          "type": ""
+                                                                                                                        }
+                                                                                                                      }
+                                                                                                                    }
+                                                                                                                  },
+                                                                                                                  "MESSAGE": {
+                                                                                                                    "shadow": {
+                                                                                                                      "type": "text",
+                                                                                                                      "id": "o[XJJ2#W#c]Klk?d5YJ4",
+                                                                                                                      "fields": {
+                                                                                                                        "TEXT": "[3] powderbed reached [far limit]"
+                                                                                                                      }
+                                                                                                                    }
                                                                                                                   }
                                                                                                                 }
                                                                                                               }
                                                                                                             },
-                                                                                                            "MESSAGE": {
-                                                                                                              "shadow": {
-                                                                                                                "type": "text",
-                                                                                                                "id": "B6$TrZ*K$S~Sv=%HtlYW",
+                                                                                                            "exceptionReturn": {
+                                                                                                              "block": {
+                                                                                                                "type": "logic_boolean",
+                                                                                                                "id": "U5Lw(V}C3!FoGUSjpeKT",
                                                                                                                 "fields": {
-                                                                                                                  "TEXT": "[3] powderbed reached [far limit]"
+                                                                                                                  "BOOL": "FALSE"
                                                                                                                 }
                                                                                                               }
                                                                                                             }
-                                                                                                          }
-                                                                                                        }
-                                                                                                      },
-                                                                                                      "exceptionReturn": {
-                                                                                                        "block": {
-                                                                                                          "type": "logic_boolean",
-                                                                                                          "id": "2Y^9aWitjn$HR.pT:|M#",
-                                                                                                          "fields": {
-                                                                                                            "BOOL": "FALSE"
                                                                                                           }
                                                                                                         }
                                                                                                       },
@@ -4759,46 +4831,54 @@
                                                                                                                           },
                                                                                                                           "exceptionCheck": {
                                                                                                                             "block": {
-                                                                                                                              "type": "printer_axis_check_isFar",
-                                                                                                                              "id": "89#v=dgbJ}6j$,ur.{LY"
-                                                                                                                            }
-                                                                                                                          },
-                                                                                                                          "exceptionLog": {
-                                                                                                                            "block": {
-                                                                                                                              "type": "log_info",
-                                                                                                                              "id": "#!sc0]e%##7GK!,LcVQ8",
+                                                                                                                              "type": "printer_axis_exception_handle",
+                                                                                                                              "id": "P=(XJqzdnqQjzv9Tur%6",
                                                                                                                               "inputs": {
-                                                                                                                                "LOG_INSTANCE": {
-                                                                                                                                  "shadow": {
-                                                                                                                                    "type": "variables_get",
-                                                                                                                                    "id": "eQf8bSX~aB{P;:cX|ql-",
-                                                                                                                                    "fields": {
-                                                                                                                                      "VAR": {
-                                                                                                                                        "id": "mizwm(ES=ZZD#lJ2/U1q",
-                                                                                                                                        "name": "log",
-                                                                                                                                        "type": ""
+                                                                                                                                "exceptionCheck": {
+                                                                                                                                  "block": {
+                                                                                                                                    "type": "printer_axis_check_isFar",
+                                                                                                                                    "id": "yua~Zw.z,bDTs1zJw#T_"
+                                                                                                                                  }
+                                                                                                                                },
+                                                                                                                                "exceptionLog": {
+                                                                                                                                  "block": {
+                                                                                                                                    "type": "log_info",
+                                                                                                                                    "id": "ftpkr/-Fznz;3{T0A-C7",
+                                                                                                                                    "inputs": {
+                                                                                                                                      "LOG_INSTANCE": {
+                                                                                                                                        "shadow": {
+                                                                                                                                          "type": "variables_get",
+                                                                                                                                          "id": "*Q/qd!N.qTVCDJQAOva9",
+                                                                                                                                          "fields": {
+                                                                                                                                            "VAR": {
+                                                                                                                                              "id": "mizwm(ES=ZZD#lJ2/U1q",
+                                                                                                                                              "name": "log",
+                                                                                                                                              "type": ""
+                                                                                                                                            }
+                                                                                                                                          }
+                                                                                                                                        }
+                                                                                                                                      },
+                                                                                                                                      "MESSAGE": {
+                                                                                                                                        "shadow": {
+                                                                                                                                          "type": "text",
+                                                                                                                                          "id": "9i*ctsLKPbk?Ezby5So1",
+                                                                                                                                          "fields": {
+                                                                                                                                            "TEXT": "[4] recoater reached [far limit]"
+                                                                                                                                          }
+                                                                                                                                        }
                                                                                                                                       }
                                                                                                                                     }
                                                                                                                                   }
                                                                                                                                 },
-                                                                                                                                "MESSAGE": {
-                                                                                                                                  "shadow": {
-                                                                                                                                    "type": "text",
-                                                                                                                                    "id": "YWola:]F-N5k!m4dQK$S",
+                                                                                                                                "exceptionReturn": {
+                                                                                                                                  "block": {
+                                                                                                                                    "type": "logic_boolean",
+                                                                                                                                    "id": "luFm(YgCAF0C!}f_8;@]",
                                                                                                                                     "fields": {
-                                                                                                                                      "TEXT": "[4] recoater reached [far limit]"
+                                                                                                                                      "BOOL": "FALSE"
                                                                                                                                     }
                                                                                                                                   }
                                                                                                                                 }
-                                                                                                                              }
-                                                                                                                            }
-                                                                                                                          },
-                                                                                                                          "exceptionReturn": {
-                                                                                                                            "block": {
-                                                                                                                              "type": "logic_boolean",
-                                                                                                                              "id": "Qn}Xg`]CGK{6ku?SV#OO",
-                                                                                                                              "fields": {
-                                                                                                                                "BOOL": "FALSE"
                                                                                                                               }
                                                                                                                             }
                                                                                                                           },
@@ -5245,8 +5325,8 @@
               "inputs": {
                 "MAIN_CODE": {
                   "block": {
-                    "type": "create_print_flow",
-                    "id": ",(YGAtCoaT5[8b}59XnO",
+                    "type": "create_designed_print_flow",
+                    "id": "`$.mmP6z3I-2Aw(Kcyvf",
                     "fields": {
                       "VAR_NAME": {
                         "id": "NHKbh,09nBED7flHII/3"
@@ -5255,12 +5335,12 @@
                     "next": {
                       "block": {
                         "type": "print_flow_mark_start",
-                        "id": "YJ}CYAuPZ#bZ[U7^#a_a",
+                        "id": "FVd4Uh$)tC1YZ?N|G9xd",
                         "inputs": {
                           "PRINT_FLOW": {
                             "shadow": {
                               "type": "variables_get",
-                              "id": "r]IG@)r=Z4OeH$:EQF==",
+                              "id": "PAtTrn`@H{CL3s@TIBO$",
                               "fields": {
                                 "VAR": {
                                   "id": "NHKbh,09nBED7flHII/3",
@@ -5274,12 +5354,12 @@
                         "next": {
                           "block": {
                             "type": "print_flow_mark_stop",
-                            "id": "QRX23GW{@?S2~;G|XywA",
+                            "id": "@BP;jz.s!b~]4D^/CFkr",
                             "inputs": {
                               "PRINT_FLOW": {
                                 "shadow": {
                                   "type": "variables_get",
-                                  "id": "gY6V)!dKcj8Cgjb@Hh$q",
+                                  "id": "/*7HUkTMU_]`5sb@aiZ]",
                                   "fields": {
                                     "VAR": {
                                       "id": "NHKbh,09nBED7flHII/3",
@@ -5293,12 +5373,12 @@
                             "next": {
                               "block": {
                                 "type": "print_flow_layer_start",
-                                "id": "=GbQp4SmMeEcYbNZ(nhh",
+                                "id": "Cohppm)0iJluecf7B*L@",
                                 "inputs": {
                                   "PRINT_FLOW": {
                                     "shadow": {
                                       "type": "variables_get",
-                                      "id": "^[}.^7$.uRZM!0T^I;S{",
+                                      "id": "G.*prFFs$@stZyeet:%J",
                                       "fields": {
                                         "VAR": {
                                           "id": "NHKbh,09nBED7flHII/3",
@@ -5312,12 +5392,12 @@
                                 "next": {
                                   "block": {
                                     "type": "print_flow_layer_finish",
-                                    "id": "1/!-Z(Q7kA7CGzNq8K$b",
+                                    "id": "]JP^NY=dz`MHc5=X!q+T",
                                     "inputs": {
                                       "PRINT_FLOW": {
                                         "shadow": {
                                           "type": "variables_get",
-                                          "id": "9N|1AF-7)?BjwJ%I14=S",
+                                          "id": "p_?(s(9,7v^_v/pRQ:)k",
                                           "fields": {
                                             "VAR": {
                                               "id": "NHKbh,09nBED7flHII/3",

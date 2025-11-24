@@ -105,6 +105,56 @@ while True:
   return [code,Blockly.Python.ORDER_NONE];
 };
 
+Blockly.Blocks['printer_axis_exception_handle'] = {
+  init: function () {
+    this.appendDummyInput().appendField("异常处理块");
+    this.appendValueInput("exceptionCheck")
+        .appendField("异常检查类型")
+    this.appendStatementInput("exceptionLog")
+        .appendField("异常日志");
+    this.appendValueInput("exceptionReturn")
+        .appendField("发生异常时返回值（可选）")
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(220);
+    this.setHelpUrl("");
+  }
+}
+
+Blockly.Python.forBlock['printer_axis_exception_handle'] = function (block) {
+  var code = `
+if {BLOCK_INSTANCE}.{EXCEPTION_METHOD}:
+    {EXCEPTION_LOG}
+    {EXCEPTION_RETURN}`
+  var exceptionText = '';
+  var exceptionReturnText = 'break';
+  var exceptionLogCode = Blockly.Python.statementToCode(block, 'exceptionLog')||'';
+  var connectedBlock = this.getInputTargetBlock('exceptionCheck');
+  var connectedReturnBlock = this.getInputTargetBlock('exceptionReturn');
+  if(connectedReturnBlock != null && connectedReturnBlock.type === 'logic_boolean'){
+    // Check the BOOL field value
+    if(connectedReturnBlock.getFieldValue('BOOL') === 'TRUE'){
+      exceptionReturnText = 'return True';
+    }else{
+      exceptionReturnText = 'return False';
+    }
+  }
+  if(!connectedBlock){
+    exceptionText = ''
+  }else if(connectedBlock.type === 'printer_axis_check_isFar'){
+    exceptionText = 'isFar()'
+  }else if(connectedBlock.type === 'printer_axis_check_isOrigin'){
+    exceptionText = 'isOrigin()'
+  }
+  if (exceptionText.length===0){
+    code = '';
+  }
+  code = code.replace(/{EXCEPTION_METHOD}/g,exceptionText);
+  code = code.replace(/{EXCEPTION_RETURN}/g,exceptionReturnText);
+  code = code.replace(/{EXCEPTION_LOG}/g,exceptionLogCode);
+  return wrapWithComments(code, 'printer_axis_exception_handle');
+};
+
 Blockly.Blocks['printer_axis_check_target_position'] = {
   init: function () {
     this.appendDummyInput().appendField("检测轴是否运动到指定位置");
@@ -114,12 +164,9 @@ Blockly.Blocks['printer_axis_check_target_position'] = {
     this.appendValueInput("targetDistance")
       .appendField("目标距离")
       .setCheck("Number");
-    this.appendValueInput("exceptionCheck")
-      .appendField("异常检查")
-    this.appendStatementInput("exceptionLog")
-      .appendField("异常日志");
-    this.appendValueInput("exceptionReturn")
-        .appendField("发生异常时返回值（可选）")
+    this.appendStatementInput("exceptionCheck")
+      .appendField("异常检查块")
+      .setCheck("exceptionHandle");
     this.appendStatementInput("successLog")
       .appendField("成功日志");
     this.appendStatementInput("failLog")
@@ -130,45 +177,22 @@ Blockly.Blocks['printer_axis_check_target_position'] = {
   }
 };
 
+
 Blockly.Python.forBlock['printer_axis_check_target_position'] = function (block) {
   var oldPosition = Blockly.Python.valueToCode(block, 'oldPosition', Blockly.Python.ORDER_ATOMIC) || '0';
   var targetDistance = Blockly.Python.valueToCode(block, 'targetDistance', Blockly.Python.ORDER_ATOMIC) || '0';
-  var connectedBlock = this.getInputTargetBlock('exceptionCheck');
-  var connectedReturnBlock = this.getInputTargetBlock('exceptionReturn');
-  var exceptionLogCode = Blockly.Python.statementToCode(block, 'exceptionLog')||'';
   var successLogCode = Blockly.Python.statementToCode(block, 'successLog')||'';
+  var exceptionText = Blockly.Python.statementToCode(block,'exceptionCheck');
   var failLogCode = Blockly.Python.statementToCode(block, 'failLog')||'';
-  var exceptionText = 'isFar()';
-  var exceptionReturnText = 'break';
   if (successLogCode) {
     successLogCode = Blockly.Python.prefixLines(successLogCode, '        '); // 8个空格
   }
   if (failLogCode) {
     failLogCode = Blockly.Python.prefixLines(failLogCode, '        '); // 8个空格
   }
-  if (exceptionLogCode) {
-    exceptionLogCode = Blockly.Python.prefixLines(exceptionLogCode, '    '); // 4个空格
-  }
-  if(connectedReturnBlock != null && connectedReturnBlock.type === 'logic_boolean'){
-    // Check the BOOL field value
-    if(connectedReturnBlock.getFieldValue('BOOL') === 'TRUE'){
-        exceptionReturnText = 'return True';
-    }else{
-        exceptionReturnText = 'return False';
-    }
-  }
-  if(!connectedBlock){
-    exceptionText = 'isFar()'
-  }else if(connectedBlock.type === 'printer_axis_check_isFar'){
-    exceptionText = 'isFar()'
-  }else if(connectedBlock.type === 'printer_axis_check_isOrigin'){
-    exceptionText = 'isOrigin()'
-  }
   var code = `
 while True:
-    if {BLOCK_INSTANCE}.{EXCEPTION_METHOD}:
-        {EXCEPTION_LOG}
-        {EXCEPTION_RETURN}
+    {EXCEPTION_TEXT}
     newPos = {BLOCK_INSTANCE}.getPosition()
     distance = math.fabs(newPos - {OLD_POS})
     if {BLOCK_INSTANCE}.isIdle():
@@ -179,11 +203,9 @@ while True:
             {FAIL_LOG}
             return False
     time.sleep(0.1)`
+  code = code.replace(/{EXCEPTION_TEXT}/g,exceptionText);
   code = code.replace(/{OLD_POS}/g,oldPosition);
   code = code.replace(/{TARGET_DISTANCE}/g,targetDistance);
-  code = code.replace(/{EXCEPTION_METHOD}/g,exceptionText);
-  code = code.replace(/{EXCEPTION_RETURN}/g,exceptionReturnText);
-  code = code.replace(/{EXCEPTION_LOG}/g,exceptionLogCode);
   code = code.replace(/{SUCCESS_LOG}/g,successLogCode);
   code = code.replace(/{FAIL_LOG}/g,failLogCode);
   return [code,Blockly.Python.ORDER_NONE];

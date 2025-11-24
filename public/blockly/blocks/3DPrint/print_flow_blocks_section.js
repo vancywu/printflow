@@ -12,6 +12,37 @@ Blockly.Python.provideFunction_ = function (name, code) {
 };
 function print_flow_definition() {
   const classcode = `
+try:
+    import P3dDevRTDS
+except ImportError:
+    raise ImportError(-1)
+ 
+log = P3dDevRTDS.Log('python', 'myLog')
+try:
+    from P3dDevRTDS import buildPlat
+except ImportError:
+    log.error("buildplatform isn't defined")
+    raise ImportError(-1)
+if buildPlat.m_axis is None:
+    log.error("buildPlat.m_axis isn't defined")
+    raise ImportError(-1)
+try:
+    from P3dDevRTDS import recoater
+except ImportError:
+    log.error("recoater isn't defined")
+    raise ImportError(-1)
+if (recoater.m_axis is None):
+    log.error("buildPlat.m_axis isn't defined")
+    raise ImportError(-1)
+try:
+    from P3dDevRTDS import powderBed
+except ImportError:
+    log.error("powderBed isn't defined")
+    raise ImportError(-1)
+if (powderBed.m_axis is None):
+    log.error("powderBed.m_axis isn't defined")
+    raise ImportError(-1)
+
 class PrintFlow:
     def __init__(self):
         # 定义实例变量
@@ -393,16 +424,30 @@ class PrintFlow:
   );
 }
 
-// 创建打印流对象
+// 创建标准打印流对象
 Blockly.Blocks['create_print_flow'] = {
   init: function () {
     this.appendDummyInput()
-        .appendField("创建打印流对象")
+        .appendField("创建标准打印流对象")
         .appendField(new Blockly.FieldVariable("printFlow"), "VAR_NAME");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(10);
-    this.setTooltip("创建一个打印流对象，控制打印操作");
+    this.setTooltip("创建一个标准打印流对象，控制打印操作");
+    this.setHelpUrl("");
+  }
+};
+
+// 创建自定义打印流对象
+Blockly.Blocks['create_designed_print_flow'] = {
+  init: function () {
+    this.appendDummyInput()
+        .appendField("创建自定义打印流对象")
+        .appendField(new Blockly.FieldVariable("printFlow"), "VAR_NAME");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(10);
+    this.setTooltip("创建一个自定义打印流对象，控制打印操作");
     this.setHelpUrl("");
   }
 };
@@ -529,7 +574,7 @@ Blockly.Blocks['print_flow_layer_finish'] = {
  * 生成Python代码
  */
 
-// 创建打印流对象
+// 创建标准打印流对象
 Blockly.Python.forBlock['create_print_flow'] = function (block) {
   print_flow_definition();//在所有需要使用打印类的块的代码生成函数开头调用这个函数，就可以生成唯一一份打印流定义代码
   var varName = Blockly.Python.nameDB_.getName(
@@ -538,6 +583,16 @@ Blockly.Python.forBlock['create_print_flow'] = function (block) {
   var code = varName + ` = PrintFlow()
 `;
   return wrapWithComments(code,'create_print_flow');
+};
+
+// 创建自定义打印流对象
+Blockly.Python.forBlock['create_designed_print_flow'] = function (block) {
+  var varName = Blockly.Python.nameDB_.getName(
+      block.getFieldValue('VAR_NAME'),
+      Blockly.VARIABLE_CATEGORY_NAME);
+  var code = varName + ` = PrintFlow()
+`;
+  return wrapWithComments(code,'create_designed_print_flow');
 };
 
 // 标准打印流模块代码生成
@@ -697,23 +752,20 @@ if (powderBed.m_axis is None):
 
   const template = `
     def isReachedPosition(self, distance, travel):
-      # 判断轴动计划和行程是否已到位
-      # distance: 轴动距离
-      # travel:   计划行程
-      EPSILON = {{EPSILON_VALUE}} #轴位置精度容差,单位(mm)
-      #轴动距离-计划行程<=位置容差,已到位
-      isReached = (math.fabs(distance - travel) <= EPSILON)
-      log.info("    is reached position: %s = |%f - %f| <= %f" % (isReached, distance, travel, EPSILON))
-      return isReached
+        # 判断轴动计划和行程是否已到位
+        # distance: 轴动距离
+        # travel:   计划行程
+        EPSILON = {{EPSILON_VALUE}} #轴位置精度容差,单位(mm)
+        #轴动距离-计划行程<=位置容差,已到位
+        isReached = (math.fabs(distance - travel) <= EPSILON)
+        log.info("    is reached position: %s = |%f - %f| <= %f" % (isReached, distance, travel, EPSILON))
+        return isReached
 `;
 
 // 动态替换EPSILON值
   const isReachedPositionCode = template.replace('{{EPSILON_VALUE}}',epsilonValue );
   code += isReachedPositionCode;
 
-  // 创建实例
-  code += `${varName} = PrintFlow()
-`;
 
   return wrapWithComments(code, 'standard_print_flow_module');
 };
