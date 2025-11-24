@@ -28,7 +28,7 @@ function BlockExporterTools() {
    */
   this.hiddenWorkspace = Blockly.inject(this.container.id,
       {collapse: false,
-       media: '../../media/'});
+       media: '../blockly/media/'});
 };
 
 /**

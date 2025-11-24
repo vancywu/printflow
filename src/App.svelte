@@ -209,6 +209,16 @@
     }
   }
 
+  const channel = new BroadcastChannel('BlockEditChannel');
+  channel.onmessage = (e) => {console.log('模块收到:', e.data);
+    openBlockEditor();
+    const Subchannel = new BroadcastChannel('BlockEditChannel_Factory');
+    setTimeout(() => {
+      Subchannel.postMessage({ blockType: e.data });
+      // 这里写后续逻辑
+    }, 500);
+  };
+
     // 显示块编辑页面
   function openBlockEditor() {
     // 创建页面文件对象
@@ -224,7 +234,6 @@
     const existingBlockEdit = $openFiles.find(
       file => file.id === '__blockEdit__',
     );
-    console.log(existingBlockEdit);
     if (existingBlockEdit) {
       // 如果已经打开，直接切换到页面
       activeFile.set(existingBlockEdit);
