@@ -598,11 +598,11 @@ Blockly.Python.forBlock['create_designed_print_flow'] = function (block) {
 // 标准打印流模块代码生成
 Blockly.Python.forBlock['standard_print_flow_module'] = function (block) {
   // 导入必要的库
-  Blockly.Python.definitions_['import_math'] = 'import math';
-  Blockly.Python.definitions_['import_time'] = 'import time';
-  Blockly.Python.definitions_['import_random'] = 'import random';
-  Blockly.Python.definitions_['import_datetime'] = 'import datetime';
-  Blockly.Python.definitions_['import_threading'] = 'import threading';
+  // Blockly.Python.definitions_['import_math'] = 'import math';
+  // Blockly.Python.definitions_['import_time'] = 'import time';
+  // Blockly.Python.definitions_['import_random'] = 'import random';
+  // Blockly.Python.definitions_['import_datetime'] = 'import datetime';
+  // Blockly.Python.definitions_['import_threading'] = 'import threading';
 
   // 获取变量名
   var varName = Blockly.Python.nameDB_.getName(
