@@ -1,0 +1,320 @@
+{
+  "type": "blockly-workspace",
+  "version": "1.0.0",
+  "metadata": {
+    "name": "单个.bly",
+    "description": "由PrintFlow3D创建",
+    "created": "2025-11-24T12:54:55.908Z",
+    "modified": "2025-11-24T12:54:55.908Z"
+  },
+  "workspace": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "printer_axis_creat",
+          "id": "-6fRH8^5HK9v:{zr{w0b",
+          "x": 50,
+          "y": 150,
+          "fields": {
+            "VAR_NAME": {
+              "id": "XYp2qT;t;aVJadm5?+(y"
+            },
+            "AXIS_TYPE": "buildPlat"
+          },
+          "next": {
+            "block": {
+              "type": "printer_axis_creat",
+              "id": "aFMIbNlB%`Ig(xWb-t_4",
+              "fields": {
+                "VAR_NAME": {
+                  "id": "?jBS$:gf%yxy}QPO|![H"
+                },
+                "AXIS_TYPE": "powderBed"
+              },
+              "next": {
+                "block": {
+                  "type": "printer_axis_creat",
+                  "id": "]Y5aEyQ+Q02o3*|S5sFj",
+                  "fields": {
+                    "VAR_NAME": {
+                      "id": "9%o}:YJ}kOr4XwIc_i%,"
+                    },
+                    "AXIS_TYPE": "recoater"
+                  },
+                  "next": {
+                    "block": {
+                      "type": "printer_axis_get",
+                      "id": "{kprpoSF71Kwa#~/P;8J",
+                      "fields": {
+                        "VAR_NAME": {
+                          "id": "XYp2qT;t;aVJadm5?+(y"
+                        }
+                      },
+                      "inputs": {
+                        "moveType": {
+                          "block": {
+                            "type": "printer_axis_move_far",
+                            "id": "?lM50*pUZd+4MUgP4SP3",
+                            "inputs": {
+                              "SPEED": {
+                                "shadow": {
+                                  "type": "math_number",
+                                  "id": "Am;Rib@He)v+i=2fezMD",
+                                  "fields": {
+                                    "NUM": 0
+                                  }
+                                }
+                              },
+                              "CHECK": {
+                                "block": {
+                                  "type": "printer_axis_check_isOrigin",
+                                  "id": "Pt}FLVlziJ.Wd0Gp]#c`",
+                                  "inputs": {
+                                    "successLog": {
+                                      "block": {
+                                        "type": "log_info",
+                                        "id": "e~1J1B}ootqM:krhq1wb",
+                                        "inputs": {
+                                          "LOG_INSTANCE": {
+                                            "shadow": {
+                                              "type": "variables_get",
+                                              "id": "lyP@@w@~JYzgwp%dP*8i",
+                                              "fields": {
+                                                "VAR": {
+                                                  "id": "mizwm(ES=ZZD#lJ2/U1q",
+                                                  "name": "log",
+                                                  "type": ""
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "MESSAGE": {
+                                            "shadow": {
+                                              "type": "text",
+                                              "id": "M#_Q)fJ{g2=3gww]Y(,p",
+                                              "fields": {
+                                                "TEXT": "信息内容"
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "printer_axis_get",
+                          "id": "/k/w}E4D2D:Ca0a^K{.t",
+                          "fields": {
+                            "VAR_NAME": {
+                              "id": "XYp2qT;t;aVJadm5?+(y"
+                            }
+                          },
+                          "inputs": {
+                            "moveType": {
+                              "block": {
+                                "type": "printer_axis_move_far",
+                                "id": ";K(wgFE.L=7vQ;N7[U?o",
+                                "inputs": {
+                                  "SPEED": {
+                                    "shadow": {
+                                      "type": "math_number",
+                                      "id": "m=dj6/%H,FT!+,Ws`7s}",
+                                      "fields": {
+                                        "NUM": 0
+                                      }
+                                    }
+                                  },
+                                  "CHECK": {
+                                    "block": {
+                                      "type": "printer_axis_check_target_position",
+                                      "id": "-QK4iGjS4Uvy}U~2Jk5]",
+                                      "inputs": {
+                                        "oldPosition": {
+                                          "shadow": {
+                                            "type": "math_number",
+                                            "id": "@*Ht7v4%lD=63=.;egD(",
+                                            "fields": {
+                                              "NUM": 0
+                                            }
+                                          }
+                                        },
+                                        "targetDistance": {
+                                          "shadow": {
+                                            "type": "math_number",
+                                            "id": "z3(HG-^N0B1tO(kFSCR*",
+                                            "fields": {
+                                              "NUM": 0
+                                            }
+                                          }
+                                        },
+                                        "exceptionCheck": {
+                                          "block": {
+                                            "type": "printer_axis_exception_handle",
+                                            "id": ".BY,t?*t,NrUXK[3PUdy",
+                                            "inputs": {
+                                              "exceptionCheck": {
+                                                "block": {
+                                                  "type": "printer_axis_check_isOrigin",
+                                                  "id": "B)u[o~?u+jq!YZn/0o:,"
+                                                }
+                                              },
+                                              "exceptionLog": {
+                                                "block": {
+                                                  "type": "log_info",
+                                                  "id": "Qk%G9H?=9Rzf*0ZT^U,G",
+                                                  "inputs": {
+                                                    "LOG_INSTANCE": {
+                                                      "shadow": {
+                                                        "type": "variables_get",
+                                                        "id": "k$_)IAloIH*#{|E+I5rp",
+                                                        "fields": {
+                                                          "VAR": {
+                                                            "id": "mizwm(ES=ZZD#lJ2/U1q",
+                                                            "name": "log",
+                                                            "type": ""
+                                                          }
+                                                        }
+                                                      }
+                                                    },
+                                                    "MESSAGE": {
+                                                      "shadow": {
+                                                        "type": "text",
+                                                        "id": "Cxy)]gU%Rv/%GH2Tp3Dl",
+                                                        "fields": {
+                                                          "TEXT": "原点异常结束循环"
+                                                        }
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "next": {
+                                              "block": {
+                                                "type": "printer_axis_exception_handle",
+                                                "id": "I^?YiL^ZA:tH|*LZ.lmA",
+                                                "inputs": {
+                                                  "exceptionCheck": {
+                                                    "block": {
+                                                      "type": "printer_axis_check_isFar",
+                                                      "id": "?s=W06MJX7woJ;n_Dm}j"
+                                                    }
+                                                  },
+                                                  "exceptionLog": {
+                                                    "block": {
+                                                      "type": "log_info",
+                                                      "id": "Dnd%A1zV$r,O=SrA;Z*S",
+                                                      "inputs": {
+                                                        "LOG_INSTANCE": {
+                                                          "shadow": {
+                                                            "type": "variables_get",
+                                                            "id": "=4$:l^DZT@XNm/~pc|;_",
+                                                            "fields": {
+                                                              "VAR": {
+                                                                "id": "mizwm(ES=ZZD#lJ2/U1q",
+                                                                "name": "log",
+                                                                "type": ""
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "MESSAGE": {
+                                                          "shadow": {
+                                                            "type": "text",
+                                                            "id": "*@HqR{^NF(GuS.3#O^Q`",
+                                                            "fields": {
+                                                              "TEXT": "远端异常返回False"
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "exceptionReturn": {
+                                                    "block": {
+                                                      "type": "logic_boolean",
+                                                      "id": "5eG%dvhbs7!BhYHArH_d",
+                                                      "fields": {
+                                                        "BOOL": "FALSE"
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "variables": [
+      {
+        "name": "printFlow",
+        "id": "NHKbh,09nBED7flHII/3"
+      },
+      {
+        "name": "recoater_m_axis",
+        "id": "9%o}:YJ}kOr4XwIc_i%,"
+      },
+      {
+        "name": "oldPos",
+        "id": "Bc/h+!RF1sLtHxTNEQH7"
+      },
+      {
+        "name": "powderBed_m_axis",
+        "id": "?jBS$:gf%yxy}QPO|![H"
+      },
+      {
+        "name": "newPos",
+        "id": "a|!V)uL?YQX35b9;Ee*K"
+      },
+      {
+        "name": "buildPlat_m_axis",
+        "id": "XYp2qT;t;aVJadm5?+(y"
+      },
+      {
+        "name": "log",
+        "id": "mizwm(ES=ZZD#lJ2/U1q"
+      },
+      {
+        "name": "recoater",
+        "id": "]}kYlnt:41bSkwS?MF#H"
+      },
+      {
+        "name": "buildPlat",
+        "id": "VLOi99/0r__OsHezy3@w"
+      },
+      {
+        "name": "printerAxisPosition",
+        "id": "xq,3O_8{Y+a/QlvA%k-I"
+      },
+      {
+        "name": "powderBed",
+        "id": "lb7Ebn}X)1VQ_LemEbqP"
+      }
+    ]
+  }
+}

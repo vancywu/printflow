@@ -34,7 +34,7 @@ Blockly.Blocks['printer_axis_move_far'] = {
       .setCheck("Number");
     this.appendValueInput("CHECK")
         .setCheck("moveCheck")
-        .appendField("检测块（可选）");
+        .appendField("检查块（可选）");
     this.setInputsInline(false);
     this.setColour(220);
     this.setTooltip("控制轴向远端运动(不带距离)");
@@ -61,7 +61,7 @@ Blockly.Blocks['printer_axis_move_far_distance'] = {
       .setCheck("Number");
     this.appendValueInput("CHECK")
         .setCheck("moveCheck")
-        .appendField("检测块（可选）");
+        .appendField("检查块（可选）");
     this.setInputsInline(false);
     this.setColour(220);
     this.setTooltip("控制轴向远端运动(带距离)");
@@ -86,7 +86,7 @@ Blockly.Blocks['printer_axis_move_origin'] = {
       .setCheck("Number");
     this.appendValueInput("CHECK")
         .setCheck("moveCheck")
-        .appendField("检测块（可选）");
+        .appendField("检查块（可选）");
     this.setInputsInline(false);
     this.setColour(220);
     this.setTooltip("控制轴向原点运动(不带距离)");
@@ -113,7 +113,7 @@ Blockly.Blocks['printer_axis_move_origin_distance'] = {
       .setCheck("Number");
     this.appendValueInput("CHECK")
         .setCheck("moveCheck")
-        .appendField("检测块（可选）");
+        .appendField("检查块（可选）");
     this.setInputsInline(false);
     this.setColour(220);
     this.setTooltip("控制轴向原点运动(带距离)");
@@ -138,7 +138,7 @@ Blockly.Blocks['printer_axis_move_up'] = {
       .setCheck("Number");
     this.appendValueInput("CHECK")
         .setCheck("moveCheck")
-        .appendField("检测块（可选）");
+        .appendField("检查块（可选）");
     this.setInputsInline(false);
     this.setColour(220);
     this.setTooltip("控制轴向上运动(不带距离)");
@@ -165,7 +165,7 @@ Blockly.Blocks['printer_axis_move_up_distance'] = {
       .setCheck("Number");
     this.appendValueInput("CHECK")
         .setCheck("moveCheck")
-        .appendField("检测块（可选）");
+        .appendField("检查块（可选）");
     this.setInputsInline(false);
     this.setColour(220);
     this.setTooltip("控制轴向上运动(带距离)");
@@ -190,7 +190,7 @@ Blockly.Blocks['printer_axis_move_down'] = {
       .setCheck("Number");
     this.appendValueInput("CHECK")
         .setCheck("moveCheck")
-        .appendField("检测块（可选）");
+        .appendField("检查块（可选）");
     this.setInputsInline(false);
     this.setColour(220);
     this.setTooltip("控制轴向下方运动(不带距离)");
@@ -217,7 +217,7 @@ Blockly.Blocks['printer_axis_move_down_distance'] = {
       .setCheck("Number");
     this.appendValueInput("CHECK")
         .setCheck("moveCheck")
-        .appendField("检测块（可选）");
+        .appendField("检查块（可选）");
     this.setInputsInline(false);
     this.setColour(220);
     this.setTooltip("控制轴向下方运动(带距离)");

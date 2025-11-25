@@ -5,8 +5,10 @@
         <category name="运动流程主框架" colour="260">
             <!-- 标准打印流模块 -->
             <block type="standard_print_flow_module"></block>
-            <!-- 创建打印流对象 -->
+            <!-- 创建标准打印流对象 -->
             <block type="create_print_flow"></block>
+            <!--创建自定义打印流对象-->
+            <block type="create_designed_print_flow"></block>
             <block type="print_flow_get_variable"></block>
             <!-- 打印启动块 -->
             <block type="print_flow_mark_start">
@@ -254,6 +256,7 @@
                     </shadow>
                 </value>
             </block>
+            <block type="printer_axis_exception_handle"></block>
         </category>
         <category name="轴参数块" colour="260">
             <block type="buildPlat_m_speed"></block>
