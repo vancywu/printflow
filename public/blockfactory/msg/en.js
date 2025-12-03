@@ -16,6 +16,10 @@
 'use strict';
 
 var Blockly = Blockly || { Msg: Object.create(null) };
+Blockly.Msg['CATEGORY_INPUT'] = "Input";
+Blockly.Msg['CATEGORY_FIELD'] = "Field";
+Blockly.Msg['CATEGORY_TYPE'] = "Type";
+Blockly.Msg['CATEGORY_COLOUR'] = "Color";
 
 Blockly.Msg["ADD_COMMENT"] = "Add Comment";
 Blockly.Msg["CANNOT_DELETE_VARIABLE_PROCEDURE"] = "Can't delete the variable '%1' because it's part of the definition of the function '%2'";

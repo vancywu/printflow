@@ -188,7 +188,7 @@ class EditorManager {
         errorStack: error.stack
       });
       parentContainer.removeChild(container);
-      
+
       // 重新抛出错误
       const detailedError = /** @type {any} */ (new Error(
         `创建${editorType}编辑器失败: ${error.message}`
@@ -204,7 +204,7 @@ class EditorManager {
   async createCodeEditor(container, file, currentLanguage) {
     const { getEditorConfig } = await import('../services/editorConfig.js');
     const anyWindow = /** @type {any} */ (window);
-    
+
     let monaco;
 
     // 优先使用全局Monaco对象
@@ -214,7 +214,7 @@ class EditorManager {
     } else {
       // 如果全局对象不存在，使用loader初始化
       console.log('全局Monaco对象不存在，使用loader初始化...');
-      
+
       const { default: loader } = await import('@monaco-editor/loader');
       const monacoLocale = this.getMonacoLocaleForCurrent();
 
@@ -748,19 +748,28 @@ class EditorManager {
   /**
    * 创建设置Block编辑器实例
    */
-  async createBlocksEditEditor(container) {
-    // 在设置编辑器实例中嵌入 index.html 网页
+  async createBlocksEditEditor(container, options = {}) {
+    const lang = options.lang || "zh-CN";
+    // 在设async createBlocksEditEditor(container, options = {}) {
+    // 新增：记录语言（如果外部传入则覆盖，否则使用 getBlocklyLangForCurrent）
+    const passedLang = options.lang;
+    const finalLang = passedLang || this.getBlocklyLangForCurrent();
+
     /** @type {HTMLIFrameElement} */
     const iframe = document.createElement('iframe');
     iframe.id = 'blocklyEditorIframe';
-    iframe.src = '../../../public/blockfactory/index.html';
+
+    // 保留你原本的逻辑，但使用 finalLang（实现语言切换）
+    iframe.src = `../../../public/blockfactory/index.html?lang=${encodeURIComponent(finalLang)}`;
+
     iframe.style.cssText = `
-      width: 100%;
-      height: 100%;
-      border: none;
-      background: white;
-      display: block;
-    `;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: white;
+    display: block;
+  `;
+
     container.appendChild(iframe);
 
     return {
@@ -771,6 +780,7 @@ class EditorManager {
       }
     };
   }
+
 
   /**
    * 加载Blockly文件内容
@@ -962,14 +972,14 @@ class EditorManager {
     // 监听来自Blockly iframe的消息
     window.addEventListener('message', async (event) => {
       const { type } = event.data || {};
-      
+
       // 处理主题请求
       if (type === 'request-current-theme') {
         try {
           // 动态导入主题模块
           const { getCurrentAppliedTheme } = await import('../../features/settings/themes/themes.js');
           const currentTheme = getCurrentAppliedTheme();
-          
+
           // 向请求的iframe发送当前主题
           if (event.source && event.source.postMessage) {
             // @ts-ignore - postMessage accepts string as second parameter

@@ -157,7 +157,7 @@ button, .buttonStyle {
 }
 
 #blockLibraryContainer {
-  vertical-align: bottom;
+  vertical-align: middle;
 }
 
 #blockLibraryControls {
@@ -170,6 +170,7 @@ button, .buttonStyle {
 }
 
 #buttonContainer {
+  width: 500px;
   text-align: right;
   vertical-align: middle;
 }

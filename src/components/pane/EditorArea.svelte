@@ -1,20 +1,20 @@
 <!-- 编辑器区域组件 -->
 <script>
-  import { X, Settings, FileText, Globe, Palette } from 'lucide-svelte';
-  import SettingsPanel from '../panels/SettingsPanel.svelte';
-  import { onMount, onDestroy } from 'svelte';
+  import { X, Settings, FileText, Globe, Palette } from "lucide-svelte";
+  import SettingsPanel from "../panels/SettingsPanel.svelte";
+  import { onMount, onDestroy } from "svelte";
   import {
     openFiles,
     activeFile,
     fileActions,
     sidebarWidth,
-  } from '../../core/stores/index.js';
-  import { currentLanguage } from '../../core/stores/language.js';
-  import { settings } from '../../features/settings/settingsStore.js';
-  import { editorManager } from '../../core/services/editorManager.js';
-  import { autoSaveService } from '../../core/services/autoSaveService.js';
-  import { beforeUnloadService } from '../../core/services/beforeUnloadService.js';
-  import { t } from '../../features/settings/i18n/index.js';
+  } from "../../core/stores/index.js";
+  import { currentLanguage } from "../../core/stores/language.js";
+  import { settings } from "../../features/settings/settingsStore.js";
+  import { editorManager } from "../../core/services/editorManager.js";
+  import { autoSaveService } from "../../core/services/autoSaveService.js";
+  import { beforeUnloadService } from "../../core/services/beforeUnloadService.js";
+  import { t } from "../../features/settings/i18n/index.js";
 
   // 编辑器容器元素
   let editorContainer;
@@ -27,7 +27,7 @@
 
   // 加载状态管理
   let isLoading = false;
-  $: loadingText = $t('editor.loading');
+  $: loadingText = $t("editor.loading");
 
   // 防重复调用的状态跟踪
   let currentFileId = null;
@@ -59,7 +59,7 @@
 
   // 监听打开文件变化，清理已关闭文件的编辑器
   $: if ($openFiles && editorContainer) {
-    const openFileIds = $openFiles.map(f => f.id);
+    const openFileIds = $openFiles.map((f) => f.id);
     editorManager.cleanupClosedFiles(openFileIds);
   }
 
@@ -69,8 +69,8 @@
     // 自动保存开关/延迟变化后，更新已打开编辑器的自动保存状态
     // 重新注册所有已打开文件的自动保存（不销毁实例）
     try {
-      editorManager.editors.forEach(editor => {
-        if (editor && editor.file && typeof editor.save === 'function') {
+      editorManager.editors.forEach((editor) => {
+        if (editor && editor.file && typeof editor.save === "function") {
           // 重新注册（服务内部会根据当前设置启用/停用）
           autoSaveService.enableAutoSave(editor.file.id, editor.save);
         }
@@ -94,7 +94,7 @@
 
     try {
       // 设置面板特殊处理
-      if (file.type === 'settings') {
+      if (file.type === "settings") {
         showSettingsPanel = true;
         currentFileId = file.id;
         currentLanguageLocal = language;
@@ -103,8 +103,23 @@
       } else {
         showSettingsPanel = false;
         // 块编辑面板特殊处理
-        if (file.type === 'blockedit') {
+        if (file.type === "blockedit") {
           showBlockEditPanel = true;
+          const existing = editorManager.getEditor(file, currentLanguageLocal);
+          if (
+            existing &&
+            existing.type === editorManager.EDITOR_TYPES.BLOCKEDIT &&
+            existing.currentLang !== language
+          ) {
+            console.log(
+              "[BlockEdit] detected language change, force reload iframe",
+            );
+
+            editorManager.destroyEditor(
+              file,
+              editorManager.EDITOR_TYPES.BLOCKEDIT,
+            );
+          }
           currentFileId = file.id;
           currentLanguageLocal = language;
           const editorInfo = await editorManager.getOrCreateEditor(
@@ -121,7 +136,7 @@
 
       // 由语言直接推导本次期望的编辑器类型（不受偏好/扩展名影响）
       const desiredEditorType =
-        language === 'blockly'
+        language === "blockly"
           ? editorManager.EDITOR_TYPES.BLOCKLY
           : editorManager.EDITOR_TYPES.CODE;
 
@@ -157,7 +172,7 @@
       }
 
       // 需要创建新编辑器或切换到不同的编辑器
-      setLoadingState($t('editor.loadingWorkspace'));
+      setLoadingState($t("editor.loadingWorkspace"));
 
       // 获取或创建编辑器实例
       const editorInfo = await editorManager.getOrCreateEditor(
@@ -172,7 +187,7 @@
         // 若新创建的是代码编辑器，同时记录代码语言
         if (
           editorInfo.type === editorManager.EDITOR_TYPES.CODE &&
-          language !== 'blockly'
+          language !== "blockly"
         ) {
           editorManager.setFileCodeLanguage(file.id, language);
         }
@@ -196,7 +211,7 @@
         setEditorReady();
       }
     } catch (error) {
-      console.error($t('editor.switchEditorFailed'), error);
+      console.error($t("editor.switchEditorFailed"), error);
       setEditorReady(); // 即使失败也要清除加载状态
     } finally {
       // 清除处理标记
@@ -208,7 +223,7 @@
    * 更新所有代码编辑器的设置
    */
   function updateAllCodeEditorSettings() {
-    editorManager.editors.forEach(editor => {
+    editorManager.editors.forEach((editor) => {
       if (
         editor.type === editorManager.EDITOR_TYPES.CODE &&
         editor.applySettings
@@ -223,14 +238,14 @@
    */
   function triggerEditorsLayout() {
     setTimeout(() => {
-      editorManager.editors.forEach(editor => {
+      editorManager.editors.forEach((editor) => {
         if (editor.layout) {
           editor.layout();
         }
       });
       // 再次在动画帧中触发布局，确保iframe内部完成布局
       requestAnimationFrame(() => {
-        editorManager.editors.forEach(editor => {
+        editorManager.editors.forEach((editor) => {
           if (editor.layout) {
             editor.layout();
           }
@@ -242,7 +257,7 @@
   /**
    * 设置加载状态
    */
-  function setLoadingState(text = '加载中...') {
+  function setLoadingState(text = "加载中...") {
     isLoading = true;
     loadingText = text;
   }
@@ -274,7 +289,7 @@
 
   // 组件挂载时的初始化
   onMount(() => {
-    console.log('EditorArea 挂载完成');
+    console.log("EditorArea 挂载完成");
     // 启用设置的自动保存
     autoSaveService.enableSettingsAutoSave();
     // 初始化关闭前确认服务
@@ -283,7 +298,7 @@
 
   // 组件销毁时的清理
   onDestroy(() => {
-    console.log('EditorArea 销毁，清理所有编辑器');
+    console.log("EditorArea 销毁，清理所有编辑器");
     editorManager.destroyAllEditors();
     // 清理自动保存服务
     autoSaveService.cleanupAll();
@@ -293,13 +308,13 @@
 
   // 文件操作函数
   async function closeFile(file) {
-    console.log('请求关闭文件:', file);
+    console.log("请求关闭文件:", file);
     if (!file) return;
 
     // 检查文件是否有未保存的更改
     if (file.modified) {
       const shouldProceed =
-        await beforeUnloadService.checkBeforeAction('关闭文件');
+        await beforeUnloadService.checkBeforeAction("关闭文件");
       if (!shouldProceed) {
         return; // 用户取消了关闭操作
       }
@@ -313,9 +328,9 @@
       editorManager.EDITOR_TYPES.BLOCKEDIT,
     ];
 
-    editorTypes.forEach(type => {
+    editorTypes.forEach((type) => {
       const editorKey = `${file.id}_${type}`;
-      console.log('检查并销毁编辑器:', editorKey);
+      console.log("检查并销毁编辑器:", editorKey);
       if (editorManager.editors.has(editorKey)) {
         editorManager.destroyEditor(file, type);
       }
@@ -330,15 +345,15 @@
 
   function getFileIcon(file) {
     // 如果是设置文件，返回设置图标
-    if (file.type === 'settings') {
+    if (file.type === "settings") {
       return Settings;
     }
 
-    const ext = file.name.split('.').pop();
+    const ext = file.name.split(".").pop();
     switch (ext) {
-      case 'html':
+      case "html":
         return Globe;
-      case 'css':
+      case "css":
         return Palette;
       default:
         return FileText;
@@ -355,8 +370,8 @@
         role="tab"
         tabindex="0"
         on:click={() => switchToFile(file)}
-        on:keydown={e => {
-          if (e.key === 'Enter' || e.key === ' ') {
+        on:keydown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
             switchToFile(file);
           }
@@ -409,8 +424,8 @@
   </div>
 {:else}
   <div class="welcome-screen">
-    <h2>{$t('app.welcome')}</h2>
-    <p>{$t('app.welcomeDescription')}</p>
+    <h2>{$t("app.welcome")}</h2>
+    <p>{$t("app.welcomeDescription")}</p>
   </div>
 {/if}
 
