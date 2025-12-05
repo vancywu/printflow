@@ -442,7 +442,7 @@ td.taboff:hover {
 }
 
 #preview_blocks {
-  height: 80%;
+  height: 75%;
   padding: 10px;
   width: 100%;
 }
@@ -473,9 +473,10 @@ td.taboff:hover {
 }
 
 #toolbox_div {
+  margin-left: 3%;
+  margin-right: 2%;
   display: table;
   height: auto;
-  margin-right: 5%;
   overflow: hidden;
   width: 35%;
 }

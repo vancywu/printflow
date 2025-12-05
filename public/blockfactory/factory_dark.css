@@ -56,8 +56,9 @@ p {
 }
 
 .blocklyToolboxDiv {
-  background-color: #363636 !important;
+  background-color: #656565c5 !important;
   stroke: #5f5f5f !important;
+  color: #cccccc;
 }
 
 .blocklyScrollbarHandle {
@@ -552,7 +553,7 @@ aside {
 }
 
 td.tabon {
-  background-color: #ccc;
+  background-color: #656565c5;
   border-bottom-color: #ccc;
   padding: 5px 19px;
 }
@@ -563,7 +564,7 @@ td.taboff {
 }
 
 td.taboff:hover {
-  background-color: #eee;
+  background-color: #656565d8;
 }
 
 .large {
@@ -584,8 +585,8 @@ td.taboff:hover {
 }
 
 #workspaceTabs {
-  background-color: #f8f8f8;
-  border: 1px solid #ccc;
+  background-color: #323131;
+  border: 1px solid #ccccccbc;
   display: table;
   width: auto;
 }
@@ -606,7 +607,7 @@ td.taboff:hover {
 }
 
 #preview_blocks {
-  height: 80%;
+  height: 75%;
   padding: 10px;
   width: 100%;
 }
@@ -618,7 +619,7 @@ td.taboff:hover {
 }
 
 #previewDiv {
-  border: 10px solid #eee;
+  border: 10px solid #3a3a3a;
   height: 77%;
   margin-right: 0.5%;
   padding-bottom: 10px;
@@ -626,7 +627,7 @@ td.taboff:hover {
 }
 
 #previewBorder {
-  border: 5px solid #ddd;
+  border: 5px solid #504f4f;
   height: 100%;
   padding-right: 20px;
 }
@@ -637,9 +638,10 @@ td.taboff:hover {
 }
 
 #toolbox_div {
+  margin-left: 3%;
+  margin-right: 2%;
   display: table;
   height: auto;
-  margin-right: 5%;
   overflow: hidden;
   width: 35%;
 }

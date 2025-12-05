@@ -750,8 +750,7 @@ class EditorManager {
    */
   async createBlocksEditEditor(container, options = {}) {
     const lang = options.lang || "zh-CN";
-    // 在设async createBlocksEditEditor(container, options = {}) {
-    // 新增：记录语言（如果外部传入则覆盖，否则使用 getBlocklyLangForCurrent）
+    //记录语言（如果外部传入则覆盖，否则使用 getBlocklyLangForCurrent）
     const passedLang = options.lang;
     const finalLang = passedLang || this.getBlocklyLangForCurrent();
 
