@@ -188,7 +188,7 @@ class EditorManager {
         errorStack: error.stack
       });
       parentContainer.removeChild(container);
-      
+
       // 重新抛出错误
       const detailedError = /** @type {any} */ (new Error(
         `创建${editorType}编辑器失败: ${error.message}`
@@ -204,7 +204,7 @@ class EditorManager {
   async createCodeEditor(container, file, currentLanguage) {
     const { getEditorConfig } = await import('../services/editorConfig.js');
     const anyWindow = /** @type {any} */ (window);
-    
+
     let monaco;
 
     // 优先使用全局Monaco对象
@@ -214,7 +214,7 @@ class EditorManager {
     } else {
       // 如果全局对象不存在，使用loader初始化
       console.log('全局Monaco对象不存在，使用loader初始化...');
-      
+
       const { default: loader } = await import('@monaco-editor/loader');
       const monacoLocale = this.getMonacoLocaleForCurrent();
 
@@ -401,7 +401,9 @@ class EditorManager {
     // 创建iframe容器（附带界面语言和主题）
     const iframe = document.createElement('iframe');
     const blocklyLang = this.getBlocklyLangForCurrent();
-    iframe.src = `/blockly/index.html?lang=${encodeURIComponent(blocklyLang)}&theme=${encodeURIComponent(currentTheme)}`;
+    const baseUrl = import.meta.env.BASE_URL || './';
+    const blocklyPath = `${baseUrl}blockly/index.html`;
+    iframe.src = `${blocklyPath}?lang=${encodeURIComponent(blocklyLang)}&theme=${encodeURIComponent(currentTheme)}`;
     iframe.style.cssText = `
       width: 100%;
       height: 100%;
@@ -962,14 +964,14 @@ class EditorManager {
     // 监听来自Blockly iframe的消息
     window.addEventListener('message', async (event) => {
       const { type } = event.data || {};
-      
+
       // 处理主题请求
       if (type === 'request-current-theme') {
         try {
           // 动态导入主题模块
           const { getCurrentAppliedTheme } = await import('../../features/settings/themes/themes.js');
           const currentTheme = getCurrentAppliedTheme();
-          
+
           // 向请求的iframe发送当前主题
           if (event.source && event.source.postMessage) {
             // @ts-ignore - postMessage accepts string as second parameter

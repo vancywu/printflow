@@ -4,7 +4,12 @@ import path from 'path'
 
 // https://vite.dev/config/
 export default defineConfig({
+  base: './', // ensure relative asset paths for file:// in Electron build
   plugins: [svelte()],
+  server: {
+    port: 5173,
+    strictPort: true,
+  },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src'),

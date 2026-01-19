@@ -535,6 +535,7 @@ export const zhCN = {
     matchCase: '区分大小写',
     wholeWord: '全字匹配',
     useRegex: '使用正则表达式',
+    noResults: '没有结果',
   },
 
   // 工具栏

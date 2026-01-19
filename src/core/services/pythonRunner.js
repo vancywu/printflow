@@ -6,8 +6,6 @@ import { get } from 'svelte/store';
 
 class PythonRunner {
   constructor() {
-    // 后端API地址，Python服务器运行在端口5000
-    this.apiUrl = 'http://localhost:5000/api/python/run';
     // 缓存解释器设置
     this.cachedInterpreterSettings = null;
     this.settingsTimestamp = 0;
@@ -26,8 +24,8 @@ class PythonRunner {
       // 获取当前解释器设置
       const interpreterSettings = this.getCachedInterpreterSettings();
 
-      // 调用API执行代码，并传递解释器设置
-      const result = await this.executeViaApi(code, interpreterSettings);
+      // 通过 Electron IPC 执行代码
+      const result = await this.executeViaIpc(code, interpreterSettings);
 
       return result;
     } catch (error) {
@@ -41,49 +39,37 @@ class PythonRunner {
   }
 
   /**
-   * 通过API执行Python代码
+   * 通过 Electron IPC 执行Python代码
    * @param {string} code 
    * @param {Object} interpreterSettings 解释器配置
    * @returns {Promise<{success: boolean, output: string, error?: string}>}
    */
-  async executeViaApi(code, interpreterSettings = {}) {
+  async executeViaIpc(code, interpreterSettings = {}) {
     try {
-      // 设置超时和keepAlive提升连接复用
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 100000); // 100秒超时
-
-      const response = await fetch(this.apiUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          code,
-          interpreterSettings,
-          timeoutMs: 3000
-        }),
-        signal: controller.signal,
-        keepalive: true // 连接复用
-      });
-
-      clearTimeout(timeoutId);
-
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+      if (!window.electronAPI || typeof window.electronAPI.runPython !== 'function') {
+        return {
+          success: false,
+          output: '',
+          error: '桌面端通信未准备好，请重启应用'
+        };
       }
 
-      const result = await response.json();
+      const result = await window.electronAPI.runPython({
+        code,
+        interpreterSettings,
+        timeoutMs: 3000
+      });
+
       return {
         success: result.success,
         output: result.output || '',
         error: result.error
       };
     } catch (error) {
-      const isTimeout = error.name === 'AbortError';
       return {
         success: false,
         output: '',
-        error: isTimeout ? 'API调用超时10秒' : `API调用失败: ${error.message}`
+        error: `执行失败: ${error.message}`
       };
     }
   }

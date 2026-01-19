@@ -97,8 +97,10 @@
     document.addEventListener('click', handleGlobalClick);
 
     // 导入空白项目服务
-    const { blankProjectService } = await import('./core/services/blankProjectService.js');
-    
+    const { blankProjectService } = await import(
+      './core/services/blankProjectService.js'
+    );
+
     // 尝试恢复上次打开的项目
     try {
       const result = await projectActions.restoreLastProject();
@@ -210,7 +212,8 @@
   }
 
   const channel = new BroadcastChannel('BlockEditChannel');
-  channel.onmessage = (e) => {console.log('模块收到:', e.data);
+  channel.onmessage = e => {
+    console.log('模块收到:', e.data);
     openBlockEditor();
     const Subchannel = new BroadcastChannel('BlockEditChannel_Factory');
     setTimeout(() => {
@@ -219,7 +222,7 @@
     }, 500);
   };
 
-    // 显示块编辑页面
+  // 显示块编辑页面
   function openBlockEditor() {
     // 创建页面文件对象
     const blockEditFile = {

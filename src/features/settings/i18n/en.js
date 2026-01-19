@@ -534,6 +534,7 @@ export const en = {
     matchCase: 'Match Case',
     wholeWord: 'Whole Word',
     useRegex: 'Use Regular Expression',
+    noResults: 'No results',
   },
 
   // Toolbar

@@ -37,11 +37,12 @@
     currentLanguage,
     blocklyActions,
   } from '../../core/stores/index.js';
-  
+
   // 获取块编辑器的上下文
   const openBlockEditor = getContext('openBlockEditor');
 
   let fileCounter = 1;
+  const logoSrc = `${import.meta.env.BASE_URL}icons/logo.png`;
 
   // 编辑器管理器
   import { editorManager } from '../../core/services/editorManager.js';
@@ -166,7 +167,7 @@
           icon: Plus,
           action: editBlock,
           // shortcut: 'F5',
-        }
+        },
       ],
     },
     {
@@ -241,21 +242,24 @@
    */
   function getBlocklyFrameWindow() {
     // 获取所有Blockly iframe并按可见状态排序
-    const frames = Array.from(document.querySelectorAll('iframe[src*="/blockly/"]'))
-            .filter(frame => {
-              // 检查iframe是否可见（通过offsetParent判断元素是否在渲染树中）
-              return frame.offsetParent !== null && frame instanceof HTMLIFrameElement;
-            });
+    const frames = Array.from(
+      document.querySelectorAll('iframe[src*="/blockly/"]'),
+    ).filter(frame => {
+      // 检查iframe是否可见（通过offsetParent判断元素是否在渲染树中）
+      return frame.offsetParent !== null && frame instanceof HTMLIFrameElement;
+    });
 
     // 优先返回可见的iframe，否则返回第一个找到的
     if (frames.length > 0) {
-      const activeFrame = frames.find(frame =>
-              frame.style.display !== 'none' &&
-              frame.getAttribute('src')?.includes('/blockly/')
-      ) || frames[0];
+      const activeFrame =
+        frames.find(
+          frame =>
+            frame.style.display !== 'none' &&
+            frame.getAttribute('src')?.includes('/blockly/'),
+        ) || frames[0];
 
       return /** @type {Window & typeof globalThis & { BlocklyCodeAPI?: any, Blockly?: any }} */ (
-              activeFrame.contentWindow
+        activeFrame.contentWindow
       );
     }
     return null;
@@ -418,7 +422,9 @@
           });
 
           // 如果Blockly框架不可用，尝试直接保存文件内容
-          const blob = new Blob([$activeFile.content], { type: 'application/json' });
+          const blob = new Blob([$activeFile.content], {
+            type: 'application/json',
+          });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -431,7 +437,9 @@
         // 尝试获取完整的工作区数据（.bly格式）
         try {
           // 先尝试直接保存文件内容（已经是.bly格式）
-          const blob = new Blob([$activeFile.content], { type: 'application/json' });
+          const blob = new Blob([$activeFile.content], {
+            type: 'application/json',
+          });
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
           a.href = url;
@@ -486,7 +494,10 @@
 
       // 创建下载
       const jsonString = JSON.stringify(workspaceData, null, 2);
-      await fileActions.saveFileToPath($activeFile.name.replace('.bly', '.json'), jsonString);
+      await fileActions.saveFileToPath(
+        $activeFile.name.replace('.bly', '.json'),
+        jsonString,
+      );
 
       toast.success($t('toolbar.templateExportedSuccess'));
     } catch (error) {
@@ -754,13 +765,8 @@
   async function newBlock() {
     openBlockEditor();
   }
-  async function editBlock() {
-    
-  }
-  async function deleteBlock() {
-    
-  }
-
+  async function editBlock() {}
+  async function deleteBlock() {}
 
   async function runCode() {
     if ($activeFile) {
@@ -973,11 +979,14 @@
   async function modifyParams() {
     try {
       // 动态导入 paramsSetter 组件和 mount 函数
-      const { default: ParamsSetter } = await import('../../params/paramsSetter.svelte');
+      const { default: ParamsSetter } = await import(
+        '../../params/paramsSetter.svelte'
+      );
       const { mount, unmount } = await import('svelte');
 
       // 等待参数解析完成
-      const paramsAnalysis = (await import('../../params/paramsAnalysis.js')).default;
+      const paramsAnalysis = (await import('../../params/paramsAnalysis.js'))
+        .default;
       await paramsAnalysis.parseAllParams();
 
       // 创建模态框容器
@@ -1050,27 +1059,23 @@
         paramsInstance = mount(ParamsSetter, {
           target: modal,
           props: {
-            onClose: closeWindow  // 传递关闭回调函数
-          }
+            onClose: closeWindow, // 传递关闭回调函数
+          },
         });
       }, 0);
 
       // 点击模态框外部关闭
-      modal.addEventListener('click', (e) => {
+      modal.addEventListener('click', e => {
         if (e.target === modal) {
           closeWindow();
         }
       });
 
-      toast.success("参数窗口创建完成")
-
+      toast.success('参数窗口创建完成');
     } catch (error) {
       toast.error('打开参数设置窗口失败: ' + error.message);
     }
   }
-
-
-
 </script>
 
 <!-- svelte-ignore a11y-click-events-have-key-events -->
@@ -1080,13 +1085,13 @@
   <!-- svelte-ignore a11y-click-events-have-key-events -->
   <!-- svelte-ignore a11y-no-static-element-interactions -->
   <div
-      class="site-logo"
-      title={$t('toolbar.aboutTitle')}
-      on:click|stopPropagation={showAbout}
-    >
-      <img src="/icons/logo.png" alt="PrintFlow3D 流程建模软件" class="logo-icon" />
-      <span class="logo-text">PrintFlow3D 流程建模软件</span>
-    </div>
+    class="site-logo"
+    title={$t('toolbar.aboutTitle')}
+    on:click|stopPropagation={showAbout}
+  >
+    <img src={logoSrc} alt="PrintFlow3D 流程建模软件" class="logo-icon" />
+    <span class="logo-text">PrintFlow3D 流程建模软件</span>
+  </div>
 
   {#each menus as menu}
     <!-- svelte-ignore a11y-click-events-have-key-events -->

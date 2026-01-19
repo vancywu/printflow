@@ -1,7 +1,6 @@
 <script>
   import { onMount, onDestroy, createEventDispatcher } from 'svelte';
   import { X, RotateCcw, Terminal } from 'lucide-svelte';
-  import { activeFile } from '../../core/stores/index.js';
   import { t } from '../../features/settings/i18n/index.js';
 
   const dispatch = createEventDispatcher();
@@ -18,19 +17,61 @@
   let startY = 0;
   let startHeight = 0;
 
-  // 终端输出内容
+  // 运行结果输出内容
   let outputs = [];
+  // CMD 实时流
+  let cmdLogs = [];
+  let cmdInput = '';
+  let cmdStatus = 'stopped'; // 'running' | 'stopped'
+  let cmdUnsub = null;
+  let exitUnsub = null;
 
   // 终端容器引用
   let terminalContainer;
   let outputContainer;
+  let consoleArea;
   let resizeHandle;
   let dragOverlay;
+  let currentPrompt = '';
+  const PROMPT_STORAGE_KEY = 'terminal:lastPrompt';
+  function ensurePromptVisible() {
+    if (consoleArea) {
+      consoleArea.value = combinedText;
+      scrollCmdToBottom();
+    }
+  }
+
+  // 汇总文本
+  $: consoleText = [
+    ...cmdLogs.map(log => log.data),
+    ...outputs.flatMap(output =>
+      [output.output, output.error].filter(part => part != null && part !== ''),
+    ),
+  ].join('\n');
+
+  // 展示 + 输入合并文本
+  $: historyText = (() => {
+    const base = (consoleText || '').replace(/\r/g, '');
+    if (!currentPrompt) return base;
+    const prompt = currentPrompt.replace(/\r/g, '');
+    if (base === '') return prompt;
+    if (base.endsWith(prompt)) return base;
+    return `${base}\n${prompt}`;
+  })();
+  $: combinedText = `${historyText}${cmdInput}`;
+  $: if (consoleArea) {
+    ensurePromptVisible();
+  }
 
   // 监听组件显示状态变化
   $: if (visible && outputContainer) {
     // 当面板显示时，滚动到底部
     scrollToBottom();
+  }
+
+  // 面板可见时自动启动 CMD
+  $: if (visible && cmdStatus !== 'running') {
+    startCmd();
   }
 
   // 监听高度变化
@@ -61,15 +102,128 @@
     dispatch('show');
   }
 
+  // 启动 CMD
+  async function startCmd() {
+    if (!window.electronAPI?.startCmd) {
+      addResult('terminal', {
+        success: false,
+        output: '',
+        error: '未检测到桌面端通信',
+      });
+      return;
+    }
+    const res = await window.electronAPI.startCmd();
+    if (!res?.success) {
+      addResult('terminal', {
+        success: false,
+        output: '',
+        error: res?.error || '启动失败',
+      });
+      return;
+    }
+    cmdStatus = 'running';
+    cmdLogs = [...cmdLogs, { type: 'info', data: 'CMD Running' }];
+    registerCmdListeners();
+    ensurePromptVisible();
+    dispatch('show');
+  }
+
+  function registerCmdListeners() {
+    cmdUnsub?.();
+    exitUnsub?.();
+    cmdUnsub = window.electronAPI?.onCmdData?.(payload => {
+      cmdLogs = [...cmdLogs, payload];
+      updatePromptFromText(payload?.data || '');
+      setTimeout(() => scrollCmdToBottom(), 50);
+    });
+    exitUnsub = window.electronAPI?.onCmdExit?.(payload => {
+      cmdLogs = [
+        ...cmdLogs,
+        { type: 'info', data: `CMD 退出，code=${payload?.code ?? ''}` },
+      ];
+      cmdStatus = 'stopped';
+      setTimeout(() => scrollCmdToBottom(), 50);
+    });
+  }
+
+  async function stopCmd() {
+    await window.electronAPI?.stopCmd?.();
+    cmdStatus = 'stopped';
+  }
+
+  async function sendCmd() {
+    if (!cmdInput.trim()) return;
+    if (cmdInput.trim().toLowerCase() === 'cls') {
+      clearHistory();
+      cmdInput = '';
+      return;
+    }
+    if (cmdStatus !== 'running') {
+      addResult('terminal', {
+        success: false,
+        output: '',
+        error: 'CMD 未启动',
+      });
+      return;
+    }
+    await window.electronAPI?.sendCmdInput?.(`${cmdInput}\n`);
+    cmdInput = '';
+    setTimeout(() => scrollCmdToBottom(), 50);
+  }
+
+  function handleKeydown(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendCmd();
+    }
+  }
+
+  function handleCombinedInput(e) {
+    const value = e.target.value;
+    const normalizedValue = value.replace(/\r/g, '');
+    const normalizedHistory = historyText.replace(/\r/g, '');
+    if (normalizedValue.startsWith(normalizedHistory)) {
+      cmdInput = normalizedValue.slice(normalizedHistory.length);
+    } else {
+      // 阻止修改历史
+      e.target.value = combinedText;
+    }
+    setTimeout(() => scrollCmdToBottom(), 0);
+  }
+
   // 清除历史记录
   function clearHistory() {
     outputs = [];
+    cmdLogs = [];
+    cmdInput = '';
+    // 保持当前提示符，确保输入前有路径
+    if (consoleArea) {
+      consoleArea.value = currentPrompt;
+      scrollCmdToBottom();
+    }
   }
 
   // 滚动到底部
   function scrollToBottom() {
-    if (outputContainer) {
-      outputContainer.scrollTop = outputContainer.scrollHeight;
+    if (consoleArea) {
+      consoleArea.scrollTop = consoleArea.scrollHeight;
+    }
+  }
+
+  function scrollCmdToBottom() {
+    if (consoleArea) {
+      consoleArea.scrollTop = consoleArea.scrollHeight;
+    }
+  }
+
+  function updatePromptFromText(text) {
+    const lines = (text || '')
+      .split(/\r?\n/)
+      .filter(line => line.trim() !== '');
+    const lastLine = lines[lines.length - 1];
+    if (lastLine && />\s*$/.test(lastLine)) {
+      currentPrompt = lastLine;
+      sessionStorage.setItem(PROMPT_STORAGE_KEY, currentPrompt);
     }
   }
 
@@ -150,6 +304,12 @@
   }
 
   onMount(() => {
+    // 恢复上次提示符，确保输入前有路径
+    const savedPrompt = sessionStorage.getItem(PROMPT_STORAGE_KEY);
+    if (savedPrompt) {
+      currentPrompt = savedPrompt;
+    }
+    ensurePromptVisible();
     // 添加全局事件监听器
     document.addEventListener('mousemove', handleResize);
     document.addEventListener('mouseup', stopResize);
@@ -159,6 +319,8 @@
     // 清理事件监听器
     document.removeEventListener('mousemove', handleResize);
     document.removeEventListener('mouseup', stopResize);
+    cmdUnsub?.();
+    exitUnsub?.();
   });
 </script>
 
@@ -202,35 +364,15 @@
     </div>
 
     <!-- 终端内容区域 -->
-    <div class="terminal-content" bind:this={outputContainer}>
-      {#if outputs.length === 0}
-        <div class="terminal-empty">{$t('search.noResults')}</div>
-      {:else}
-        {#each outputs as output}
-          <!-- 输出块 -->
-          <div class="output-block">
-            <!-- 文件路径和时间戳 -->
-            <div class="output-header">
-              <span class="timestamp">[{output.timestamp}]</span>
-              <span class="file-path">{output.filePath}</span>
-            </div>
-
-            <!-- 输出内容 -->
-            {#if output.output && output.output.trim()}
-              <pre class="output-text">{output.output}</pre>
-            {/if}
-
-            <!-- 错误内容 -->
-            {#if output.error && output.error.trim()}
-              <pre class="output-error">{output.error}</pre>
-            {/if}
-
-            <!-- 分隔线 -->
-            <div class="output-separator"></div>
-          </div>
-        {/each}
-      {/if}
-    </div>
+    <textarea
+      class="console-area"
+      bind:this={consoleArea}
+      value={combinedText}
+      on:input={handleCombinedInput}
+      on:keydown={handleKeydown}
+      disabled={cmdStatus !== 'running'}
+      rows="10"
+    ></textarea>
   </div>
 {/if}
 
@@ -288,108 +430,59 @@
 
   .close-button:hover {
     background: var(--theme-error);
-    color: white;
+    color: var(--theme-success);
   }
 
-  .terminal-content {
+  .console-area {
     flex: 1;
-    padding: 12px;
-    overflow-y: auto;
-    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    width: 100%;
+    height: 100%;
+    min-height: 260px;
+    border: none;
+    outline: none;
+    resize: none;
+    background: color-mix(
+      in srgb,
+      var(--theme-panelBackground) 70%,
+      var(--theme-background) 30%
+    );
+    color: var(--theme-text);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     font-size: 13px;
     line-height: 1.5;
+    padding: 10px;
+    border-radius: 0 0 6px 6px;
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--theme-border) 70%, transparent);
+    border-top: 1px solid var(--theme-border);
   }
 
-  .terminal-empty {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 100%;
-    color: var(--theme-secondaryText);
-    font-style: italic;
+  .console-area:disabled {
+    opacity: 0.6;
   }
 
-  .output-block {
-    margin-bottom: 12px;
+  .console-area::-webkit-scrollbar {
+    width: 10px;
   }
 
-  .output-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 6px;
-    font-size: 12px;
-  }
-
-  .timestamp {
-    color: var(--theme-info);
-  }
-
-  .file-path {
-    color: var(--theme-secondaryText);
-  }
-
-  .output-text,
-  .output-error {
-    margin: 0;
-    padding: 0;
-    white-space: pre-wrap;
-    word-wrap: break-word;
-  }
-
-  .output-text {
-    color: var(--theme-text);
-  }
-
-  .output-error {
-    color: var(--theme-error);
-  }
-
-  .output-separator {
-    margin-top: 8px;
-    height: 1px;
-    background: var(--theme-border);
-    opacity: 0.5;
-  }
-
-  .resize-handle {
-    position: absolute;
-    top: -2px;
-    left: 0;
-    right: 0;
-    height: 4px;
-    cursor: row-resize;
-    background: transparent;
-    border: none;
-    z-index: 10;
-    transition: background-color 0.2s ease;
-  }
-
-  .resize-handle:hover,
-  .resize-handle.resizing {
-    background: var(--theme-accent);
-  }
-
-  .resize-handle.resizing {
-    box-shadow: 0 0 0 1px var(--theme-accent);
-  }
-
-  /* 滚动条样式 */
-  .terminal-content::-webkit-scrollbar {
-    width: 12px;
-  }
-
-  .terminal-content::-webkit-scrollbar-track {
+  .console-area::-webkit-scrollbar-track {
     background: var(--theme-secondaryBackground);
   }
 
-  .terminal-content::-webkit-scrollbar-thumb {
-    background: var(--theme-border);
+  .console-area::-webkit-scrollbar-thumb {
+    background: color-mix(
+      in srgb,
+      var(--theme-border) 70%,
+      var(--theme-panelBackground) 30%
+    );
     border-radius: 6px;
-    border: 3px solid var(--theme-secondaryBackground);
   }
 
-  .terminal-content::-webkit-scrollbar-thumb:hover {
-    background: var(--theme-text);
+  .console-area::-webkit-scrollbar-thumb:hover {
+    background: color-mix(
+      in srgb,
+      var(--theme-border) 50%,
+      var(--theme-accent) 50%
+    );
   }
 </style>
