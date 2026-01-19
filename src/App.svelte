@@ -76,6 +76,13 @@
     }
   }
 
+  // 处理窗口失焦（例如点击 iframe）时关闭菜单
+  function handleWindowBlur() {
+    if (closeToolbarMenus) {
+      closeToolbarMenus();
+    }
+  }
+
   // 接收工具栏关闭菜单函数的回调
   function handleMenuClose(closeMenuFn) {
     closeToolbarMenus = closeMenuFn;
@@ -95,6 +102,7 @@
 
     // 添加全局点击事件监听器
     document.addEventListener('click', handleGlobalClick);
+    window.addEventListener('blur', handleWindowBlur);
 
     // 导入空白项目服务
     const { blankProjectService } = await import(
@@ -179,6 +187,7 @@
   // 组件销毁时清理事件监听器
   onDestroy(() => {
     document.removeEventListener('click', handleGlobalClick);
+    window.removeEventListener('blur', handleWindowBlur);
   });
 
   function toggleSidebar() {
