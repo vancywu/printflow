@@ -11,6 +11,7 @@ declare global {
       stopCmd: () => Promise<any>
       onCmdData: (callback: (payload: any) => void) => () => void
       onCmdExit: (callback: (payload: any) => void) => () => void
+      fileOperation: (relativePath: string) => Promise<any>
     }
   }
 }

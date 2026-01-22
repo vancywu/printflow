@@ -499,3 +499,13 @@ async function copyDirectoryContents(sourceDir, targetDir) {
     throw error;
   }
 }
+
+export async function getAbsolutePath(relativePath) {
+  try{
+    let absolutePath = await window.electronAPI.fileOperation(relativePath)
+    console.log('lll' + absolutePath)
+    return absolutePath
+  } catch(error) {
+    console.error('复制失败:', error)
+  }
+}

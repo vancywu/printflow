@@ -712,6 +712,9 @@ export const zhCN = {
     paste: '粘贴',
     rename: '重命名',
     delete: '删除',
+    revealInFileExplorer: '在文件资源管理器中打开',
+    copyPath: '复制路径',
+    copyRelativePath: '复制相对路径',
     enterFileName: '请输入文件名称:',
     fileName: '文件名称',
     enterFolderName: '请输入文件夹名称',
@@ -747,6 +750,8 @@ export const zhCN = {
     locationText: '{location}请输入文件夹名称:',
     fileCreated: '文件 "{name}" 已在 {location} 创建',
     folderCreated: '文件夹 "{name}" 已在 {location} 创建',
+    relativePathCopied: '相对路径已复制',
+    PathCopied: '绝对路径已复制',
     lazyDirectory: '懒加载目录',
   },
 

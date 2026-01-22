@@ -18,6 +18,7 @@
     Clipboard,
     Edit,
     Trash2,
+    AppWindow
   } from 'lucide-svelte';
 
   import { getContext } from 'svelte';
@@ -33,7 +34,7 @@
     loadingDirectories,
     dialog,
   } from '../../core/stores/index.js';
-  import { readFileContent } from '../../core/services/fileSystem.js';
+  import { readFileContent, getAbsolutePath } from '../../core/services/fileSystem.js';
   import { getCurrentProjectRoot } from '../../core/stores/project.js';
   import { toast } from '../../core/stores/toast.js';
   import ContextMenu from '../basic/ContextMenu.svelte';
@@ -173,6 +174,12 @@
             action: 'create-folder',
             data: item,
           },
+          {
+            label: $t('fileExplorer.revealInFileExplorer'),
+            icon: AppWindow,
+            action: 'reveal-in-file-explorer',
+            data: item,
+          },
           { separator: true },
           {
             label: $t('fileExplorer.copy'),
@@ -191,6 +198,19 @@
             label: $t('fileExplorer.rename'),
             icon: Edit,
             action: 'rename',
+            data: item,
+          },
+          { separator: true },
+          {
+            label: $t('fileExplorer.copyPath'),
+            icon: Copy,
+            action: 'copy-path',
+            data: item,
+          },
+          {
+            label: $t('fileExplorer.copyRelativePath'),
+            icon: Copy,
+            action: 'copy-relative-path',
             data: item,
           },
           { separator: true },
@@ -214,6 +234,25 @@
             label: $t('fileExplorer.rename'),
             icon: Edit,
             action: 'rename',
+            data: item,
+          },
+          {
+            label: $t('fileExplorer.revealInFileExplorer'),
+            icon: AppWindow,
+            action: 'reveal-in-file-explorer',
+            data: item,
+          },
+          { separator: true },
+          {
+            label: $t('fileExplorer.copyPath'),
+            icon: Copy,
+            action: 'copy-path',
+            data: item,
+          },
+          {
+            label: $t('fileExplorer.copyRelativePath'),
+            icon: Copy,
+            action: 'copy-relative-path',
             data: item,
           },
           { separator: true },
@@ -297,6 +336,18 @@
       case 'delete':
         // 删除文件或文件夹
         await deleteItem(data);
+        break;
+      case 'reveal-in-file-explorer':
+        // 在资源管理器中打开文件或文件夹(未完成)
+        await revealInFileExplorer(data);
+        break;
+      case 'copy-path':
+        // 复制文件或文件夹的绝对路径(未完成)
+        await copyPath(data);
+        break;
+      case 'copy-relative-path':
+        // 复制文件或文件夹的相对路径(未完成)
+        await copyRelativePath(data);
         break;
     }
   }
@@ -611,6 +662,35 @@
       );
     }
   }
+
+  //复制相对路径
+  async function copyRelativePath(item) {
+    try{
+      await navigator.clipboard.writeText(item.path)
+      toast.success(
+        $t('fileExplorer.relativePathCopied', {  }),
+      );
+    } catch(error) {
+      console.log('复制失败')
+    }
+  }
+
+  //复制绝对路径(未完成)
+  async function copyPath(item) {
+    try{
+      const absolutePath = await getAbsolutePath(item.path)
+      // await navigator.clipboard.writeText(absolutePath)
+      console.log('ttt' + absolutePath)
+      toast.success(
+        $t('fileExplorer.PathCopied', {  }),
+      );
+    } catch(error) {
+      console.log('复制失败')
+    }
+  }
+
+  //文件在资源管理器中显示(未完成)
+
 </script>
 
 <div class="explorer-container">

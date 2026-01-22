@@ -18,4 +18,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('cmd-exit', handler)
     return () => ipcRenderer.removeListener('cmd-exit', handler)
   },
+  //文件路径操作，获取绝对路径
+  fileOperation: (relativePath) => {
+    ipcRenderer.invoke('copy-path', relativePath)
+  }
 })
