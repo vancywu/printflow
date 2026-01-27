@@ -172,43 +172,158 @@ Blockly.Python.forBlock['log_get_variable'] = function (block) {
 };
 
 // 定义格式化输出日志块
+// 格式化参数块
 Blockly.Blocks['log_info_format'] = {
   init: function () {
+    // 核心输入：日志实例 + 格式化信息（保留原有功能）
     this.appendValueInput("LOG_INSTANCE")
       .setCheck(null)
       .appendField("日志");
     this.appendValueInput("FORMAT")
       .setCheck("String")
       .appendField("格式化信息");
-    this.appendValueInput("ARG0")
-      .setCheck(null)
-      .appendField("参数1");
-    this.appendValueInput("ARG1")
-      .setCheck(null)
-      .appendField("参数2");
-    this.appendValueInput("ARG2")
-      .setCheck(null)
-      .appendField("参数3");
-    this.appendValueInput("ARG3")
-      .setCheck(null)
-      .appendField("参数4");
+
+    // 记录参数数量（与项目示例命名一致：paramCount_）
+    this.paramCount_ = 1;
+
+    // 沿用项目兼容的 MutatorIcon
+    this.setMutator(new Blockly.icons.MutatorIcon(['log_info_format_arg'], this));
+
+    // 保持原有布局和连接配置
     this.setInputsInline(false);
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setColour(160);
-    this.setTooltip("使用格式化参数输出信息级别的日志。支持 %s, %d, %f 等格式说明符");
+    this.setTooltip("使用格式化参数输出信息级别的日志。支持 %s, %d, %f 等格式说明符\n可通过右侧齿轮添加/删除参数");
     this.setHelpUrl("");
+
+    // 初始化参数输入
+    this.updateParams_();
+  },
+
+  /**
+   * 统一更新参数输入
+   */
+  updateParams_: function () {
+    // 移除所有旧参数输入（只保留前2个核心输入：LOG_INSTANCE、FORMAT）
+    for (let i = 0; i < this.inputList.length; i++) {
+      const input = this.inputList[i];
+      if (input.name && input.name.startsWith('ARG')) {
+        this.removeInput(input.name);
+        i--;
+      }
+    }
+
+    // 添加新参数输入
+    for (let i = 0; i < this.paramCount_; i++) {
+      const input = this.appendValueInput(`ARG${i}`)
+        .setCheck(null)
+        .setAlign(Blockly.ALIGN_RIGHT);
+
+      if (i === 0) {
+        input.appendField("参数：");
+      } else {
+        input.appendField(",");
+      }
+    }
+  },
+
+  /**
+   * 分解块
+   */
+  decompose: function (workspace) {
+    const containerBlock = workspace.newBlock('log_info_format_arg_container');
+    containerBlock.initSvg();
+
+    // 连接参数子块到容器块的 StatementInput（替代 RepeaterInput）
+    let conn = containerBlock.getInput('ARGS').connection;
+    for (let i = 0; i < this.paramCount_; i++) {
+      const argBlock = workspace.newBlock('log_info_format_arg');
+      argBlock.initSvg();
+      conn.connect(argBlock.previousConnection);
+      conn = argBlock.nextConnection;
+    }
+
+    return containerBlock;
+  },
+
+  /**
+   * 组合块
+   */
+  compose: function (containerBlock) {
+    let paramCount = 0;
+    // 遍历 StatementInput 中的参数子块（与项目示例逻辑一致）
+    let currentBlock = containerBlock.getInputTargetBlock('ARGS');
+    while (currentBlock) {
+      paramCount++;
+      currentBlock = currentBlock.nextConnection?.targetBlock();
+    }
+
+    // 限制参数数量：1-10个
+    this.paramCount_ = Math.max(1, Math.min(10, paramCount));
+    this.updateParams_();
+  },
+
+  // 保存/加载状态（完全参考项目示例）
+  saveExtraState: function () {
+    return { paramCount: this.paramCount_ };
+  },
+  loadExtraState: function (state) {
+    this.paramCount_ = state.paramCount ? Math.max(1, Math.min(10, state.paramCount)) : 1;
+    this.updateParams_();
   }
 };
 
-// Python代码生成器 - 格式化日志输出
+// Mutator 容器块
+Blockly.Blocks['log_info_format_arg_container'] = {
+  init: function () {
+    this.setColour(160);
+    this.appendDummyInput()
+      .appendField("日志格式化参数列表");
+
+    this.appendStatementInput("ARGS")
+      .setCheck("log_info_format_arg")
+      .appendField("参数项"); // 与项目示例容器块结构一致
+
+    this.setTooltip("添加/删除日志格式化参数");
+    this.contextMenu = false;
+  }
+};
+
+// Mutator 参数子块
+Blockly.Blocks['log_info_format_arg'] = {
+  init: function () {
+    this.setColour(160);
+    this.appendDummyInput()
+      .appendField("参数项");
+    // 支持前后连接（用于 StatementInput 中的重复排列）
+    this.setPreviousStatement(true);
+    this.setNextStatement(true);
+    this.setTooltip("日志格式化参数项");
+    this.contextMenu = false;
+  }
+};
+
+// Python 代码生成器
 Blockly.Python.forBlock['log_info_format'] = function (block) {
-  var logInstance = Blockly.Python.valueToCode(block, 'LOG_INSTANCE', Blockly.Python.ORDER_MEMBER) || 'log';
-  var format = Blockly.Python.valueToCode(block, 'FORMAT', Blockly.Python.ORDER_ATOMIC) || '""';
-  var arg0 = Blockly.Python.valueToCode(block, 'ARG0', Blockly.Python.ORDER_ATOMIC) || 'None';
-  var arg1 = Blockly.Python.valueToCode(block, 'ARG1', Blockly.Python.ORDER_ATOMIC) || 'None';
-  var arg2 = Blockly.Python.valueToCode(block, 'ARG2', Blockly.Python.ORDER_ATOMIC) || 'None';
-  var arg3 = Blockly.Python.valueToCode(block, 'ARG3', Blockly.Python.ORDER_ATOMIC) || 'None';
-  let code = logInstance + '.info(' + format + ' % (' + [arg0, arg1, arg2, arg3].join(', ') + '))\n';
+  const logInstance = Blockly.Python.valueToCode(block, 'LOG_INSTANCE', Blockly.Python.ORDER_MEMBER) || 'log';
+  const format = Blockly.Python.valueToCode(block, 'FORMAT', Blockly.Python.ORDER_ATOMIC) || '""';
+
+  // 动态收集参数（与 paramCount_ 同步）
+  const args = [];
+  for (let i = 0; i < block.paramCount_; i++) {
+    const argCode = Blockly.Python.valueToCode(block, `ARG${i}`, Blockly.Python.ORDER_ATOMIC) || 'None';
+    args.push(argCode);
+  }
+
+  // 生成兼容的格式化代码
+  let code = '';
+  if (args.length === 1) {
+    code = `${logInstance}.info(${format} % ${args[0]})\n`;
+  } else {
+    code = `${logInstance}.info(${format} % (${args.join(', ')}))\n`;
+  }
+
   return wrapWithComments(code, 'log_info_format');
 };
+

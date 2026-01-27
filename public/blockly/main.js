@@ -48,7 +48,7 @@ async function insertXmlIntoBody(xmlPath) {
 async function initWorkspace() {
   let toolboxDom;
   try {
-    toolboxDom = await insertXmlIntoBody('new_new_toolbox.xml');
+    toolboxDom = await insertXmlIntoBody('new_new_new_toolbox.xml');
   } catch (e) {
     console.warn('未能加载外部 toolbox.xml', e);
     toolboxDom = document.getElementById('toolbox') || undefined;
@@ -1072,6 +1072,11 @@ function handleResize(e) {
 
     // 应用新宽度
     applySidebarWidth();
+
+    //立即更新Blockly(消除黑色空隙)
+  if (workspace) {
+    Blockly.svgResize(workspace);
+  }
 
     // 防止默认行为
     e.preventDefault();

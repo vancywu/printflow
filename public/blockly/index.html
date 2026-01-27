@@ -40,6 +40,9 @@
   <script src="blocks/3DPrint/motion_logic_control_blocks.js"></script>
   <script src="blocks/3DPrint/print_flow_blocks_section.js"></script>
   <script src="blocks/3DPrint/printerAxis_blocks.js"></script>
+  <script src="blocks/3DPrint/axisActionBlocks.js"></script>
+  <script src="blocks/3DPrint/axisCheckBlocks.js"></script>
+  <script src="blocks/3DPrint/threading.js"></script>
   <!-- 自定义模块 -->
   <script src="blocks/extra/importExtraBlocks.js"></script>
   <!-- main -->
@@ -53,9 +56,9 @@
   <!-- 动态加载主题样式 -->
   <script>
     // 在页面加载前检测主题并加载对应样式
-    (function() {
+    (function () {
       let theme = 'dark'; // 默认深色主题
-      
+
       // 优先从URL参数获取主题
       try {
         const params = new URLSearchParams(window.location.search);
@@ -67,7 +70,7 @@
       } catch (e) {
         console.warn('解析URL参数失败:', e);
       }
-      
+
       // 如果URL没有主题参数，尝试从父窗口获取
       if (!new URLSearchParams(window.location.search).has('theme')) {
         try {
@@ -89,7 +92,7 @@
           console.log('无法访问父页面主题，使用默认深色主题');
         }
       }
-      
+
       // 动态创建并加载对应的样式表
       const styleFile = theme === 'dark' ? 'style_dark.css' : 'style_light.css';
       const link = document.createElement('link');
@@ -97,9 +100,9 @@
       link.rel = 'stylesheet';
       link.href = styleFile;
       document.head.appendChild(link);
-      
+
       // 同时设置body的class
-      document.addEventListener('DOMContentLoaded', function() {
+      document.addEventListener('DOMContentLoaded', function () {
         if (theme === 'dark') {
           document.body.classList.add('dark-theme');
           document.body.classList.remove('light-theme');
@@ -108,7 +111,7 @@
           document.body.classList.remove('dark-theme');
         }
       });
-      
+
       console.log('初始主题设置为:', theme);
     })();
   </script>
@@ -121,20 +124,20 @@
     window.addEventListener('message', (event) => {
       // 只处理包含 payload 的主题切换消息
       if (!event.data || !event.data.payload) return;
-      
+
       const theme = event.data.payload;
-      
+
       // 只处理有效的主题值
       if (theme !== 'dark' && theme !== 'light') return;
-      
+
       console.log(`收到父页面主题切换消息: ${theme}`);
-      
+
       const linkEl = document.getElementById('themeLink_2');
       if (!linkEl) return;
-      
+
       const parts = linkEl.href.split('/');
       const currentTheme = parts[parts.length - 1];
-      
+
       // 切换样式表
       if (theme === 'dark' && currentTheme !== 'style_dark.css') {
         linkEl.href = 'style_dark.css';
@@ -162,6 +165,9 @@
           <!-- 主分类按钮将通过 JavaScript 动态生成 -->
         </div>
       </div>
+      <button id="flyoutToggleBtn" class="flyout-toggle">
+        <span class="arrow"></span>
+      </button>
       <div id="blocklyDiv"></div>
     </div>
     <div id="sidebar">

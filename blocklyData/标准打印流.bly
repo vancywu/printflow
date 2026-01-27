@@ -1,0 +1,162 @@
+{
+  "type": "blockly-workspace",
+  "version": "1.0.0",
+  "metadata": {
+    "name": "单个.bly",
+    "description": "由PrintFlow3D创建",
+    "created": "2025-11-24T12:46:12.477Z",
+    "modified": "2025-11-24T12:46:12.477Z"
+  },
+  "workspace": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "python_main",
+          "id": "y%*75b@qLLQDp93p`c-1",
+          "x": 10,
+          "y": 10,
+          "inputs": {
+            "MAIN_CODE": {
+              "block": {
+                "type": "create_print_flow",
+                "id": "b2a{RDw4!_N[!m-ry/r=",
+                "fields": {
+                  "VAR_NAME": {
+                    "id": "NHKbh,09nBED7flHII/3"
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "print_flow_mark_start",
+                    "id": "VC?DN_Fk~P}8%f~-B$`R",
+                    "inputs": {
+                      "PRINT_FLOW": {
+                        "shadow": {
+                          "type": "variables_get",
+                          "id": "W.=LR-DPZ+=.R=7_6q$%",
+                          "fields": {
+                            "VAR": {
+                              "id": "NHKbh,09nBED7flHII/3",
+                              "name": "printFlow",
+                              "type": ""
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "print_flow_mark_stop",
+                        "id": "o.xv{=7`iRyl,^ABYJ$d",
+                        "inputs": {
+                          "PRINT_FLOW": {
+                            "shadow": {
+                              "type": "variables_get",
+                              "id": "$*zyo=AI]F-gv9/_DAE2",
+                              "fields": {
+                                "VAR": {
+                                  "id": "NHKbh,09nBED7flHII/3",
+                                  "name": "printFlow",
+                                  "type": ""
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "print_flow_layer_start",
+                            "id": "bte*tU|8,=CEu!(7y#cb",
+                            "inputs": {
+                              "PRINT_FLOW": {
+                                "shadow": {
+                                  "type": "variables_get",
+                                  "id": "iK^qT@AJuR3?Rx!vDi(l",
+                                  "fields": {
+                                    "VAR": {
+                                      "id": "NHKbh,09nBED7flHII/3",
+                                      "name": "printFlow",
+                                      "type": ""
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "next": {
+                              "block": {
+                                "type": "print_flow_layer_finish",
+                                "id": "/~^Nd03mx|_Qe489eFge",
+                                "inputs": {
+                                  "PRINT_FLOW": {
+                                    "shadow": {
+                                      "type": "variables_get",
+                                      "id": "-XPM~$m60.-i-=HU{uK/",
+                                      "fields": {
+                                        "VAR": {
+                                          "id": "NHKbh,09nBED7flHII/3",
+                                          "name": "printFlow",
+                                          "type": ""
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "variables": [
+      {
+        "name": "printFlow",
+        "id": "NHKbh,09nBED7flHII/3"
+      },
+      {
+        "name": "recoater_m_axis",
+        "id": "9%o}:YJ}kOr4XwIc_i%,"
+      },
+      {
+        "name": "oldPos",
+        "id": "Bc/h+!RF1sLtHxTNEQH7"
+      },
+      {
+        "name": "powderBed_m_axis",
+        "id": "?jBS$:gf%yxy}QPO|![H"
+      },
+      {
+        "name": "newPos",
+        "id": "a|!V)uL?YQX35b9;Ee*K"
+      },
+      {
+        "name": "buildPlat_m_axis",
+        "id": "XYp2qT;t;aVJadm5?+(y"
+      },
+      {
+        "name": "log",
+        "id": "mizwm(ES=ZZD#lJ2/U1q"
+      },
+      {
+        "name": "recoater",
+        "id": "]}kYlnt:41bSkwS?MF#H"
+      },
+      {
+        "name": "buildPlat",
+        "id": "VLOi99/0r__OsHezy3@w"
+      },
+      {
+        "name": "printerAxisPosition",
+        "id": "xq,3O_8{Y+a/QlvA%k-I"
+      }
+    ]
+  }
+}

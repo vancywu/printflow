@@ -15,6 +15,8 @@ class ToolboxManager {
         this.openTopMenu = null;              // 当前打开的第一级菜单
         this.currentCategory = null;          // 当前选中的分类
         this.currentTheme = 'dark';           // 当前主题（默认为暗色）
+        this.flyoutVisible = true;   // Flyout 当前是否显示
+        this.lastFlyoutToolbox = null; // ⭐ 记住上一次的 toolbox
     }
 
     /**
@@ -76,6 +78,7 @@ class ToolboxManager {
         }
 
         this.initEventListeners();
+        this.initFlyoutToggleButton();
         this.applyTheme(); // 初始化时应用主题
         return this.menuData;
     }
@@ -419,6 +422,21 @@ class ToolboxManager {
     }
 
     /**
+     * 实现：点击后立即执行并关闭所有菜单栏
+     */
+    closeAllMenus() {
+        // 关闭所有一级菜单
+        document.querySelectorAll('.submenu.open').forEach(submenu => {
+            submenu.classList.remove('open');
+            this.cleanupAllNestedMenus(submenu);
+        });
+
+        // 清空层级记录
+        this.openMenusByLevel.clear();
+        this.openTopMenu = null;
+    }
+
+    /**
      * 关闭同层级其他菜单
      * @param {number} level - 菜单层级
      * @param {HTMLElement} currentItem - 当前菜单项
@@ -528,7 +546,9 @@ class ToolboxManager {
 
             if (hasBlocks) {
                 // 更新工作区工具箱
+                this.lastFlyoutToolbox = filteredToolbox; // ⭐ 记住
                 this.workspace.updateToolbox(filteredToolbox);
+                this.flyoutVisible = true;
             } else {
                 // 如果工具箱为空，隐藏工具箱
                 this.hideToolbox();
@@ -547,9 +567,49 @@ class ToolboxManager {
      */
     hideToolbox() {
         //创建一个空的工具箱XML
+        // const emptyToolbox = document.createElement('xml');
+        // this.workspace.updateToolbox(emptyToolbox);
+        this.hideFlyout();
+    }
+
+    hideFlyout() {
         const emptyToolbox = document.createElement('xml');
         this.workspace.updateToolbox(emptyToolbox);
+        this.flyoutVisible = false;
+
+        // ⭐ 让 Blockly 重新铺满
+        requestAnimationFrame(() => {
+            Blockly.svgResize(this.workspace);
+        });
     }
+
+    showFlyout() {
+        if (!this.lastFlyoutToolbox) return;
+
+        this.workspace.updateToolbox(this.lastFlyoutToolbox);
+        this.flyoutVisible = true;
+
+        requestAnimationFrame(() => {
+            Blockly.svgResize(this.workspace);
+        });
+    }
+
+    initFlyoutToggleButton() {
+        const btn = document.getElementById('flyoutToggleBtn');
+        if (!btn) return;
+
+        btn.addEventListener('click', () => {
+            if (this.flyoutVisible) {
+                this.hideFlyout();
+                btn.textContent = '⏵';
+            } else {
+                this.showFlyout();
+                btn.textContent = '⏴';
+            }
+        });
+    }
+
+
 
     /**
      * 初始化全局事件监听器
