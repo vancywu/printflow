@@ -64,6 +64,9 @@ export const settings = writable({
   }
 });
 
+// 防止重复加载触发副作用
+let settingsLoaded = false;
+
 // 设置相关的 actions
 export const settingsActions = {
   // 保存设置到localStorage
@@ -77,6 +80,7 @@ export const settingsActions = {
 
   // 从localStorage加载设置
   loadSettings: () => {
+    if (settingsLoaded) return;
     try {
       const saved = localStorage.getItem('printflow3d-settings');
       if (saved) {
@@ -85,6 +89,8 @@ export const settingsActions = {
       }
     } catch (error) {
       console.warn('加载设置失败，使用默认设置:', error);
+    } finally {
+      settingsLoaded = true;
     }
   },
 

@@ -49,6 +49,8 @@
   // 编辑器管理器
   import { editorManager } from '../../core/services/editorManager.js';
 
+  import { beforeUnloadService } from '../../core/services/beforeUnloadService.js';
+
   // 检查是否是 .bly 文件
   function isBlyFile(fileName) {
     return fileName && fileName.toLowerCase().endsWith('.bly');
@@ -172,6 +174,10 @@
   }
 
   function handleClose() {
+    if (beforeUnloadService?.handleWindowCloseRequest) {
+      beforeUnloadService.handleWindowCloseRequest();
+      return;
+    }
     globalThis?.electronAPI?.windowControls?.close?.();
   }
 
@@ -398,47 +404,30 @@
             frameExists: !!blocklyWin,
             APIExists: blocklyWin?.BlocklyCodeAPI,
           });
-
-          // 如果Blockly框架不可用，尝试直接保存文件内容
-          const blob = new Blob([$activeFile.content], {
-            type: 'application/json',
-          });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = $activeFile.name;
-          a.click();
-          URL.revokeObjectURL(url);
           return;
         }
 
-        // 尝试获取完整的工作区数据（.bly格式）
-        try {
-          // 先尝试直接保存文件内容（已经是.bly格式）
-          const blob = new Blob([$activeFile.content], {
-            type: 'application/json',
-          });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = $activeFile.name;
-          a.click();
-          URL.revokeObjectURL(url);
-        } catch (e) {
-          console.error('直接保存.bly文件失败，尝试替代方案:', e);
-          // 备用方案：获取Python代码并保存
-          const fileContent = await blocklyWin.BlocklyCodeAPI.getPythonCode();
-          const blob = new Blob([fileContent], { type: 'text/plain' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = $activeFile.name.replace('.bly', '.py');
-          a.click();
-          URL.revokeObjectURL(url);
-        }
+        // 直接获取Blockly翻译后的Python代码
+        const fileContent = await blocklyWin.BlocklyCodeAPI.getPythonCode();
+        fileName = $activeFile.name.replace(/\.bly$/i, '.py');
+        content = fileContent;
       } catch (error) {
+        console.error('导出Python失败:', error);
         toast.error($t('toolbar.crossFrameError'));
+        return;
       }
+    }
+
+    // 下载Python代码
+    if (fileName && content !== undefined) {
+      const blob = new Blob([content], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast.success($t('toolbar.saveAsPythonSuccess'));
     }
   }
 

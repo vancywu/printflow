@@ -14,6 +14,8 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
+    minWidth: 800,
+    minHeight: 600,
     frame: false,
     titleBarStyle: 'hidden',
     trafficLightPosition: { x: 14, y: 12 },

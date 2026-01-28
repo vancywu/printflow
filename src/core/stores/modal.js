@@ -8,7 +8,9 @@ export const modalState = writable({
   message: '',
   type: 'info', // 'info', 'success', 'warning', 'error', 'confirm'
   showCancel: false,
+  showSecondary: false,
   confirmText: '确定',
+  secondaryText: '',
   cancelText: '取消',
   input: null,
   inputPlaceholder: '',
@@ -28,7 +30,9 @@ export const modalActions = {
         message,
         type,
         showCancel: false,
+        showSecondary: false,
         confirmText: '确定',
+        secondaryText: '',
         cancelText: '取消',
         input: null,
         inputPlaceholder: '',
@@ -48,7 +52,37 @@ export const modalActions = {
         message,
         type: 'confirm',
         showCancel: true,
+        showSecondary: false,
         confirmText,
+        secondaryText: '',
+        cancelText,
+        input: null,
+        inputPlaceholder: '',
+        inputValue: '',
+        resolve,
+        reject
+      });
+    });
+  },
+
+  // 显示三选一对话框（主按钮/次按钮/取消）
+  choice: (
+    message,
+    title = '确认',
+    primaryText = '确定',
+    secondaryText = '放弃',
+    cancelText = '取消'
+  ) => {
+    return new Promise((resolve, reject) => {
+      modalState.set({
+        isOpen: true,
+        title,
+        message,
+        type: 'confirm',
+        showCancel: true,
+        showSecondary: true,
+        confirmText: primaryText,
+        secondaryText,
         cancelText,
         input: null,
         inputPlaceholder: '',
@@ -68,7 +102,9 @@ export const modalActions = {
         message,
         type: 'info',
         showCancel: true,
+        showSecondary: false,
         confirmText: '确定',
+        secondaryText: '',
         cancelText: '取消',
         input: true,
         inputPlaceholder: placeholder,
@@ -106,7 +142,24 @@ export const modalActions = {
   handleConfirm: (result) => {
     modalState.update(state => {
       if (state.resolve) {
-        state.resolve(result);
+        if (state.showSecondary) {
+          state.resolve('primary');
+        } else {
+          state.resolve(result);
+        }
+      }
+      return {
+        ...state,
+        isOpen: false
+      };
+    });
+  },
+
+  // 处理次按钮
+  handleSecondary: (result) => {
+    modalState.update(state => {
+      if (state.resolve) {
+        state.resolve('secondary');
       }
       return {
         ...state,
@@ -133,6 +186,7 @@ export const modalActions = {
 export const dialog = {
   alert: modalActions.alert,
   confirm: modalActions.confirm,
+  choice: modalActions.choice,
   prompt: modalActions.prompt,
   success: modalActions.success,
   warning: modalActions.warning,

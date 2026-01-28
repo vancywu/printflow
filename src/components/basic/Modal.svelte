@@ -10,11 +10,14 @@
   export let message = '';
   export let type = 'info'; // 'info', 'success', 'warning', 'error', 'confirm'
   export let showCancel = false;
+  export let showSecondary = false;
   export let confirmText = '';
+  export let secondaryText = '';
   export let cancelText = '';
 
   // 响应式默认值
   $: defaultConfirmText = confirmText || $t('common.ok');
+  $: defaultSecondaryText = secondaryText || $t('common.cancel');
   $: defaultCancelText = cancelText || $t('common.cancel');
   export let input = null; // 用于 prompt 类型的输入框
   export let inputPlaceholder = '';
@@ -62,6 +65,11 @@
 
   function handleCancel() {
     dispatch('cancel');
+    close();
+  }
+
+  function handleSecondary() {
+    dispatch('secondary', true);
     close();
   }
 
@@ -153,6 +161,14 @@
             on:click={handleCancel}
           >
             {defaultCancelText}
+          </button>
+        {/if}
+        {#if showSecondary}
+          <button
+            class="modal-button modal-button-cancel"
+            on:click={handleSecondary}
+          >
+            {defaultSecondaryText}
           </button>
         {/if}
         <button

@@ -393,18 +393,12 @@ export const en = {
     reloadNow: 'Reload Now',
     reloadLater: 'Reload Later',
     // Reload modal
-    themeChanged: 'Theme Changed',
     workspaceSaveWarning: 'Please ensure your work is saved, reloading will clear unsaved changes',
     directReload: 'Direct Reload',
     saveAndReload: 'Save and Reload',
-    refresh: 'Refresh',
-    saveAndRefresh: 'Save and Refresh',
-    // Language change reload
-    languageChanged: 'Language Changed',
-    reloadNeeded: 'Editors need to be rebuilt to apply the new language',
-    browserRefreshNotice: 'Some changes take effect after refreshing the browser',
     // Combined reload
     settingsChanged: 'Settings Changed',
+    reloadNeeded: 'Editors need to be rebuilt to apply the new settings',
   },
 
   // Project management

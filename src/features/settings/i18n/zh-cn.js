@@ -394,18 +394,12 @@ export const zhCN = {
     reloadNow: '立即重新加载',
     reloadLater: '稍后重新加载',
     // 重载模态框
-    themeChanged: '主题已更改',
     workspaceSaveWarning: '请确保您的工作已保存，重新加载将清除未保存的更改',
     directReload: '直接重载',
     saveAndReload: '保存后重载',
-    refresh: '刷新',
-    saveAndRefresh: '保存后刷新',
-    // 语言切换重载
-    languageChanged: '语言已更改',
-    reloadNeeded: '需要重建编辑器以应用新语言',
-    browserRefreshNotice: '部分内容需刷新浏览器后生效',
     // 合并重载
     settingsChanged: '设置已更改',
+    reloadNeeded: '需要重建编辑器以应用新设置',
   },
 
   // 项目管理

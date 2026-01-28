@@ -4,7 +4,7 @@
 
 import { writable } from 'svelte/store';
 import { i18nActions } from '../../features/settings/i18n/index.js';
-import { setEditorCurrentLocale } from '../../features/settings/i18n/languageReload.js';
+import { setEditorCurrentLocale } from '../../features/settings/shared/languageReload.js';
 import { autoSaveService } from './autoSaveService.js';
 
 class EditorManager {
@@ -207,8 +207,10 @@ class EditorManager {
 
     let monaco;
 
+    const monacoLocale = this.getMonacoLocaleForCurrent();
+
     // 优先使用全局Monaco对象
-    if (anyWindow.monaco && anyWindow.monaco.editor) {
+    if (anyWindow.monaco && anyWindow.monaco.editor && anyWindow.__monacoLocale === monacoLocale) {
       console.log('使用已加载的全局Monaco对象');
       monaco = anyWindow.monaco;
     } else {
@@ -216,28 +218,102 @@ class EditorManager {
       console.log('全局Monaco对象不存在，使用loader初始化...');
 
       const { default: loader } = await import('@monaco-editor/loader');
-      const monacoLocale = this.getMonacoLocaleForCurrent();
 
-      // 配置 Monaco Environment
-      if (!anyWindow.MonacoEnvironment) {
-        anyWindow.MonacoEnvironment = {
-          getWorker: function () {
-            return new Promise((resolve) => {
-              resolve({
-                postMessage: () => { },
-                addEventListener: () => { },
-                removeEventListener: () => { },
-                dispatchEvent: () => false,
-                terminate: () => { },
-                onerror: null,
-                onmessage: null,
-                onmessageerror: null
+      // 如果已经加载过 Monaco，但 locale 不一致，需要强制重置后再按新 locale 加载
+      try {
+        if (anyWindow.monaco && anyWindow.monaco.editor) {
+          try {
+            const models = anyWindow.monaco.editor.getModels && anyWindow.monaco.editor.getModels();
+            if (Array.isArray(models)) {
+              models.forEach((m) => {
+                try { m.dispose && m.dispose(); } catch { }
               });
-            });
-          }
+            }
+          } catch { }
+        }
+      } catch { }
+
+      // 清理 AMD loader 全局，避免 requirejs 缓存导致 nls 语言无法切换
+      try {
+        if (anyWindow.require) {
+          try { delete anyWindow.require; } catch { anyWindow.require = undefined; }
+        }
+        if (anyWindow.define) {
+          try { delete anyWindow.define; } catch { anyWindow.define = undefined; }
+        }
+        if (anyWindow.requirejs) {
+          try { delete anyWindow.requirejs; } catch { anyWindow.requirejs = undefined; }
+        }
+      } catch { }
+
+      // 清理 VSCode NLS 全局缓存（Monaco 的 UI 文案/右键菜单依赖它）
+      try {
+        const anyGlobal = /** @type {any} */ (globalThis);
+        if (anyGlobal && '_VSCODE_NLS_MESSAGES' in anyGlobal) {
+          try { delete anyGlobal._VSCODE_NLS_MESSAGES; } catch { anyGlobal._VSCODE_NLS_MESSAGES = undefined; }
+        }
+        if (anyGlobal && '_VSCODE_NLS_LANGUAGE' in anyGlobal) {
+          try { delete anyGlobal._VSCODE_NLS_LANGUAGE; } catch { anyGlobal._VSCODE_NLS_LANGUAGE = undefined; }
+        }
+        if (anyGlobal && '_VSCODE_NLS_CONFIG' in anyGlobal) {
+          try { delete anyGlobal._VSCODE_NLS_CONFIG; } catch { anyGlobal._VSCODE_NLS_CONFIG = undefined; }
+        }
+      } catch { }
+
+      // 尽力移除已注入的 Monaco AMD 脚本（避免后续 init 复用旧上下文）
+      try {
+        const scripts = Array.from(document.querySelectorAll('script[src*="/blockly/libs/monaco-editor/vs/"]'));
+        scripts.forEach((s) => {
+          try { s.parentNode && s.parentNode.removeChild(s); } catch { }
+        });
+      } catch { }
+
+      try {
+        if (anyWindow.monaco) {
+          try { delete anyWindow.monaco; } catch { anyWindow.monaco = undefined; }
+        }
+      } catch { }
+
+      try {
+        const anyLoader = /** @type {any} */ (loader);
+        if (anyLoader && typeof anyLoader.__reset === 'function') {
+          try { anyLoader.__reset(); } catch { }
+        }
+      } catch { }
+
+      // 配置 VSCode NLS 全局（Monaco UI 文案依赖此配置）
+      try {
+        const anyGlobal = /** @type {any} */ (globalThis);
+        anyGlobal._VSCODE_NLS_CONFIG = {
+          locale: monacoLocale,
+          availableLanguages: { '*': monacoLocale },
+          pseudo: false
         };
-        console.log('已配置Monaco Environment');
-      }
+        anyGlobal._VSCODE_NLS_LANGUAGE = monacoLocale;
+      } catch { }
+
+      // 配置 Monaco Environment（始终写入最新 locale，避免沿用旧语言）
+      const workerGetter = function () {
+        return new Promise((resolve) => {
+          resolve({
+            postMessage: () => { },
+            addEventListener: () => { },
+            removeEventListener: () => { },
+            dispatchEvent: () => false,
+            terminate: () => { },
+            onerror: null,
+            onmessage: null,
+            onmessageerror: null
+          });
+        });
+      };
+      const existingEnv = anyWindow.MonacoEnvironment || {};
+      anyWindow.MonacoEnvironment = {
+        ...existingEnv,
+        locale: monacoLocale,
+        getWorker: existingEnv.getWorker || workerGetter
+      };
+      console.log('已配置Monaco Environment，locale:', monacoLocale);
 
       loader.config({
         paths: {
@@ -264,6 +340,10 @@ class EditorManager {
       } else {
         console.log('loader.init()成功返回Monaco对象');
       }
+
+      try {
+        anyWindow.__monacoLocale = monacoLocale;
+      } catch { }
     }
 
     const editorConfig = getEditorConfig();
@@ -344,12 +424,32 @@ class EditorManager {
         isUpdatingFromExternal = true;
         const currentModel = editor.getModel();
         if (currentModel) {
-          const newModel = monaco.editor.createModel(
-            currentModel.getValue(),
-            language
-          );
-          editor.setModel(newModel);
-          currentModel.dispose();
+          // 保留视图状态（光标/滚动位置等）
+          let viewState = null;
+          try {
+            viewState = editor.saveViewState();
+          } catch { }
+
+          // 使用官方 API 更新语言，避免重建 model 导致的状态丢失
+          try {
+            if (monaco.editor && typeof monaco.editor.setModelLanguage === 'function') {
+              monaco.editor.setModelLanguage(currentModel, language);
+            } else {
+              // 旧实现兜底
+              const newModel = monaco.editor.createModel(currentModel.getValue(), language);
+              editor.setModel(newModel);
+              currentModel.dispose();
+            }
+          } catch {
+            // ignore
+          }
+
+          try {
+            if (viewState) {
+              editor.restoreViewState(viewState);
+            }
+          } catch { }
+          try { editor.focus(); } catch { }
         }
         // 短暂延迟后重置标记
         setTimeout(() => {
@@ -403,7 +503,8 @@ class EditorManager {
     const blocklyLang = this.getBlocklyLangForCurrent();
     const baseUrl = import.meta.env.BASE_URL || './';
     const blocklyPath = `${baseUrl}blockly/index.html`;
-    iframe.src = `${blocklyPath}?lang=${encodeURIComponent(blocklyLang)}&theme=${encodeURIComponent(currentTheme)}`;
+    const cacheBust = Date.now();
+    iframe.src = `${blocklyPath}?lang=${encodeURIComponent(blocklyLang)}&theme=${encodeURIComponent(currentTheme)}&v=${cacheBust}`;
     iframe.style.cssText = `
       width: 100%;
       height: 100%;
@@ -604,20 +705,67 @@ class EditorManager {
         });
       },
 
+      // 获取工作区完整状态（blocks + view + sidebar 等）
+      getWorkspaceState: () => {
+        return new Promise((resolve) => {
+          const handleMessage = (event) => {
+            if (event.source === iframe.contentWindow && event.data?.type === 'workspace-state') {
+              window.removeEventListener('message', handleMessage);
+              resolve(event.data.data);
+            }
+          };
+          window.addEventListener('message', handleMessage);
+
+          try {
+            if (!iframe || !iframe.contentWindow || !iframe.isConnected) {
+              resolve(null);
+              return;
+            }
+            iframe.contentWindow.postMessage({ type: 'get-workspace-state' }, '*');
+          } catch {
+            resolve(null);
+            return;
+          }
+
+          // 超时保护
+          setTimeout(() => {
+            try { window.removeEventListener('message', handleMessage); } catch { }
+            resolve(null);
+          }, 5000);
+        });
+      },
+
       // 加载工作区数据
       loadWorkspaceData: (data) => {
-        iframe.contentWindow.postMessage({
-          type: 'load-blocks',
-          data: { blocks: data }
-        }, '*');
+        try {
+          if (!iframe || !iframe.contentWindow || !iframe.isConnected) return;
+          iframe.contentWindow.postMessage({
+            type: 'load-blocks',
+            data: { blocks: data }
+          }, '*');
+        } catch { }
+      },
+
+      // 加载完整状态（blocks + view + sidebar 等）
+      loadWorkspaceState: (state) => {
+        try {
+          if (!iframe || !iframe.contentWindow || !iframe.isConnected) return;
+          iframe.contentWindow.postMessage({
+            type: 'load-workspace-state',
+            data: state
+          }, '*');
+        } catch { }
       },
 
       // 清空工作区
       clearWorkspace: () => {
-        iframe.contentWindow.postMessage({
-          type: 'load-blocks',
-          data: { blocks: {} }
-        }, '*');
+        try {
+          if (!iframe || !iframe.contentWindow || !iframe.isConnected) return;
+          iframe.contentWindow.postMessage({
+            type: 'load-blocks',
+            data: { blocks: {} }
+          }, '*');
+        } catch { }
       },
 
       // 手动保存
@@ -626,9 +774,12 @@ class EditorManager {
       // 触发布局更新
       layout: () => {
         // 向iframe发送重新布局的消息
-        iframe.contentWindow.postMessage({
-          type: 'resize-workspace'
-        }, '*');
+        try {
+          if (!iframe || !iframe.contentWindow || !iframe.isConnected) return;
+          iframe.contentWindow.postMessage({
+            type: 'resize-workspace'
+          }, '*');
+        } catch { }
       },
 
       // 销毁
@@ -637,7 +788,11 @@ class EditorManager {
         window.removeEventListener('message', handleBlocklyChange);
         // 清理自动保存
         autoSaveService.cleanup(file.id);
-        container.removeChild(iframe);
+        try {
+          if (iframe && iframe.parentNode === container) {
+            container.removeChild(iframe);
+          }
+        } catch { }
       }
     };
   }
@@ -787,12 +942,20 @@ class EditorManager {
    * 加载Blockly文件内容
    */
   async loadBlocklyContent(iframe, file) {
+    // 在极快的标签/主题切换下 iframe 可能已被销毁或未就绪，需防护
+    if (!iframe || !iframe.isConnected || !iframe.contentWindow) {
+      console.warn('跳过加载Blockly内容：iframe 未就绪或已被移除');
+      return;
+    }
+
     if (!file.content) {
       // 空文件，加载空工作区
-      iframe.contentWindow.postMessage({
-        type: 'load-blocks',
-        data: { blocks: {} }
-      }, '*');
+      try {
+        iframe.contentWindow.postMessage({
+          type: 'load-blocks',
+          data: { blocks: {} }
+        }, '*');
+      } catch { /* noop */ }
       return;
     }
 
@@ -809,17 +972,25 @@ class EditorManager {
       }
 
       // 加载到工作区
-      iframe.contentWindow.postMessage({
-        type: 'load-blocks',
-        data: { blocks: workspaceData }
-      }, '*');
+      if (iframe && iframe.isConnected && iframe.contentWindow) {
+        iframe.contentWindow.postMessage({
+          type: 'load-blocks',
+          data: { blocks: workspaceData }
+        }, '*');
+      } else {
+        console.warn('加载Blockly内容时 iframe 已断开，跳过 postMessage');
+      }
     } catch (error) {
       console.error('解析Blockly文件内容失败:', error);
       // 加载空工作区
-      iframe.contentWindow.postMessage({
-        type: 'load-blocks',
-        data: { blocks: {} }
-      }, '*');
+      try {
+        if (iframe && iframe.isConnected && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({
+            type: 'load-blocks',
+            data: { blocks: {} }
+          }, '*');
+        }
+      } catch { /* noop */ }
     }
   }
 
@@ -843,7 +1014,9 @@ class EditorManager {
       // 触发布局更新
       const editor = this.editors.get(editorKey);
       if (editor && editor.layout) {
-        setTimeout(() => editor.layout(), 50);
+        setTimeout(() => {
+          try { editor.layout(); } catch { }
+        }, 50);
       }
     }
 
@@ -973,6 +1146,13 @@ class EditorManager {
     // 监听来自Blockly iframe的消息
     window.addEventListener('message', async (event) => {
       const { type } = event.data || {};
+
+      if (type === 'blockly-debug') {
+        try {
+          const payload = event.data?.data;
+          console.log('[blockly-debug]', payload?.message, payload?.data ?? '');
+        } catch { }
+      }
 
       // 处理主题请求
       if (type === 'request-current-theme') {

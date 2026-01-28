@@ -14,7 +14,7 @@
     currentLocale as i18nLocale,
     i18nActions,
   } from '../../features/settings/i18n/index.js';
-  import { showEditorsReloadPromptForLanguage } from '../../features/settings/i18n/languageReload.js';
+  import { showEditorsReloadPromptForLanguage } from '../../features/settings/shared/languageReload.js';
 
   // 响应式状态
   let activeCategory = 'general'; // 默认显示常见设置

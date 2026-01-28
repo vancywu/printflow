@@ -176,6 +176,10 @@
     modalActions.handleConfirm(event.detail);
   }
 
+  function handleModalSecondary(event) {
+    modalActions.handleSecondary(event.detail);
+  }
+
   function handleModalCancel() {
     modalActions.handleCancel();
   }
@@ -302,12 +306,15 @@
   message={$modalState.message}
   type={$modalState.type}
   showCancel={$modalState.showCancel}
+  showSecondary={$modalState.showSecondary}
   confirmText={$modalState.confirmText}
+  secondaryText={$modalState.secondaryText}
   cancelText={$modalState.cancelText}
   input={$modalState.input}
   inputPlaceholder={$modalState.inputPlaceholder}
   inputValue={$modalState.inputValue}
   on:confirm={handleModalConfirm}
+  on:secondary={handleModalSecondary}
   on:cancel={handleModalCancel}
   on:close={handleModalClose}
 />

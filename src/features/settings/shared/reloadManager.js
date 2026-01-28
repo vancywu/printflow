@@ -144,7 +144,7 @@ class ReloadManager {
     const changeTypes = Array.from(pendingChanges.keys());
 
     // 根据变化类型生成合适的提示文案
-    if (changeTypes.includes(RELOAD_TYPES.THEME) && changeTypes.includes(RELOAD_TYPES.LANGUAGE)) {
+    if (changeTypes.includes(RELOAD_TYPES.THEME) || changeTypes.includes(RELOAD_TYPES.LANGUAGE)) {
       // 主题和语言都发生了变化
       return {
         overlayClass: 'combined-reload-overlay',
@@ -153,26 +153,6 @@ class ReloadManager {
         warningKey: 'themes.workspaceSaveWarning',
         directReloadKey: 'themes.directReload',
         saveReloadKey: 'themes.saveAndReload'
-      };
-    } else if (changeTypes.includes(RELOAD_TYPES.THEME)) {
-      // 只有主题变化
-      return {
-        overlayClass: 'theme-reload-overlay',
-        titleKey: 'themes.themeChanged',
-        messageKey: 'themes.reloadNeeded',
-        warningKey: 'themes.workspaceSaveWarning',
-        directReloadKey: 'themes.directReload',
-        saveReloadKey: 'themes.saveAndReload'
-      };
-    } else if (changeTypes.includes(RELOAD_TYPES.LANGUAGE)) {
-      // 只有语言变化
-      return {
-        overlayClass: 'lang-reload-overlay',
-        titleKey: 'themes.languageChanged',
-        messageKey: 'themes.browserRefreshNotice',
-        warningKey: 'themes.workspaceSaveWarning',
-        directReloadKey: originalConfig && originalConfig.refreshLabels ? 'themes.refresh' : 'themes.directReload',
-        saveReloadKey: originalConfig && originalConfig.refreshLabels ? 'themes.saveAndRefresh' : 'themes.saveAndReload'
       };
     }
 

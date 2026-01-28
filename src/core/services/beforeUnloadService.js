@@ -13,6 +13,8 @@ class BeforeUnloadService {
   constructor() {
     this.isInitialized = false;
     this.beforeUnloadHandler = this.handleBeforeUnload.bind(this);
+    this.bypassNextBeforeUnload = false;
+    this.isProcessingWindowClose = false;
   }
 
   /**
@@ -47,6 +49,10 @@ class BeforeUnloadService {
    * @param {BeforeUnloadEvent} event 
    */
   handleBeforeUnload(event) {
+    if (this.bypassNextBeforeUnload) {
+      this.bypassNextBeforeUnload = false;
+      return;
+    }
     const currentSettings = get(settings);
     const confirmBeforeClose = currentSettings.general?.confirmBeforeClose || false;
 
@@ -219,6 +225,83 @@ class BeforeUnloadService {
     }
 
     return savedCount;
+  }
+
+  async handleWindowCloseRequest() {
+    if (this.isProcessingWindowClose) {
+      return;
+    }
+    this.isProcessingWindowClose = true;
+    try {
+      const currentSettings = get(settings);
+      const confirmBeforeClose = currentSettings.general?.confirmBeforeClose || false;
+
+      if (!confirmBeforeClose) {
+        this.bypassNextBeforeUnload = true;
+        globalThis?.electronAPI?.windowControls?.close?.();
+        return;
+      }
+
+      const files = get(openFiles);
+      const unsavedFiles = files.filter(f => f && f.modified);
+
+      for (const file of unsavedFiles) {
+        try {
+          const { fileActions } = await import('../stores/index.js');
+          fileActions.switchToFile(file);
+        } catch { }
+
+        const latestFiles = get(openFiles);
+        const latest = latestFiles.find(f => f?.id === file.id);
+        if (!latest || !latest.modified) {
+          continue;
+        }
+
+        let choice;
+        try {
+          choice = await dialog.choice(
+            `文件“${latest.name}”尚未保存。关闭窗口将丢失这些更改`,
+            '关闭窗口确认',
+            '保存',
+            '放弃',
+            '取消'
+          );
+        } catch {
+          return;
+        }
+
+        if (choice === 'primary') {
+          const { fileActions } = await import('../stores/index.js');
+
+          if (latest.handle) {
+            const res = await fileActions.saveFileToLocal(latest);
+            if (!res?.success) {
+              return;
+            }
+          } else {
+            const res = await fileActions.saveNewFile(latest);
+            if (!res?.success) {
+              return;
+            }
+          }
+        } else if (choice === 'secondary') {
+          const { openFiles: openFilesStore, activeFile: activeFileStore } = await import('../stores/files.js');
+          openFilesStore.update(fs => fs.map(f => (f.id === latest.id ? { ...f, modified: false } : f)));
+          activeFileStore.update(f => (f?.id === latest.id ? { ...f, modified: false } : f));
+        } else {
+          return;
+        }
+      }
+
+      try {
+        await autoSaveService.saveAll();
+      } catch { }
+
+      this.bypassNextBeforeUnload = true;
+      globalThis?.electronAPI?.windowControls?.close?.();
+    } finally {
+      this.isProcessingWindowClose = false;
+    }
   }
 }
 
