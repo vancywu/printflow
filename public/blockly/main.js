@@ -1073,6 +1073,11 @@ function handleResize(e) {
     // 应用新宽度
     applySidebarWidth();
 
+    //立即更新Blockly(消除黑色空隙)
+  if (workspace) {
+    Blockly.svgResize(workspace);
+  }
+
     // 防止默认行为
     e.preventDefault();
   }

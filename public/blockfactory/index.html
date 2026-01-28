@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-CN">
+
 <head>
   <meta charset="utf-8">
   <title>Blockly开发者工具</title>
@@ -7,7 +8,18 @@
   <script src="blockly_compressed.js"></script>
   <script src="blocks_compressed.js"></script>
   <script src="javascript_compressed.js"></script>
-  <script src="msg/en.js"></script>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(location.search || '');
+        var lang = params.get('lang') || 'zh-hans';
+        document.write('<script src="msg/' + lang + '.js"><' + '/script>');
+      } catch (e) {
+        document.write('<script src="msg/en.js"><' + '/script>');
+      }
+    })();
+  </script>
+  <script src="../blockfactory/msg/ui-message.js"></script>
   <script src="analytics.js"></script>
   <script src="block_definition_extractor.js"></script>
   <script src="block_library_generator_storage.js"></script>
@@ -37,7 +49,7 @@
   <!-- <link id='themeLink' rel="stylesheet" href="factory_dark.css"> -->
   <script>
     var blocklyFactory;
-    var init = function() {
+    var init = function () {
       BlocklyDevTools.Analytics.init();
 
       blocklyFactory = new AppController();
@@ -46,9 +58,9 @@
     };
     window.addEventListener('load', init);
 
-    (function() {
+    (function () {
       let theme = 'dark'; // 默认深色主题
-      
+
       // 优先从URL参数获取主题
       try {
         const params = new URLSearchParams(window.location.search);
@@ -60,7 +72,7 @@
       } catch (e) {
         console.warn('解析URL参数失败:', e);
       }
-      
+
       // 如果URL没有主题参数，尝试从父窗口获取
       if (!new URLSearchParams(window.location.search).has('theme')) {
         try {
@@ -82,7 +94,7 @@
           console.log('无法访问父页面主题，使用默认深色主题');
         }
       }
-      
+
       // 动态创建并加载对应的样式表
       const styleFile = theme === 'dark' ? 'factory_dark.css' : 'factory_light.css';
       const link = document.createElement('link');
@@ -90,9 +102,9 @@
       link.rel = 'stylesheet';
       link.href = styleFile;
       document.head.appendChild(link);
-      
+
       // 同时设置body的class
-      document.addEventListener('DOMContentLoaded', function() {
+      document.addEventListener('DOMContentLoaded', function () {
         if (theme === 'dark') {
           document.body.classList.add('factory_dark.css');
           document.body.classList.remove('factory_light.css');
@@ -101,7 +113,7 @@
           document.body.classList.remove('factory_dark.css');
         }
       });
-      
+
       console.log('初始主题设置为:', theme);
     })();
   </script>
@@ -129,21 +141,21 @@
           console.log('收到父页面主题切换:', theme);
         }
       }
-  
+
       // 只处理包含 payload 的主题切换消息
       if (!event.data || !event.data.payload) return;
-      
+
       // 只处理有效的主题值
       if (theme !== 'dark' && theme !== 'light') return;
-      
+
       console.log(`收到父页面主题切换消息: ${theme}`);
-      
+
       const linkEl = document.getElementById('themeLink');
       if (!linkEl) return;
-      
+
       const parts = linkEl.href.split('/');
       const currentTheme = parts[parts.length - 1];
-      
+
       // 切换样式表
       if (theme === 'dark' && currentTheme !== 'style_dark.css') {
         linkEl.href = 'factory_dark.css';
@@ -190,7 +202,7 @@
           <p>当前已选：</p>
           <p id="selectedBlocksText"></p>
         </div>
-        <label><input type="checkbox" id="blockDefCheck">代码块定义</label><br>
+        <label><input type="checkbox" id="blockDefCheck"><span >代码块定义</span></label><br>
         <div id="blockDefSettings" class="subsettings">
           <label>格式:
             <select id="exportFormat">
@@ -394,9 +406,9 @@
             <td id="blockLibraryContainer">
               <span>
                 <div class="dropdown">
-                  <button id="button_blockLib">代码块库</button>
+                  <button id="button_blockLib" data-i18n="block_lib">代码块库</button>
                   <div id="dropdownDiv_blockLib" class="dropdown-content">
-                    <a id="createNewBlockButton">创建新代码块</a>
+                    <a id="createNewBlockButton" data-i18n="create_new_block">创建新代码块</a>
                   </div>
                 </div>
                 <select id="blockLibraryDropdown" style="display:none">
@@ -418,11 +430,12 @@
         <table id="blockFactoryPreview">
           <tr>
             <td id="previewContainer">
-              <h3>视图:
-                <select id="direction">
-                  <option value="ltr">右插口</option>
-                  <option value="rtl">左插口</option>
-                </select>
+              <h3 data-i18n="view_label">视图:</h3>
+              <select id="direction">
+                <option value="ltr" data-i18n="direction_ltr">右插口</option>
+                <option value="rtl" data-i18n="direction_rtl">左插口</option>
+              </select>
+
               </h3>
             </td>
             <td id="buttonContainer">
@@ -430,17 +443,17 @@
                 <img src="link.png" height="21" width="21">
               </button>
               <button id="clearBlockLibraryButton" title="清空代码块库。">
-                <span>清除代码块库</span>
+                <span data-i18n="clear_lib">清除代码块库</span>
               </button>
               <label for="files" class="buttonStyle">
-                <span class=>导入代码块库</span>
+                <span data-i18n="import_lib">导入代码块库</span>
               </label>
               <input id="files" type="file" name="files" accept="application/xml">
               <button id="localSaveButton" title="将代码块库 XML 下载到本地文件。">
-                <span>下载代码块库</span>
+                <span data-i18n="download_lib">下载代码块库</span>
               </button>
               <button id="exportAsJson" title="导出代码块库以便导入新版 Block Factory。">
-                <span>导出代码块库</span>
+                <span data-i18n="export_new">导出代码块库</span>
               </button>
             </td>
           </tr>
@@ -461,7 +474,8 @@
           </tr>
           <tr>
             <td height="5%">
-              <h3>代码块定义：
+              <h3>
+               <span data-i18n="block_def_label">代码块定义：</span>
                 <!-- TODO(#1268): 分离格式和可编辑状态的关注点。
                   -               添加“可编辑”状态切换按钮？ -->
                 <select id="format">
@@ -488,7 +502,8 @@
           </tr>
           <tr>
             <td height="5%">
-              <h3>代码生成器定义
+              <h3>
+                <span data-i18n="code_generator_label">代码生成器定义</span>
                 <select id="language">
                   <!-- <option value="JavaScript">JavaScript</option> -->
                   <option value="Python">Python</option>
@@ -515,7 +530,7 @@
 
   <!-- 工厂工具箱 XML -->
   <xml xmlns="https://developers.google.com/blockly/xml" id="blockfactory_toolbox" class="toolbox">
-    <category name="Input">
+    <category name="%{BKY_CATEGORY_INPUT}">
       <block type="input_value">
         <value name="TYPE">
           <shadow type="type_null"></shadow>
@@ -529,7 +544,7 @@
       <block type="input_dummy"></block>
       <block type="input_end_row"></block>
     </category>
-    <category name="Field">
+    <category name="%{BKY_CATEGORY_FIELD}">
       <block type="field_static"></block>
       <block type="field_label_serializable"></block>
       <block type="field_input"></block>
@@ -541,7 +556,7 @@
       <block type="field_variable"></block>
       <block type="field_image"></block>
     </category>
-    <category name="Type">
+    <category name="%{BKY_CATEGORY_TYPE}">
       <block type="type_group"></block>
       <block type="type_null"></block>
       <block type="type_boolean"></block>
@@ -550,7 +565,7 @@
       <block type="type_list"></block>
       <block type="type_other"></block>
     </category>
-    <category name="Colour" id="colourCategory">
+    <category name="%{BKY_CATEGORY_COLOUR}" id="colourCategory">
       <block type="colour_hue">
         <mutation colour="20"></mutation>
         <field name="HUE">20</field>

@@ -750,19 +750,27 @@ class EditorManager {
   /**
    * 创建设置Block编辑器实例
    */
-  async createBlocksEditEditor(container) {
-    // 在设置编辑器实例中嵌入 index.html 网页
+  async createBlocksEditEditor(container, options = {}) {
+    const lang = options.lang || "zh-CN";
+    //记录语言（如果外部传入则覆盖，否则使用 getBlocklyLangForCurrent）
+    const passedLang = options.lang;
+    const finalLang = passedLang || this.getBlocklyLangForCurrent();
+
     /** @type {HTMLIFrameElement} */
     const iframe = document.createElement('iframe');
     iframe.id = 'blocklyEditorIframe';
-    iframe.src = '/blockfactory/index.html';
+
+    // 保留你原本的逻辑，但使用 finalLang（实现语言切换）
+    iframe.src = `../../../public/blockfactory/index.html?lang=${encodeURIComponent(finalLang)}`;
+
     iframe.style.cssText = `
-      width: 100%;
-      height: 100%;
-      border: none;
-      background: white;
-      display: block;
-    `;
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: white;
+    display: block;
+  `;
+
     container.appendChild(iframe);
 
     return {
@@ -773,6 +781,7 @@ class EditorManager {
       }
     };
   }
+
 
   /**
    * 加载Blockly文件内容

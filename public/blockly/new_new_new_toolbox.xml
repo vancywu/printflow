@@ -1,5 +1,4 @@
 <xml id="toolbox" style="display: none">
-    <category name="关闭工具栏" colour="260"></category>
     <category name="运动设备定义" colour="260"></category>
     <category name="运动控制流程设计" colour="260">
         <category name="运动流程主框架" colour="260">
