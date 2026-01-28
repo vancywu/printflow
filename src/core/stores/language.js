@@ -6,7 +6,7 @@ export const currentLanguage = writable('javascript');
 
 // 支持的编程语言列表
 export const supportedLanguages = [
-  { id: 'blockly', name: 'Visual Programming Workspace', extensions: ['bly'] },
+  { id: 'blockly', name: 'Visual', extensions: ['bly'] },
   { id: 'javascript', name: 'JavaScript', extensions: ['js', 'jsx'] },
   { id: 'typescript', name: 'TypeScript', extensions: ['ts', 'tsx'] },
   { id: 'html', name: 'HTML', extensions: ['html', 'htm'] },

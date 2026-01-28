@@ -234,6 +234,9 @@
     isResizing = true;
     startY = e.clientY;
     startHeight = panelHeight;
+    if (resizeHandle) {
+      resizeHandle.classList.add('resizing');
+    }
 
     // 防止文本选择和默认拖拽行为
     document.body.style.userSelect = 'none';
@@ -287,15 +290,15 @@
 
     isResizing = false;
 
+    if (resizeHandle) {
+      resizeHandle.classList.remove('resizing');
+    }
+
     // 恢复默认样式
     document.body.style.userSelect = '';
     document.body.style.cursor = '';
 
     // 移除拖拽状态样式
-    if (resizeHandle) {
-      resizeHandle.classList.remove('resizing');
-    }
-
     // 移除拖拽遮罩层
     if (dragOverlay && dragOverlay.parentNode) {
       dragOverlay.parentNode.removeChild(dragOverlay);
@@ -378,12 +381,9 @@
 
 <style>
   .terminal-panel {
-    background: var(--theme-background);
-    border-top: 1px solid var(--theme-border);
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.3);
     position: relative;
   }
 
@@ -455,6 +455,31 @@
     box-shadow: inset 0 0 0 1px
       color-mix(in srgb, var(--theme-border) 70%, transparent);
     border-top: 1px solid var(--theme-border);
+  }
+
+  .resize-handle {
+    position: absolute;
+    top: -2px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    cursor: row-resize;
+    background: transparent;
+    border: none;
+    z-index: 10;
+    transition:
+      background-color 0.2s ease,
+      height 0.15s ease;
+  }
+
+  .resize-handle:hover,
+  .resize-handle.resizing {
+    background: var(--theme-accent);
+    height: 4px;
+  }
+
+  .resize-handle.resizing {
+    box-shadow: 0 0 0 1px var(--theme-accent);
   }
 
   .console-area:disabled {

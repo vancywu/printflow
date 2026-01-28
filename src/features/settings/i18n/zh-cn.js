@@ -314,10 +314,6 @@ export const zhCN = {
         off: '隐藏',
         relative: '相对行号',
         interval: '间隔显示',
-        onDescription: '显示绝对行号',
-        offDescription: '不显示行号',
-        relativeDescription: '显示相对于当前行的行号',
-        intervalDescription: '每隔固定行数显示行号',
       },
       // 换行选项
       wordWrap: {
@@ -325,10 +321,6 @@ export const zhCN = {
         on: '开启',
         wordWrapColumn: '在列处换行',
         bounded: '在视口和列处换行',
-        offDescription: '不自动换行，显示水平滚动条',
-        onDescription: '在视口边界自动换行',
-        wordWrapColumnDescription: '在指定列数处换行',
-        boundedDescription: '在视口和列数的最小值处换行',
       },
       // 空白字符显示选项
       renderWhitespace: {
@@ -337,11 +329,6 @@ export const zhCN = {
         selection: '选择时显示',
         trailing: '尾随空格',
         all: '全部显示',
-        noneDescription: '不显示任何空白字符',
-        boundaryDescription: '仅在单词边界显示空白字符',
-        selectionDescription: '仅在选择文本时显示空白字符',
-        trailingDescription: '仅显示行尾的空白字符',
-        allDescription: '显示所有空白字符',
       },
       // 光标闪烁选项
       cursorBlinking: {
@@ -350,11 +337,6 @@ export const zhCN = {
         phase: '渐变',
         expand: '展开',
         solid: '实体',
-        blinkDescription: '光标快速闪烁',
-        smoothDescription: '光标平滑渐变',
-        phaseDescription: '光标渐进式淡入淡出',
-        expandDescription: '光标扩展动画',
-        solidDescription: '光标保持实体，不闪烁',
       },
       // 自动闭合括号选项
       autoClosingBrackets: {
@@ -362,10 +344,6 @@ export const zhCN = {
         languageDefined: '根据语言',
         beforeWhitespace: '空白字符前',
         never: '从不',
-        alwaysDescription: '在任何情况下都自动闭合括号',
-        languageDefinedDescription: '根据编程语言的设置决定',
-        beforeWhitespaceDescription: '仅在空白字符前自动闭合',
-        neverDescription: '从不自动闭合括号',
       },
       // 自动闭合引号选项
       autoClosingQuotes: {
@@ -607,10 +585,12 @@ export const zhCN = {
     saveAsJSON: '导出工作区Json文件',
     saveAsPythonSuccess: 'Python代码导出成功',
     importTemplate: '导入工作区Json文件',
-    modifyParams : '参数自定义',
+    modifyParams: '参数自定义',
     newBlock: '新建代码块',
     editBlock: '编辑代码块',
     deleteBlock: '删除代码块',
+    newTextFile: '新建文本文件',
+    newWorkspaceFile: '新建工作区文件',
   },
 
   // 状态栏
@@ -652,7 +632,7 @@ export const zhCN = {
 
   // 可视化编程工作区
   blockly: {
-    workspace: '可视化编程工作区',
+    workspace: '可视化编程',
     toolbox: '工具箱',
     blocks: '代码块',
     generateCode: '生成代码',

@@ -6,7 +6,9 @@
     Play,
     ChevronDown,
     Sidebar,
-    Info,
+    Minus,
+    Square,
+    X,
     FolderPlus,
     FolderOpen,
     FolderX,
@@ -56,10 +58,9 @@
   let openMenus = {
     file: false,
     run: false,
-    edit: false,
-    view: false,
-    help: false,
   };
+
+  const hasWindowControls = !!globalThis?.electronAPI?.windowControls;
 
   // 菜单配置
   $: menus = [
@@ -87,10 +88,15 @@
         },
         { label: '---', icon: null, action: null, shortcut: '' }, // 分隔线
         {
-          label: $t('toolbar.newFile'),
+          label: $t('toolbar.newTextFile'),
           icon: Plus,
-          action: newFile,
+          action: newTextFile,
           shortcut: 'Ctrl+N',
+        },
+        {
+          label: $t('toolbar.newWorkspaceFile'),
+          icon: FileCode,
+          action: newWorkspaceFile,
         },
         {
           label: $t('toolbar.newFolder'),
@@ -116,6 +122,7 @@
           action: runCode,
           shortcut: 'F5',
         },
+        { label: '---', icon: null, action: null, shortcut: '' }, // 分隔线
         {
           label: $t('toolbar.saveAsPython'),
           icon: FileCode,
@@ -137,61 +144,6 @@
           //快捷键设置待定#TODO
           //shortcut: 'Ctrl+Shift+S',
         },
-        {
-          label: $t('toolbar.modifyParams'),
-          icon: Upload,
-          action: modifyParams,
-          //快捷键设置待定#TODO
-          //shortcut: 'Ctrl+Shift+S',
-        },
-      ],
-    },
-    {
-      id: 'edit',
-      title: $t('menu.edit'),
-      items: [
-        {
-          label: $t('toolbar.newBlock'),
-          icon: Plus,
-          action: newBlock,
-          // shortcut: 'F5',
-        },
-        {
-          label: $t('toolbar.deleteBlock'),
-          icon: Plus,
-          action: deleteBlock,
-          // shortcut: 'F5',
-        },
-        {
-          label: $t('toolbar.editBlock'),
-          icon: Plus,
-          action: editBlock,
-          // shortcut: 'F5',
-        },
-      ],
-    },
-    {
-      id: 'view',
-      title: $t('menu.view'),
-      items: [
-        {
-          label: $t('sidebar.closeSidebar'),
-          icon: Sidebar,
-          action: toggleSidebar,
-          shortcut: 'Ctrl+B',
-        },
-      ],
-    },
-    {
-      id: 'help',
-      title: $t('menu.help'),
-      items: [
-        {
-          label: $t('help.about'),
-          icon: Info,
-          action: showAbout,
-          shortcut: '',
-        },
       ],
     },
   ];
@@ -201,9 +153,6 @@
     openMenus = {
       file: menuId === 'file' ? !openMenus.file : false,
       run: menuId === 'run' ? !openMenus.run : false,
-      edit: menuId === 'edit' ? !openMenus.edit : false,
-      view: menuId === 'view' ? !openMenus.view : false,
-      help: menuId === 'help' ? !openMenus.help : false,
     };
   }
 
@@ -211,10 +160,19 @@
     openMenus = {
       file: false,
       run: false,
-      edit: false,
-      view: false,
-      help: false,
     };
+  }
+
+  function handleMinimize() {
+    globalThis?.electronAPI?.windowControls?.minimize?.();
+  }
+
+  function handleMaximize() {
+    globalThis?.electronAPI?.windowControls?.toggleMaximize?.();
+  }
+
+  function handleClose() {
+    globalThis?.electronAPI?.windowControls?.close?.();
   }
 
   // 导出关闭菜单功能给父组件
@@ -222,11 +180,19 @@
     closeAllMenus();
   }
 
-  // 在组件挂载时通知父组件关闭菜单的函数
+  // 在组件挂载时通知父组件关闭菜单的函数，并注册全局快捷键监听
   onMount(() => {
     if (onMenuClose && typeof onMenuClose === 'function') {
       onMenuClose(closeMenus);
     }
+
+    // 监听全局键盘事件，确保快捷键在未聚焦工具栏时也可用
+    const keydownHandler = event => handleKeydown(event);
+    window.addEventListener('keydown', keydownHandler, true); // 捕获阶段拦截默认行为
+
+    return () => {
+      window.removeEventListener('keydown', keydownHandler, true);
+    };
   });
 
   function executeAction(action) {
@@ -242,12 +208,12 @@
    */
   function getBlocklyFrameWindow() {
     // 获取所有Blockly iframe并按可见状态排序
-    const frames = Array.from(
-      document.querySelectorAll('iframe[src*="/blockly/"]'),
-    ).filter(frame => {
-      // 检查iframe是否可见（通过offsetParent判断元素是否在渲染树中）
-      return frame.offsetParent !== null && frame instanceof HTMLIFrameElement;
-    });
+    const frames = /** @type {HTMLIFrameElement[]} */ (
+      Array.from(document.querySelectorAll('iframe[src*="/blockly/"]')).filter(
+        frame =>
+          frame instanceof HTMLIFrameElement && frame.offsetParent !== null,
+      )
+    );
 
     // 优先返回可见的iframe，否则返回第一个找到的
     if (frames.length > 0) {
@@ -286,6 +252,18 @@
   function newFile() {
     const fileName = `untitled-${fileCounter}`;
     fileActions.createNewFile(fileName, '');
+    fileCounter++;
+  }
+
+  function newTextFile() {
+    const fileName = `untitled-${fileCounter}.txt`;
+    fileActions.createNewFile(fileName, '');
+    fileCounter++;
+  }
+
+  function newWorkspaceFile() {
+    const fileName = `workspace-${fileCounter}.bly`;
+    fileActions.createNewFile(fileName, '{}');
     fileCounter++;
   }
 
@@ -930,12 +908,20 @@
     await dialog.alert($t('toolbar.about'), $t('help.about'));
   }
 
+  function consume(event) {
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation?.();
+    // 兼容某些浏览器/环境
+    event.returnValue = false;
+  }
+
   // 键盘快捷键处理
   function handleKeydown(event) {
     if (event.ctrlKey) {
       switch (event.key) {
         case 'n':
-          event.preventDefault();
+          consume(event);
           if (event.shiftKey) {
             newFolder();
           } else {
@@ -944,33 +930,53 @@
           break;
         case 'p':
           if (event.shiftKey) {
-            event.preventDefault();
+            consume(event);
             newProject();
           }
           break;
         case 'o':
           if (event.shiftKey) {
-            event.preventDefault();
+            consume(event);
             openProject();
           }
           break;
         case 'w':
           if (event.shiftKey) {
-            event.preventDefault();
-            closeProject();
+            if (event.ctrlKey) {
+              switch (event.key) {
+                case 'n':
+                  consume(event);
+                  if (event.shiftKey) {
+                    newFolder();
+                  } else {
+                    newFile();
+                  }
+                  break;
+                case 's':
+                case 'S':
+                  consume(event);
+                  saveFile();
+                  break;
+                case 'b':
+                  consume(event);
+                  toggleSidebar();
+                  break;
+              }
+            }
           }
           break;
         case 's':
-          event.preventDefault();
+        case 'S':
+          consume(event);
           saveFile();
           break;
         case 'b':
-          event.preventDefault();
+          consume(event);
           toggleSidebar();
           break;
       }
     } else if (event.key === 'F5') {
-      event.preventDefault();
+      consume(event);
       runCode();
     }
   }
@@ -1090,7 +1096,7 @@
     on:click|stopPropagation={showAbout}
   >
     <img src={logoSrc} alt="PrintFlow3D 流程建模软件" class="logo-icon" />
-    <span class="logo-text">PrintFlow3D 流程建模软件</span>
+    <span class="logo-text">PrintFlow</span>
   </div>
 
   {#each menus as menu}
@@ -1134,6 +1140,20 @@
       {/if}
     </div>
   {/each}
+
+  {#if hasWindowControls}
+    <div class="window-controls" on:click|stopPropagation>
+      <button class="win-btn" aria-label="Minimize" on:click={handleMinimize}>
+        <Minus size={12} />
+      </button>
+      <button class="win-btn" aria-label="Maximize" on:click={handleMaximize}>
+        <Square size={12} />
+      </button>
+      <button class="win-btn close" aria-label="Close" on:click={handleClose}>
+        <X size={12} />
+      </button>
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -1142,7 +1162,7 @@
     align-items: center;
     background: var(--theme-panelBackground);
     border-bottom: 1px solid var(--theme-border);
-    padding: 0;
+    padding: 0 4px;
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
       sans-serif;
     font-size: 13px;
@@ -1150,17 +1170,20 @@
     user-select: none;
     position: relative;
     z-index: 1000;
+    -webkit-app-region: drag;
   }
 
   .site-logo {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 12px;
+    padding: 6px 10px;
     cursor: pointer;
     transition: background-color 0.2s ease;
     border-right: 1px solid var(--theme-border);
-    margin-right: 8px;
+    margin-right: 4px;
+    -webkit-app-region: no-drag;
+    transform: translateY(2px);
   }
 
   .site-logo:hover {
@@ -1168,8 +1191,8 @@
   }
 
   .logo-icon {
-    width: 30px;
-    height: 30px;
+    width: 24px;
+    height: 24px;
     object-fit: contain;
   }
 
@@ -1184,13 +1207,14 @@
     position: relative;
     display: flex;
     align-items: center;
+    -webkit-app-region: no-drag;
   }
 
   .menu-title {
     display: flex;
     align-items: center;
     gap: 4px;
-    padding: 8px 12px;
+    padding: 6px 10px;
     color: var(--theme-text);
     cursor: pointer;
     transition: background-color 0.2s ease;
@@ -1218,25 +1242,29 @@
     position: absolute;
     top: 100%;
     left: 0;
-    background: var(--theme-panelBackground);
+    background-color: var(--theme-panelBackground);
     border: 1px solid var(--theme-border);
-    border-radius: 4px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    min-width: 240px;
+    min-width: 220px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    border-radius: 10px;
     white-space: nowrap;
-    padding: 4px 0;
+    padding: 6px;
+    gap: 4px;
     z-index: 1001;
+    display: flex;
+    flex-direction: column;
   }
 
   .menu-option {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 16px;
+    padding: 8px 10px;
     color: var(--theme-text);
     cursor: pointer;
     transition: background-color 0.2s ease;
-    gap: 24px;
+    gap: 18px;
+    border-radius: 8px;
   }
 
   .menu-option:hover {
@@ -1246,13 +1274,14 @@
   .menu-separator {
     height: 1px;
     background-color: var(--theme-border);
-    margin: 4px 8px;
+    margin: 6px 4px;
   }
 
   .option-content {
     display: flex;
     align-items: center;
     gap: 8px;
+    font-weight: 400;
   }
 
   .option-label {
@@ -1262,20 +1291,49 @@
   .shortcut {
     font-size: 11px;
     color: var(--theme-secondaryText);
+    min-width: 56px;
+    text-align: right;
   }
 
-  /* 响应式调整 */
+  .window-controls {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    -webkit-app-region: no-drag;
+  }
+
+  .win-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--theme-text);
+    border-radius: 6px;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .win-btn:hover {
+    background-color: var(--theme-hover);
+  }
+
+  .win-btn.close:hover {
+    background-color: #e81123;
+    color: white;
+  }
+
   @media (max-width: 768px) {
     .menubar {
-      font-size: 12px;
+      padding: 0 8px;
     }
 
     .site-logo {
       padding: 6px 8px;
-    }
-
-    .logo-text {
-      display: none;
     }
 
     .menu-title {

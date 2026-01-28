@@ -20,17 +20,16 @@ export const interpreterCategory = {
         return [
           {
             value: 'local',
-            get label() { return '本地Python'; },
-            get description() { return '使用本地安装的Python解释器'; }
+            get label() { return '本地Python'; }
           },
           {
             value: 'conda',
-            get label() { return 'Conda环境'; },
-            get description() { return '使用Conda虚拟环境'; }
+            get label() { return 'Conda环境'; }
           }
         ];
       }
     },
+
     {
       key: 'pythonPath',
       get name() { return 'Python路径'; },

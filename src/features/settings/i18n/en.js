@@ -313,10 +313,6 @@ export const en = {
         off: 'Hide',
         relative: 'Relative',
         interval: 'Interval',
-        onDescription: 'Show absolute line numbers',
-        offDescription: 'Do not show line numbers',
-        relativeDescription: 'Show line numbers relative to current line',
-        intervalDescription: 'Show line numbers at fixed intervals',
       },
       // Word wrap options
       wordWrap: {
@@ -324,10 +320,6 @@ export const en = {
         on: 'On',
         wordWrapColumn: 'At Column',
         bounded: 'At Viewport and Column',
-        offDescription: 'No word wrap, show horizontal scrollbar',
-        onDescription: 'Wrap at viewport boundary',
-        wordWrapColumnDescription: 'Wrap at specified column number',
-        boundedDescription: 'Wrap at minimum of viewport and column',
       },
       // Render whitespace options
       renderWhitespace: {
@@ -336,11 +328,6 @@ export const en = {
         selection: 'Selection',
         trailing: 'Trailing',
         all: 'All',
-        noneDescription: 'Do not show any whitespace characters',
-        boundaryDescription: 'Show whitespace characters only at word boundaries',
-        selectionDescription: 'Show whitespace characters only when text is selected',
-        trailingDescription: 'Show only trailing whitespace characters',
-        allDescription: 'Show all whitespace characters',
       },
       // Cursor blinking options
       cursorBlinking: {
@@ -349,11 +336,6 @@ export const en = {
         phase: 'Phase',
         expand: 'Expand',
         solid: 'Solid',
-        blinkDescription: 'Cursor blinks rapidly',
-        smoothDescription: 'Cursor fades in and out smoothly',
-        phaseDescription: 'Cursor fades in and out gradually',
-        expandDescription: 'Cursor expands and contracts',
-        solidDescription: 'Cursor remains solid, no blinking',
       },
       // Auto closing brackets options
       autoClosingBrackets: {
@@ -361,10 +343,6 @@ export const en = {
         languageDefined: 'Language Defined',
         beforeWhitespace: 'Before Whitespace',
         never: 'Never',
-        alwaysDescription: 'Auto close brackets in all situations',
-        languageDefinedDescription: 'Follow language-specific settings',
-        beforeWhitespaceDescription: 'Auto close brackets only before whitespace',
-        neverDescription: 'Never auto close brackets',
       },
       // Auto closing quotes options
       autoClosingQuotes: {
@@ -606,6 +584,8 @@ export const en = {
     saveAsPython: 'Export Python code',
     saveAsJSON: 'Export workspace Json file',
     importTemplate: 'Import workspace Json file',
+    newTextFile: 'New Text File',
+    newWorkspaceFile: 'New Workspace File',
   },
 
   // Status bar
@@ -647,7 +627,7 @@ export const en = {
 
   // Visual Programming Workspace
   blockly: {
-    workspace: 'Visual Programming Workspace',
+    workspace: 'Visual',
     toolbox: 'Toolbox',
     blocks: 'Blocks',
     generateCode: 'Generate Code',

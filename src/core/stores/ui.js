@@ -54,29 +54,5 @@ export const sidebarPanels = [
     icon: 'FolderOpen',
     shortcut: 'Ctrl+Shift+E',
   },
-  {
-    id: 'search',
-    title: '搜索',
-    icon: 'Search',
-    shortcut: 'Ctrl+Shift+F',
-  },
-  {
-    id: 'git',
-    title: '源代码管理',
-    icon: 'GitBranch',
-    shortcut: 'Ctrl+Shift+G',
-  },
-  {
-    id: 'debug',
-    title: '运行和调试',
-    icon: 'Play',
-    shortcut: 'Ctrl+Shift+D',
-  },
-  {
-    id: 'extensions',
-    title: '扩展',
-    icon: 'Package',
-    shortcut: 'Ctrl+Shift+X',
-  },
 ];
 

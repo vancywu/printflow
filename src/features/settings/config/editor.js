@@ -38,23 +38,19 @@ export const editorCategory = {
         return [
           {
             value: 'on',
-            get label() { return getTranslation('settings.options.lineNumbers.on'); },
-            get description() { return getTranslation('settings.options.lineNumbers.onDescription'); }
+            get label() { return getTranslation('settings.options.lineNumbers.on'); }
           },
           {
             value: 'off',
-            get label() { return getTranslation('settings.options.lineNumbers.off'); },
-            get description() { return getTranslation('settings.options.lineNumbers.offDescription'); }
+            get label() { return getTranslation('settings.options.lineNumbers.off'); }
           },
           {
             value: 'relative',
-            get label() { return getTranslation('settings.options.lineNumbers.relative'); },
-            get description() { return getTranslation('settings.options.lineNumbers.relativeDescription'); }
+            get label() { return getTranslation('settings.options.lineNumbers.relative'); }
           },
           {
             value: 'interval',
-            get label() { return getTranslation('settings.options.lineNumbers.interval'); },
-            get description() { return getTranslation('settings.options.lineNumbers.intervalDescription'); }
+            get label() { return getTranslation('settings.options.lineNumbers.interval'); }
           }
         ];
       }
@@ -69,23 +65,19 @@ export const editorCategory = {
         return [
           {
             value: 'off',
-            get label() { return getTranslation('settings.options.wordWrap.off'); },
-            get description() { return getTranslation('settings.options.wordWrap.offDescription'); }
+            get label() { return getTranslation('settings.options.wordWrap.off'); }
           },
           {
             value: 'on',
-            get label() { return getTranslation('settings.options.wordWrap.on'); },
-            get description() { return getTranslation('settings.options.wordWrap.onDescription'); }
+            get label() { return getTranslation('settings.options.wordWrap.on'); }
           },
           {
             value: 'wordWrapColumn',
-            get label() { return getTranslation('settings.options.wordWrap.wordWrapColumn'); },
-            get description() { return getTranslation('settings.options.wordWrap.wordWrapColumnDescription'); }
+            get label() { return getTranslation('settings.options.wordWrap.wordWrapColumn'); }
           },
           {
             value: 'bounded',
-            get label() { return getTranslation('settings.options.wordWrap.bounded'); },
-            get description() { return getTranslation('settings.options.wordWrap.boundedDescription'); }
+            get label() { return getTranslation('settings.options.wordWrap.bounded'); }
           }
         ];
       }
@@ -124,28 +116,23 @@ export const editorCategory = {
         return [
           {
             value: 'none',
-            get label() { return getTranslation('settings.options.renderWhitespace.none'); },
-            get description() { return getTranslation('settings.options.renderWhitespace.noneDescription'); }
+            get label() { return getTranslation('settings.options.renderWhitespace.none'); }
           },
           {
             value: 'boundary',
-            get label() { return getTranslation('settings.options.renderWhitespace.boundary'); },
-            get description() { return getTranslation('settings.options.renderWhitespace.boundaryDescription'); }
+            get label() { return getTranslation('settings.options.renderWhitespace.boundary'); }
           },
           {
             value: 'selection',
-            get label() { return getTranslation('settings.options.renderWhitespace.selection'); },
-            get description() { return getTranslation('settings.options.renderWhitespace.selectionDescription'); }
+            get label() { return getTranslation('settings.options.renderWhitespace.selection'); }
           },
           {
             value: 'trailing',
-            get label() { return getTranslation('settings.options.renderWhitespace.trailing'); },
-            get description() { return getTranslation('settings.options.renderWhitespace.trailingDescription'); }
+            get label() { return getTranslation('settings.options.renderWhitespace.trailing'); }
           },
           {
             value: 'all',
-            get label() { return getTranslation('settings.options.renderWhitespace.all'); },
-            get description() { return getTranslation('settings.options.renderWhitespace.allDescription'); }
+            get label() { return getTranslation('settings.options.renderWhitespace.all'); }
           }
         ];
       }
@@ -160,28 +147,23 @@ export const editorCategory = {
         return [
           {
             value: 'blink',
-            get label() { return getTranslation('settings.options.cursorBlinking.blink'); },
-            get description() { return getTranslation('settings.options.cursorBlinking.blinkDescription'); }
+            get label() { return getTranslation('settings.options.cursorBlinking.blink'); }
           },
           {
             value: 'smooth',
-            get label() { return getTranslation('settings.options.cursorBlinking.smooth'); },
-            get description() { return getTranslation('settings.options.cursorBlinking.smoothDescription'); }
+            get label() { return getTranslation('settings.options.cursorBlinking.smooth'); }
           },
           {
             value: 'phase',
-            get label() { return getTranslation('settings.options.cursorBlinking.phase'); },
-            get description() { return getTranslation('settings.options.cursorBlinking.phaseDescription'); }
+            get label() { return getTranslation('settings.options.cursorBlinking.phase'); }
           },
           {
             value: 'expand',
-            get label() { return getTranslation('settings.options.cursorBlinking.expand'); },
-            get description() { return getTranslation('settings.options.cursorBlinking.expandDescription'); }
+            get label() { return getTranslation('settings.options.cursorBlinking.expand'); }
           },
           {
             value: 'solid',
-            get label() { return getTranslation('settings.options.cursorBlinking.solid'); },
-            get description() { return getTranslation('settings.options.cursorBlinking.solidDescription'); }
+            get label() { return getTranslation('settings.options.cursorBlinking.solid'); }
           }
         ];
       }
@@ -252,23 +234,19 @@ export const editorCategory = {
         return [
           {
             value: 'always',
-            get label() { return getTranslation('settings.options.autoClosingBrackets.always'); },
-            get description() { return getTranslation('settings.options.autoClosingBrackets.alwaysDescription'); }
+            get label() { return getTranslation('settings.options.autoClosingBrackets.always'); }
           },
           {
             value: 'languageDefined',
-            get label() { return getTranslation('settings.options.autoClosingBrackets.languageDefined'); },
-            get description() { return getTranslation('settings.options.autoClosingBrackets.languageDefinedDescription'); }
+            get label() { return getTranslation('settings.options.autoClosingBrackets.languageDefined'); }
           },
           {
             value: 'beforeWhitespace',
-            get label() { return getTranslation('settings.options.autoClosingBrackets.beforeWhitespace'); },
-            get description() { return getTranslation('settings.options.autoClosingBrackets.beforeWhitespaceDescription'); }
+            get label() { return getTranslation('settings.options.autoClosingBrackets.beforeWhitespace'); }
           },
           {
             value: 'never',
-            get label() { return getTranslation('settings.options.autoClosingBrackets.never'); },
-            get description() { return getTranslation('settings.options.autoClosingBrackets.neverDescription'); }
+            get label() { return getTranslation('settings.options.autoClosingBrackets.never'); }
           }
         ];
       }

@@ -52,8 +52,7 @@ export const generalCategory = {
       get options() {
         return i18nActions.getSupportedLanguages().map(lang => ({
           value: lang.code,
-          label: lang.nativeName,
-          description: `${lang.nativeName} interface`
+          label: lang.nativeName
         }));
       }
     }
