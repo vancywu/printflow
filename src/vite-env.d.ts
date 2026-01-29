@@ -6,11 +6,12 @@ declare global {
     electronAPI?: {
       ping: () => string
       runPython: (payload: any) => Promise<any>
-      startCmd: () => Promise<any>
-      sendCmdInput: (text: string) => Promise<any>
-      stopCmd: () => Promise<any>
-      onCmdData: (callback: (payload: any) => void) => () => void
-      onCmdExit: (callback: (payload: any) => void) => () => void
+      terminalCreate: (options?: any) => Promise<any>
+      terminalWrite: (payload: { sessionId: string; data: string }) => Promise<any>
+      terminalResize: (payload: { sessionId: string; cols: number; rows: number }) => Promise<any>
+      terminalKill: (payload: { sessionId: string }) => Promise<any>
+      onTerminalData: (callback: (payload: { sessionId: string; data: string }) => void) => () => void
+      onTerminalExit: (callback: (payload: { sessionId: string; code?: number; signal?: number }) => void) => () => void
     }
   }
 }

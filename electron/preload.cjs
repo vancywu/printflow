@@ -3,25 +3,26 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('electronAPI', {
   ping: () => 'pong',
   runPython: (payload) => ipcRenderer.invoke('python-run', payload),
-  startCmd: () => ipcRenderer.invoke('cmd-start'),
-  sendCmdInput: (text) => ipcRenderer.invoke('cmd-input', text),
-  stopCmd: () => ipcRenderer.invoke('cmd-stop'),
+  terminalCreate: (options) => ipcRenderer.invoke('terminal-create', options),
+  terminalWrite: (payload) => ipcRenderer.invoke('terminal-write', payload),
+  terminalResize: (payload) => ipcRenderer.invoke('terminal-resize', payload),
+  terminalKill: (payload) => ipcRenderer.invoke('terminal-kill', payload),
   windowControls: {
     minimize: () => ipcRenderer.send('window-minimize'),
     maximize: () => ipcRenderer.send('window-maximize'),
     close: () => ipcRenderer.send('window-close'),
     toggleMaximize: () => ipcRenderer.send('window-toggle-maximize')
   },
-  onCmdData: (callback) => {
+  onTerminalData: (callback) => {
     if (typeof callback !== 'function') return () => { }
     const handler = (_event, data) => callback(data)
-    ipcRenderer.on('cmd-data', handler)
-    return () => ipcRenderer.removeListener('cmd-data', handler)
+    ipcRenderer.on('terminal-data', handler)
+    return () => ipcRenderer.removeListener('terminal-data', handler)
   },
-  onCmdExit: (callback) => {
+  onTerminalExit: (callback) => {
     if (typeof callback !== 'function') return () => { }
     const handler = (_event, data) => callback(data)
-    ipcRenderer.on('cmd-exit', handler)
-    return () => ipcRenderer.removeListener('cmd-exit', handler)
+    ipcRenderer.on('terminal-exit', handler)
+    return () => ipcRenderer.removeListener('terminal-exit', handler)
   },
 })

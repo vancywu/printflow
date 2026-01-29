@@ -2,13 +2,16 @@ import { app, BrowserWindow, shell, ipcMain } from 'electron'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { spawn } from 'child_process'
+import os from 'os'
+import crypto from 'crypto'
+import pty from 'node-pty'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
 const isDev = !app.isPackaged
 let mainWindow = null
-let cmdProcess = null
+const terminalSessions = new Map()
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -180,54 +183,98 @@ function registerPythonRunner() {
 }
 
 function registerCmdTerminal() {
-  ipcMain.handle('cmd-start', () => {
-    if (cmdProcess) {
-      return { success: true, message: 'cmd already running' }
+  ipcMain.handle('terminal-create', (_event, options = {}) => {
+    try {
+      const isWin = process.platform === 'win32'
+      const shell = options.shell || (isWin ? 'cmd.exe' : 'bash')
+      const cols = Number(options.cols) || 120
+      const rows = Number(options.rows) || 30
+      const cwd = options.cwd || process.cwd()
+
+      const sessionId = crypto.randomUUID?.() || crypto.randomBytes(16).toString('hex')
+      const env = { ...process.env, ...(options.env || {}) }
+      env.TERM = env.TERM || 'xterm-256color'
+      if (isWin) {
+        env.LANG = env.LANG || 'en_US.UTF-8'
+      }
+
+      const ptyProcess = pty.spawn(shell, [], {
+        name: 'xterm-color',
+        cols,
+        rows,
+        cwd,
+        env,
+      })
+
+      const session = {
+        id: sessionId,
+        pty: ptyProcess,
+      }
+      terminalSessions.set(sessionId, session)
+
+      ptyProcess.onData((data) => {
+        if (mainWindow?.webContents) {
+          mainWindow.webContents.send('terminal-data', { sessionId, data })
+        }
+      })
+
+      ptyProcess.onExit(({ exitCode, signal }) => {
+        terminalSessions.delete(sessionId)
+        if (mainWindow?.webContents) {
+          mainWindow.webContents.send('terminal-exit', { sessionId, code: exitCode, signal })
+        }
+      })
+
+      return {
+        success: true,
+        sessionId,
+        platform: process.platform,
+        shell,
+        cwd,
+        homeDir: os.homedir(),
+      }
+    } catch (error) {
+      return { success: false, error: error?.message || 'terminal create failed' }
     }
-
-    const isWin = process.platform === 'win32'
-    const shell = isWin ? 'cmd.exe' : 'bash'
-    const shellArgs = isWin ? ['/k', 'chcp', '65001'] : []
-    cmdProcess = spawn(shell, shellArgs, { stdio: 'pipe', env: process.env })
-
-    cmdProcess.stdout.on('data', (data) => {
-      if (mainWindow?.webContents) {
-        mainWindow.webContents.send('cmd-data', { type: 'stdout', data: data.toString() })
-      }
-    })
-    cmdProcess.stderr.on('data', (data) => {
-      if (mainWindow?.webContents) {
-        mainWindow.webContents.send('cmd-data', { type: 'stderr', data: data.toString() })
-      }
-    })
-    cmdProcess.on('exit', (code, signal) => {
-      if (mainWindow?.webContents) {
-        mainWindow.webContents.send('cmd-exit', { code, signal })
-      }
-      cmdProcess = null
-    })
-    cmdProcess.on('error', (error) => {
-      if (mainWindow?.webContents) {
-        mainWindow.webContents.send('cmd-data', { type: 'stderr', data: error.message })
-      }
-      cmdProcess = null
-    })
-
-    return { success: true }
   })
 
-  ipcMain.handle('cmd-input', (_event, text) => {
-    if (!cmdProcess) return { success: false, error: 'cmd not running' }
-    cmdProcess.stdin.write(text ?? '')
-    return { success: true }
+  ipcMain.handle('terminal-write', (_event, payload) => {
+    const { sessionId, data } = payload || {}
+    const session = sessionId ? terminalSessions.get(sessionId) : null
+    if (!session) return { success: false, error: 'terminal session not found' }
+    try {
+      session.pty.write(data ?? '')
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: error?.message || 'terminal write failed' }
+    }
   })
 
-  ipcMain.handle('cmd-stop', () => {
-    if (cmdProcess) {
-      cmdProcess.kill()
-      cmdProcess = null
+  ipcMain.handle('terminal-resize', (_event, payload) => {
+    const { sessionId, cols, rows } = payload || {}
+    const session = sessionId ? terminalSessions.get(sessionId) : null
+    if (!session) return { success: false, error: 'terminal session not found' }
+    try {
+      const c = Math.max(10, Number(cols) || 120)
+      const r = Math.max(5, Number(rows) || 30)
+      session.pty.resize(c, r)
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: error?.message || 'terminal resize failed' }
     }
-    return { success: true }
+  })
+
+  ipcMain.handle('terminal-kill', (_event, payload) => {
+    const { sessionId } = payload || {}
+    const session = sessionId ? terminalSessions.get(sessionId) : null
+    if (!session) return { success: true }
+    try {
+      session.pty.kill()
+      terminalSessions.delete(sessionId)
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: error?.message || 'terminal kill failed' }
+    }
   })
 }
 
