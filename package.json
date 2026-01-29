@@ -38,7 +38,7 @@
     "@sveltejs/vite-plugin-svelte": "^6.1.1",
     "clean-css": "^5.3.3",
     "concurrently": "^9.2.1",
-    "electron": "^33.2.1",
+    "electron": "^40.0.0",
     "electron-builder": "^24.13.3",
     "electron-rebuild": "^3.2.9",
     "html-minifier-terser": "^7.2.0",

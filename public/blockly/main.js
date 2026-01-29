@@ -405,19 +405,43 @@ async function initWorkspace() {
     if (suppressChangeEvents) {
       return;
     }
+    //console.log('workspace change event:', event);
+    if (event  && event.type === 'selected') {
+      //console.log('selected block id:', event.newElementId);
+      const blockId = event.newElementId;
+      const blockPositions = window.blockPositions || {};
 
-    // 变量/函数变更后刷新动态分类
-    if (toolboxManager && event && (
-      event.type === Blockly.Events.VAR_CREATE ||
-      event.type === Blockly.Events.VAR_DELETE ||
-      event.type === Blockly.Events.VAR_RENAME ||
-      event.type === Blockly.Events.PROCEDURE_CREATE ||
-      event.type === Blockly.Events.PROCEDURE_DELETE ||
-      event.type === Blockly.Events.PROCEDURE_RENAME
-    )) {
-      try {
-        toolboxManager.refreshCurrentDynamicCategory();
-      } catch { }
+      // 清除旧的高亮
+      if (monacoEditor && highlightDecoration) {
+        monacoEditor.deltaDecorations(highlightDecoration, []);
+        highlightDecoration = null;
+      }
+
+      if (blockId && blockPositions[blockId]) {
+        const { start, end } = blockPositions[blockId];
+        currentHighlightBlockId = blockId;
+
+        // 添加新装饰器（需要确保monaco已加载）
+        if (monacoEditor && window.monaco) {
+          // console.log(start,end);
+          highlightDecoration = monacoEditor.deltaDecorations([], [
+            {
+              range: new window.monaco.Range(start, 1, end, 1),
+              options: {
+                isWholeLine: true,
+                className: 'selectionHighlight', // 使用官方选择高亮样式
+                minimap: {
+                  color: { id: 'editor.selectionHighlightBackground' },
+                  position: 1 // 显示在右侧
+                }
+              }
+            }
+          ]);
+
+        }
+      } else {
+        currentHighlightBlockId = null;
+      }
     }
 
     // 忽略纯UI事件（选择、滚动、点击等），仅对数据变更响应
@@ -1300,7 +1324,7 @@ function generateBlocksRange(workspace, headerLineCount) {
   // console.log('typeToIds',typeToIds);
   for (const [type, ids] of typeToIds.entries()) {
     const positions = blockMap.get(type) || [];
-    // console.log('正在处理类型:', type, '找到位置:', positions, '对应IDs:', ids);
+    //console.log('正在处理类型:', type, '找到位置:', positions, '对应IDs:', ids);
 
     if (positions.length === 0) {
       // console.warn(`类型 ${type} 在代码注释中未找到对应位置`);
