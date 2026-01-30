@@ -3,11 +3,12 @@
  */
 
 import { get } from 'svelte/store';
-import { settings } from '../../features/settings/settingsStore.js';
 import { openFiles } from '../stores/files.js';
 import { autoSaveService } from './autoSaveService.js';
+import { isElectronFsAvailable } from './fileSystem.js';
 import { dialog } from '../stores/modal.js';
 import { t } from '../../features/settings/i18n/index.js';
+import { settings } from '../../features/settings/settingsStore.js';
 
 class BeforeUnloadService {
   constructor() {
@@ -146,7 +147,7 @@ class BeforeUnloadService {
       let manualSaveCount = 0;
       for (const file of modifiedFiles) {
         try {
-          if (file.handle && file.handle.kind === 'file') {
+          if (file.handle && (isElectronFsAvailable() || file.handle.kind === 'file')) {
             const { fileActions } = await import('../stores/index.js');
             await fileActions.saveFileToLocal(file);
             manualSaveCount++;
@@ -210,7 +211,7 @@ class BeforeUnloadService {
 
       for (const file of modifiedFiles) {
         try {
-          if (file.handle && file.handle.kind === 'file') {
+          if (file.handle && (isElectronFsAvailable() || file.handle.kind === 'file')) {
             const { fileActions } = await import('../stores/index.js');
             await fileActions.saveFileToLocal(file);
             savedCount++;

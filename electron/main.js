@@ -1,4 +1,4 @@
-import { app, BrowserWindow, shell, ipcMain } from 'electron'
+import { app, BrowserWindow, shell, ipcMain, dialog } from 'electron'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { spawn } from 'child_process'
@@ -13,6 +13,236 @@ const __dirname = path.dirname(__filename)
 const isDev = !app.isPackaged
 let mainWindow = null
 const terminalSessions = new Map()
+let isQuitting = false
+
+function cleanupResources() {
+  // Kill any active PTY sessions so they don't keep the Electron process alive.
+  for (const session of terminalSessions.values()) {
+    try {
+      session?.pty?.kill?.()
+    } catch {
+      // ignore
+    }
+  }
+  terminalSessions.clear()
+
+  // Remove window control listeners to avoid dangling references.
+  try {
+    ipcMain.removeAllListeners('window-minimize')
+    ipcMain.removeAllListeners('window-maximize')
+    ipcMain.removeAllListeners('window-toggle-maximize')
+    ipcMain.removeAllListeners('window-close')
+  } catch {
+    // ignore
+  }
+}
+
+function normalizeFsPath(p) {
+  return path.normalize(String(p || ''))
+}
+
+async function safeStat(targetPath) {
+  try {
+    return await fs.promises.stat(targetPath)
+  } catch {
+    return null
+  }
+}
+
+async function readDirStructure(rootPath, relativePath = '', depth = 0, maxDepth = 3) {
+  const absPath = relativePath ? path.join(rootPath, relativePath) : rootPath
+  const entries = await fs.promises.readdir(absPath, { withFileTypes: true })
+
+  const items = []
+  for (const entry of entries) {
+    const name = entry.name
+    if (!name || name.startsWith('.') || name.startsWith('$')) continue
+
+    const itemRelPath = relativePath ? path.join(relativePath, name) : name
+    const fsPath = path.join(rootPath, itemRelPath)
+    const isDir = entry.isDirectory()
+    const item = {
+      id: itemRelPath.split(path.sep).join('/'),
+      name,
+      path: itemRelPath.split(path.sep).join('/'),
+      fsPath,
+      type: isDir ? 'folder' : 'file',
+    }
+
+    if (isDir) {
+      if (depth >= maxDepth) {
+        item.lazy = true
+        item.children = null
+      } else {
+        item.children = await readDirStructure(rootPath, itemRelPath, depth + 1, maxDepth)
+      }
+    } else {
+      const lastDot = name.lastIndexOf('.')
+      if (lastDot > 0) {
+        item.extension = name.substring(lastDot + 1).toLowerCase()
+      }
+    }
+
+    items.push(item)
+  }
+
+  items.sort((a, b) => {
+    if (a.type !== b.type) return a.type === 'folder' ? -1 : 1
+    return String(a.name).localeCompare(String(b.name), 'zh-CN', { numeric: true })
+  })
+
+  return items
+}
+
+function registerFsBridge() {
+  ipcMain.handle('fs-pick-directory', async () => {
+    try {
+      const result = await dialog.showOpenDialog({
+        properties: ['openDirectory'],
+      })
+      if (result.canceled || !result.filePaths?.length) {
+        return { success: false, canceled: true }
+      }
+
+      const selectedPath = normalizeFsPath(result.filePaths[0])
+      const stat = await safeStat(selectedPath)
+      if (!stat || !stat.isDirectory()) {
+        return { success: false, error: '所选路径不是有效目录' }
+      }
+
+      return {
+        success: true,
+        path: selectedPath,
+        name: path.basename(selectedPath),
+      }
+    } catch (error) {
+      return { success: false, error: error?.message || 'pick directory failed' }
+    }
+  })
+
+  ipcMain.handle('fs-read-tree', async (_event, payload) => {
+    try {
+      const { rootPath, maxDepth = 3 } = payload || {}
+      const normalizedRoot = normalizeFsPath(rootPath)
+      const stat = await safeStat(normalizedRoot)
+      if (!stat || !stat.isDirectory()) {
+        return { success: false, error: '项目目录不存在或不是文件夹' }
+      }
+      const tree = await readDirStructure(normalizedRoot, '', 0, Number(maxDepth) || 3)
+      return { success: true, tree }
+    } catch (error) {
+      return { success: false, error: error?.message || 'read tree failed' }
+    }
+  })
+
+  ipcMain.handle('fs-read-file', async (_event, payload) => {
+    try {
+      const { filePath } = payload || {}
+      const p = normalizeFsPath(filePath)
+      const stat = await safeStat(p)
+      if (!stat || !stat.isFile()) {
+        return { success: false, error: '文件不存在' }
+      }
+      const content = await fs.promises.readFile(p, { encoding: 'utf8' })
+      return { success: true, content }
+    } catch (error) {
+      return { success: false, error: error?.message || 'read file failed' }
+    }
+  })
+
+  ipcMain.handle('fs-write-file', async (_event, payload) => {
+    try {
+      const { filePath, content } = payload || {}
+      const p = normalizeFsPath(filePath)
+      await fs.promises.mkdir(path.dirname(p), { recursive: true })
+      await fs.promises.writeFile(p, String(content ?? ''), { encoding: 'utf8' })
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: error?.message || 'write file failed' }
+    }
+  })
+
+  ipcMain.handle('fs-create-dir', async (_event, payload) => {
+    try {
+      const { parentPath, dirName } = payload || {}
+      const base = normalizeFsPath(parentPath)
+      const name = String(dirName || '').trim()
+      if (!name) return { success: false, error: '目录名不能为空' }
+      const target = path.join(base, name)
+      await fs.promises.mkdir(target, { recursive: false })
+      return { success: true, path: target }
+    } catch (error) {
+      return { success: false, error: error?.message || 'create dir failed' }
+    }
+  })
+
+  ipcMain.handle('fs-create-file', async (_event, payload) => {
+    try {
+      const { dirPath, fileName, content = '' } = payload || {}
+      const base = normalizeFsPath(dirPath)
+      const name = String(fileName || '').trim()
+      if (!name) return { success: false, error: '文件名不能为空' }
+      const target = path.join(base, name)
+      await fs.promises.mkdir(path.dirname(target), { recursive: true })
+      await fs.promises.writeFile(target, String(content ?? ''), { encoding: 'utf8' })
+      return { success: true, path: target }
+    } catch (error) {
+      return { success: false, error: error?.message || 'create file failed' }
+    }
+  })
+
+  ipcMain.handle('fs-delete', async (_event, payload) => {
+    try {
+      const { targetPath, recursive = true } = payload || {}
+      const p = normalizeFsPath(targetPath)
+      const stat = await safeStat(p)
+      if (!stat) return { success: true }
+      if (stat.isDirectory()) {
+        await fs.promises.rm(p, { recursive: !!recursive, force: true })
+      } else {
+        await fs.promises.unlink(p)
+      }
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: error?.message || 'delete failed' }
+    }
+  })
+
+  ipcMain.handle('fs-rename', async (_event, payload) => {
+    try {
+      const { oldPath, newPath } = payload || {}
+      const from = normalizeFsPath(oldPath)
+      const to = normalizeFsPath(newPath)
+      await fs.promises.rename(from, to)
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: error?.message || 'rename failed' }
+    }
+  })
+
+  ipcMain.handle('fs-copy', async (_event, payload) => {
+    try {
+      const { sourcePath, targetPath } = payload || {}
+      const src = normalizeFsPath(sourcePath)
+      const dst = normalizeFsPath(targetPath)
+      await fs.promises.cp(src, dst, { recursive: true, force: false, errorOnExist: true })
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: error?.message || 'copy failed' }
+    }
+  })
+
+  ipcMain.handle('fs-exists', async (_event, payload) => {
+    try {
+      const { targetPath } = payload || {}
+      const p = normalizeFsPath(targetPath)
+      const stat = await safeStat(p)
+      return { success: true, exists: !!stat }
+    } catch (error) {
+      return { success: false, error: error?.message || 'exists failed', exists: false }
+    }
+  })
+}
 
 function registerPythonLibsPath() {
   ipcMain.handle('python-libs-path', async () => {
@@ -108,6 +338,9 @@ function createWindow() {
   mainWindow.setMenuBarVisibility(false)
 
   mainWindow.on('close', () => {
+    // Guard against multiple quit attempts (close triggers quit, which triggers close again).
+    if (isQuitting) return
+    isQuitting = true
     app.quit()
   })
 
@@ -238,6 +471,9 @@ function registerCmdTerminal() {
         rows,
         cwd,
         env,
+        // In Electron GUI processes on Windows, ConPTY can fail with "AttachConsole failed".
+        // Fall back to winpty for better compatibility.
+        ...(isWin ? { useConpty: false } : {}),
       })
 
       const session = {
@@ -341,11 +577,35 @@ function registerTempFiles() {
   })
 }
 
+app.on('before-quit', () => {
+  isQuitting = true
+  cleanupResources()
+})
+
+app.on('will-quit', () => {
+  isQuitting = true
+  cleanupResources()
+})
+
+// In dev or when launched from terminal, handle process signals to avoid orphaning resources.
+process.on('SIGINT', () => {
+  isQuitting = true
+  cleanupResources()
+  app.quit()
+})
+
+process.on('SIGTERM', () => {
+  isQuitting = true
+  cleanupResources()
+  app.quit()
+})
+
 app.whenReady().then(() => {
   registerPythonRunner()
   registerCmdTerminal()
   registerTempFiles()
   registerPythonLibsPath()
+  registerFsBridge()
   createWindow()
 
   app.on('activate', () => {

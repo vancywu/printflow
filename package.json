@@ -1,7 +1,7 @@
 {
   "name": "printflow3d",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "PrintFlow3D - 一款用于3D打印的轻量级低代码平台",
   "author": "PrintFlow3D Team",
   "keywords": [
@@ -52,6 +52,7 @@
     "mirror": "https://npmmirror.com/mirrors/electron/"
   },
   "build": {
+    "icon": "public/icons/app.png",
     "appId": "com.printflow3d.app",
     "productName": "PrintFlow3D",
     "electronVersion": "33.2.1",
@@ -79,18 +80,21 @@
       }
     ],
     "win": {
+      "icon": "public/icons/app.png",
       "target": [
         "nsis",
         "zip"
       ]
     },
     "mac": {
+      "icon": "public/icons/app.png",
       "target": [
         "dmg",
         "zip"
       ]
     },
     "linux": {
+      "icon": "public/icons/app.png",
       "target": [
         "AppImage",
         "deb"

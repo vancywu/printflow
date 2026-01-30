@@ -14,6 +14,8 @@ export {
   sidebarVisible,
   activeSidebarPanel,
   sidebarWidth,
+  directoryPickerWaiting,
+  directoryPickerCountdown,
   uiActions,
   sidebarPanels
 } from './ui.js';

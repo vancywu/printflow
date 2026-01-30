@@ -31,6 +31,9 @@
     hasProject,
     currentProjectName,
     loadingDirectories,
+    directoryPickerWaiting,
+    directoryPickerCountdown,
+    uiActions,
     dialog,
   } from '../../core/stores/index.js';
   import { readFileContent } from '../../core/services/fileSystem.js';
@@ -614,6 +617,25 @@
 </script>
 
 <div class="explorer-container">
+  {#if $directoryPickerWaiting}
+    <div class="loading-overlay" role="status" aria-live="polite">
+      <div class="loading-spinner">
+        <div class="spinner"></div>
+        <div class="loading-text">正在加载</div>
+        <div class="loading-subtext">
+          超时倒计时：{$directoryPickerCountdown}s
+        </div>
+        <button
+          class="loading-cancel"
+          type="button"
+          on:click={() => uiActions.cancelDirectoryPickerWait()}
+        >
+          取消
+        </button>
+      </div>
+    </div>
+  {/if}
+
   <!-- 项目头部 -->
   <div class="project-header">
     {#if $hasProject}
@@ -731,9 +753,72 @@
 
 <style>
   .explorer-container {
-    height: 100%;
     display: flex;
     flex-direction: column;
+    height: 100%;
+    background: var(--theme-secondaryBackground);
+    position: relative;
+  }
+
+  .loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(var(--theme-background-rgb, 30, 30, 30), 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+
+  .loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--theme-border);
+    border-top: 3px solid var(--theme-accent, #007acc);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  .loading-text {
+    color: rgb(176, 176, 176);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .loading-subtext {
+    color: rgb(176, 176, 176);
+    font-size: 12px;
+    font-weight: 400;
+    text-align: center;
+    margin-top: -8px;
+  }
+
+  .loading-cancel {
+    margin-top: -6px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--theme-border);
+    background: var(--theme-panelBackground);
+    opacity: 0.6;
+    color: var(--theme-text);
+    cursor: pointer;
+  }
+
+  .loading-cancel:hover {
+    background: var(--theme-hover);
   }
 
   .project-header {

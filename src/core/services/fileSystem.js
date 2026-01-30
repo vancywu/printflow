@@ -11,6 +11,48 @@ export function isSecureContext() {
   return window.isSecureContext;
 }
 
+export function isElectronFsAvailable() {
+  return (
+    typeof window !== 'undefined' &&
+    window.electronAPI &&
+    typeof window.electronAPI.fsPickDirectory === 'function' &&
+    typeof window.electronAPI.fsReadTree === 'function'
+  );
+}
+
+let filePickerActive = false;
+let filePickerPromise = null;
+let filePickerTimeoutId = null;
+const FILE_PICKER_STUCK_TIMEOUT_MS = 60_000;
+
+function assertNoActiveFilePicker() {
+  if (filePickerActive) {
+    throw new Error('文件选择器已打开，请先完成当前选择操作');
+  }
+}
+
+function markFilePickerActive() {
+  filePickerActive = true;
+  if (filePickerTimeoutId) {
+    clearTimeout(filePickerTimeoutId);
+  }
+  filePickerTimeoutId = setTimeout(() => {
+    console.warn('检测到文件选择器可能卡住，已自动解除锁定以允许重试');
+    filePickerActive = false;
+    filePickerPromise = null;
+    filePickerTimeoutId = null;
+  }, FILE_PICKER_STUCK_TIMEOUT_MS);
+}
+
+function clearFilePickerActive() {
+  filePickerActive = false;
+  filePickerPromise = null;
+  if (filePickerTimeoutId) {
+    clearTimeout(filePickerTimeoutId);
+    filePickerTimeoutId = null;
+  }
+}
+
 /**
  * 检查浏览器是否支持File System Access API
  * 不依赖于安全上下文，而是基于浏览器类型和版本
@@ -51,6 +93,14 @@ export function isFileSystemAccessSupported() {
  * @returns {Object} 包含详细状态信息的对象
  */
 export function getFileSystemAccessStatus() {
+  if (isElectronFsAvailable()) {
+    return {
+      supported: true,
+      hasAPI: true,
+      isSecureContext: true,
+      message: 'Electron FS Bridge 可用'
+    };
+  }
   const hasAPI = isFileSystemAccessSupported();
   const isSecure = isSecureContext();
 
@@ -86,23 +136,53 @@ function getStatusMessage(hasAPI, isSecure) {
  * @returns {Promise<FileSystemDirectoryHandle>}
  */
 export async function openDirectoryPicker() {
+  if (isElectronFsAvailable()) {
+    const result = await window.electronAPI.fsPickDirectory();
+    if (!result || !result.success) {
+      if (result && result.canceled) {
+        throw new Error('用户取消了目录选择');
+      }
+      throw new Error(result?.error || '打开目录选择器失败');
+    }
+    return result.path;
+  }
+
   const status = getFileSystemAccessStatus();
   if (!status.supported) {
     throw new Error(status.message);
   }
 
-  try {
-    // @ts-ignore - File System Access API 可能不在类型定义中
-    const dirHandle = await window.showDirectoryPicker({
-      mode: 'readwrite'
-    });
-    return dirHandle;
-  } catch (error) {
-    if (error.name === 'AbortError') {
-      throw new Error('用户取消了目录选择');
-    }
-    throw error;
+  if (filePickerActive && filePickerPromise) {
+    return await filePickerPromise;
   }
+
+  assertNoActiveFilePicker();
+  markFilePickerActive();
+
+  filePickerPromise = (async () => {
+    try {
+      console.log('openDirectoryPicker: start');
+      // @ts-ignore - File System Access API 可能不在类型定义中
+      const dirHandle = await window.showDirectoryPicker({
+        mode: 'read'
+      });
+      console.log('openDirectoryPicker: resolved', dirHandle?.name);
+      return dirHandle;
+    } catch (error) {
+      console.log('openDirectoryPicker: rejected', error);
+      if (error && error.name === 'NotAllowedError') {
+        throw new Error('文件选择器已打开，请先完成当前选择操作');
+      }
+      if (error && error.name === 'AbortError') {
+        throw new Error('用户取消了目录选择');
+      }
+      throw error;
+    } finally {
+      clearFilePickerActive();
+    }
+  })();
+
+  return await filePickerPromise;
 }
 
 /**
@@ -112,41 +192,63 @@ export async function openDirectoryPicker() {
  * @returns {Promise<FileSystemFileHandle>}
  */
 export async function showSaveFilePicker(suggestedName = 'untitled.txt', options = {}) {
+  if (isElectronFsAvailable()) {
+    throw new Error('Electron 模式下不支持浏览器保存对话框');
+  }
   const status = getFileSystemAccessStatus();
   if (!status.supported) {
     throw new Error(status.message);
   }
 
-  try {
-    // @ts-ignore - File System Access API 可能不在类型定义中
-    const fileHandle = await window.showSaveFilePicker({
-      suggestedName,
-      types: options.types || [
-        {
-          description: 'Blockly建模文件',
-          accept: {
-            'application/json': ['.bly'],
-          },
-        },
-        {
-          description: '文本文件',
-          accept: {
-            'text/plain': ['.txt'],
-            'text/javascript': ['.js'],
-            'text/html': ['.html'],
-            'text/css': ['.css'],
-            'application/json': ['.json'],
-          },
-        },
-      ],
-    });
-    return fileHandle;
-  } catch (error) {
-    if (error.name === 'AbortError') {
-      throw new Error('用户取消了文件保存');
-    }
-    throw error;
+  if (filePickerActive && filePickerPromise) {
+    return await filePickerPromise;
   }
+
+  assertNoActiveFilePicker();
+  markFilePickerActive();
+
+  filePickerPromise = (async () => {
+    try {
+      console.log('showSaveFilePicker: start', suggestedName);
+      // @ts-ignore - File System Access API 可能不在类型定义中
+      const fileHandle = await window.showSaveFilePicker({
+        suggestedName,
+        types: options.types || [
+          {
+            description: 'Blockly建模文件',
+            accept: {
+              'application/json': ['.bly'],
+            },
+          },
+          {
+            description: '文本文件',
+            accept: {
+              'text/plain': ['.txt'],
+              'text/javascript': ['.js'],
+              'text/html': ['.html'],
+              'text/css': ['.css'],
+              'application/json': ['.json'],
+            },
+          },
+        ],
+      });
+      console.log('showSaveFilePicker: resolved', fileHandle?.name);
+      return fileHandle;
+    } catch (error) {
+      console.log('showSaveFilePicker: rejected', error);
+      if (error && error.name === 'NotAllowedError') {
+        throw new Error('文件选择器已打开，请先完成当前选择操作');
+      }
+      if (error && error.name === 'AbortError') {
+        throw new Error('用户取消了文件保存');
+      }
+      throw error;
+    } finally {
+      clearFilePickerActive();
+    }
+  })();
+
+  return await filePickerPromise;
 }
 
 /**
@@ -158,6 +260,18 @@ export async function showSaveFilePicker(suggestedName = 'untitled.txt', options
  * @returns {Promise<Object>}
  */
 export async function readDirectoryStructure(dirHandle, path = '', depth = 0, maxDepth = 3) {
+  if (isElectronFsAvailable()) {
+    const rootPath = String(dirHandle || '');
+    const result = await window.electronAPI.fsReadTree({ rootPath, maxDepth });
+    if (!result || !result.success) {
+      throw new Error(result?.error || '读取目录失败');
+    }
+    const tree = result.tree || [];
+    return tree.map((item) => ({
+      ...item,
+      handle: item.fsPath,
+    }));
+  }
   const items = [];
 
   try {
@@ -217,6 +331,27 @@ export async function readDirectoryStructure(dirHandle, path = '', depth = 0, ma
  * @returns {Promise<Array>}
  */
 export async function loadDirectoryChildren(dirHandle, path) {
+  if (isElectronFsAvailable()) {
+    const rootPath = String(dirHandle || '');
+    const result = await window.electronAPI.fsReadTree({ rootPath, maxDepth: 2 });
+    if (!result || !result.success) {
+      throw new Error(result?.error || '读取目录失败');
+    }
+
+    const children = result.tree || [];
+    if (!path) return children;
+
+    const prefix = String(path);
+    return children.map((child) => {
+      const childPath = child.path ? `${prefix}/${child.path}` : prefix;
+      return {
+        ...child,
+        id: childPath,
+        path: childPath,
+        handle: child.fsPath,
+      };
+    });
+  }
   return await readDirectoryStructure(dirHandle, path, 0, 2); // 懒加载时只加载2层
 }
 
@@ -226,6 +361,14 @@ export async function loadDirectoryChildren(dirHandle, path) {
  * @returns {Promise<string>}
  */
 export async function readFileContent(fileHandle) {
+  if (isElectronFsAvailable()) {
+    const filePath = String(fileHandle || '');
+    const result = await window.electronAPI.fsReadFile({ filePath });
+    if (!result || !result.success) {
+      throw new Error(result?.error || '读取文件失败');
+    }
+    return String(result.content ?? '');
+  }
   try {
     const file = await fileHandle.getFile();
     return await file.text();
@@ -242,6 +385,14 @@ export async function readFileContent(fileHandle) {
  * @returns {Promise<void>}
  */
 export async function writeFileContent(fileHandle, content) {
+  if (isElectronFsAvailable()) {
+    const filePath = String(fileHandle || '');
+    const result = await window.electronAPI.fsWriteFile({ filePath, content });
+    if (!result || !result.success) {
+      throw new Error(result?.error || '写入文件失败');
+    }
+    return;
+  }
   try {
     const writable = await fileHandle.createWritable();
     await writable.write(content);
@@ -260,6 +411,14 @@ export async function writeFileContent(fileHandle, content) {
  * @returns {Promise<FileSystemFileHandle>}
  */
 export async function createFile(dirHandle, fileName, content = '') {
+  if (isElectronFsAvailable()) {
+    const dirPath = String(dirHandle || '');
+    const result = await window.electronAPI.fsCreateFile({ dirPath, fileName, content });
+    if (!result || !result.success) {
+      throw new Error(result?.error || '创建文件失败');
+    }
+    return result.path;
+  }
   try {
     const fileHandle = await dirHandle.getFileHandle(fileName, { create: true });
     await writeFileContent(fileHandle, content);
@@ -277,6 +436,14 @@ export async function createFile(dirHandle, fileName, content = '') {
  * @returns {Promise<FileSystemDirectoryHandle>}
  */
 export async function createDirectory(dirHandle, dirName) {
+  if (isElectronFsAvailable()) {
+    const parentPath = String(dirHandle || '');
+    const result = await window.electronAPI.fsCreateDir({ parentPath, dirName });
+    if (!result || !result.success) {
+      throw new Error(result?.error || '创建目录失败');
+    }
+    return result.path;
+  }
   try {
     const newDirHandle = await dirHandle.getDirectoryHandle(dirName, { create: true });
     return newDirHandle;
@@ -293,6 +460,14 @@ export async function createDirectory(dirHandle, dirName) {
  * @returns {Promise<void>}
  */
 export async function deleteItem(parentHandle, name) {
+  if (isElectronFsAvailable()) {
+    const targetPath = name ? `${String(parentHandle || '')}/${String(name)}` : String(parentHandle || '');
+    const result = await window.electronAPI.fsDelete({ targetPath, recursive: true });
+    if (!result || !result.success) {
+      throw new Error(result?.error || '删除失败');
+    }
+    return;
+  }
   try {
     await parentHandle.removeEntry(name, { recursive: true });
   } catch (error) {
@@ -308,6 +483,12 @@ export async function deleteItem(parentHandle, name) {
  * @returns {Promise<boolean>}
  */
 export async function fileExists(dirHandle, fileName) {
+  if (isElectronFsAvailable()) {
+    const targetPath = `${String(dirHandle || '')}/${String(fileName)}`;
+    const result = await window.electronAPI.fsExists({ targetPath });
+    if (!result || !result.success) return false;
+    return !!result.exists;
+  }
   try {
     await dirHandle.getFileHandle(fileName);
     return true;
@@ -323,6 +504,12 @@ export async function fileExists(dirHandle, fileName) {
  * @returns {Promise<boolean>}
  */
 export async function directoryExists(dirHandle, dirName) {
+  if (isElectronFsAvailable()) {
+    const targetPath = `${String(dirHandle || '')}/${String(dirName)}`;
+    const result = await window.electronAPI.fsExists({ targetPath });
+    if (!result || !result.success) return false;
+    return !!result.exists;
+  }
   try {
     await dirHandle.getDirectoryHandle(dirName);
     return true;
@@ -419,6 +606,16 @@ export async function generateUniqueName(targetDir, baseName, isFile = false) {
  * @returns {Promise<FileSystemHandle>}
  */
 export async function renameItem(parentHandle, oldName, newName, itemHandle) {
+  if (isElectronFsAvailable()) {
+    const parentPath = String(parentHandle || '');
+    const oldPath = `${parentPath}/${String(oldName)}`;
+    const newPath = `${parentPath}/${String(newName)}`;
+    const result = await window.electronAPI.fsRename({ oldPath, newPath });
+    if (!result || !result.success) {
+      throw new Error(result?.error || '重命名失败');
+    }
+    return /** @type {any} */ (newPath);
+  }
   try {
     if (itemHandle.kind === 'file') {
       // 重命名文件：读取内容 -> 创建新文件 -> 删除旧文件
@@ -450,6 +647,15 @@ export async function renameItem(parentHandle, oldName, newName, itemHandle) {
  * @returns {Promise<FileSystemHandle>}
  */
 export async function copyItem(sourceHandle, targetParentHandle, newName) {
+  if (isElectronFsAvailable()) {
+    const sourcePath = String(sourceHandle || '');
+    const targetPath = `${String(targetParentHandle || '')}/${String(newName)}`;
+    const result = await window.electronAPI.fsCopy({ sourcePath, targetPath });
+    if (!result || !result.success) {
+      throw new Error(result?.error || '复制失败');
+    }
+    return /** @type {any} */ (targetPath);
+  }
   try {
     if (sourceHandle.kind === 'file') {
       // 复制文件

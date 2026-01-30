@@ -294,7 +294,7 @@
   <Toolbar {toggleSidebar} onMenuClose={handleMenuClose} />
 
   <div class="main-area">
-    <Sidebar ·={$sidebarVisible} {toggleSidebar} />
+    <Sidebar sidebarVisible={$sidebarVisible} {toggleSidebar} />
 
     <div class="editor-area">
       <div class="editor-host">

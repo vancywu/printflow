@@ -34,6 +34,22 @@
   let unsubExit = null;
   let unsubXtermData = null;
 
+  function hardClearXterm() {
+    if (!term) return;
+    try {
+      term.reset();
+    } catch {
+      try {
+        term.clear();
+      } catch {
+        // ignore
+      }
+    }
+    applyTermTheme();
+    ensureXtermOpened();
+    scheduleSyncPtySize();
+  }
+
   function disposeUnsubXtermData() {
     try {
       if (typeof unsubXtermData === 'function') {
@@ -85,6 +101,7 @@
       sessionId = '';
 
       ensureXtermOpened();
+      hardClearXterm();
       term?.writeln('\r\n[restarting terminal...]\r\n');
       await ensureTerminal();
       term?.focus();
@@ -372,6 +389,7 @@
   }
 
   function handleClear() {
+    hardClearXterm();
     try {
       if (terminalRunning && sessionId) {
         window.electronAPI?.terminalWrite?.({ sessionId, data: 'cls\r' });
@@ -379,8 +397,6 @@
     } catch {
       // ignore
     }
-    applyTermTheme();
-    scheduleSyncPtySize();
     term?.focus();
   }
 

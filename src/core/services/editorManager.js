@@ -6,6 +6,8 @@ import { writable } from 'svelte/store';
 import { i18nActions } from '../../features/settings/i18n/index.js';
 import { setEditorCurrentLocale } from '../../features/settings/shared/languageReload.js';
 import { autoSaveService } from './autoSaveService.js';
+import { beforeUnloadService } from './beforeUnloadService.js';
+import { isElectronFsAvailable } from './fileSystem.js';
 
 class EditorManager {
   constructor() {
@@ -386,7 +388,7 @@ class EditorManager {
       try {
         const content = editor.getValue();
         // 如果文件有handle（本地文件），保存到本地
-        if (file.handle && file.handle.kind === 'file') {
+        if (file.handle && (isElectronFsAvailable() || file.handle.kind === 'file')) {
           const { fileActions } = await import('../stores/index.js');
           await fileActions.saveFileToLocal(file);
         }
@@ -621,7 +623,7 @@ class EditorManager {
           file.content = saveData;
 
           // 如果文件有handle（本地文件），保存到本地
-          if (file.handle && file.handle.kind === 'file') {
+          if (file.handle && (isElectronFsAvailable() || file.handle.kind === 'file')) {
             const { fileActions } = await import('../stores/index.js');
             await fileActions.saveFileToLocal(file);
           } else {
