@@ -4,7 +4,7 @@
   import { FitAddon } from 'xterm-addon-fit';
   import 'xterm/css/xterm.css';
   import { t } from '../../features/settings/i18n/index.js';
-  import { X, Trash2 } from 'lucide-svelte';
+  import { X, Trash2, RotateCcw } from 'lucide-svelte';
 
   export let visible = false;
   export let height = 300;
@@ -34,14 +34,110 @@
   let unsubExit = null;
   let unsubXtermData = null;
 
+  function disposeUnsubXtermData() {
+    try {
+      if (typeof unsubXtermData === 'function') {
+        unsubXtermData();
+      } else {
+        unsubXtermData?.dispose?.();
+      }
+    } catch {
+      // ignore
+    }
+    unsubXtermData = null;
+  }
+
+  export async function sendCommand(command) {
+    if (!command) return;
+    try {
+      if (!visible) {
+        visible = true;
+      }
+      ensureXtermOpened();
+      await ensureTerminal();
+      if (!terminalRunning || !sessionId) {
+        term?.writeln('\r\nTerminal not ready.\r\n');
+        return;
+      }
+      const normalized = String(command).replace(/\r?\n/g, '\r');
+      window.electronAPI?.terminalWrite?.({
+        sessionId,
+        data: normalized + '\r',
+      });
+      term?.focus();
+    } catch {
+      // ignore
+    }
+  }
+
+  async function restartTerminal() {
+    try {
+      unsubData?.();
+      unsubExit?.();
+      disposeUnsubXtermData();
+      unsubData = null;
+      unsubExit = null;
+
+      if (sessionId && window.electronAPI?.terminalKill) {
+        await window.electronAPI.terminalKill({ sessionId });
+      }
+      terminalRunning = false;
+      sessionId = '';
+
+      ensureXtermOpened();
+      term?.writeln('\r\n[restarting terminal...]\r\n');
+      await ensureTerminal();
+      term?.focus();
+    } catch {
+      // ignore
+    }
+  }
+
+  export async function writeRaw(data) {
+    if (data === undefined || data === null) return;
+    try {
+      if (!visible) {
+        visible = true;
+      }
+      ensureXtermOpened();
+      await ensureTerminal();
+      if (!terminalRunning || !sessionId) {
+        term?.writeln('\r\nTerminal not ready.\r\n');
+        return;
+      }
+      window.electronAPI?.terminalWrite?.({ sessionId, data: String(data) });
+      term?.focus();
+    } catch {
+      // ignore
+    }
+  }
+
+  export async function addResult(filePath, result) {
+    try {
+      const title = filePath ? String(filePath) : 'Run';
+      ensureXtermOpened();
+      await ensureTerminal();
+      term?.writeln(`\r\n[${title}]`);
+      if (result?.error) {
+        term?.writeln(String(result.error));
+      }
+      if (result?.output) {
+        term?.writeln(String(result.output));
+      }
+      term?.writeln('');
+      term?.focus();
+    } catch {
+      // ignore
+    }
+  }
+
   function cleanup() {
     stopResize();
     unsubData?.();
     unsubExit?.();
-    unsubXtermData?.();
+    disposeUnsubXtermData();
     unsubData = null;
     unsubExit = null;
-    unsubXtermData = null;
 
     if (sessionId && window.electronAPI?.terminalKill) {
       window.electronAPI.terminalKill({ sessionId });
@@ -166,7 +262,7 @@
       term?.writeln(`\r\n[process exited code=${payload?.code ?? ''}]\r\n`);
     });
 
-    unsubXtermData?.();
+    disposeUnsubXtermData();
     unsubXtermData = term?.onData(data => {
       if (!terminalRunning || !sessionId) return;
       window.electronAPI?.terminalWrite?.({ sessionId, data });
@@ -338,6 +434,14 @@
     <div class="terminal-header">
       <div class="title">{$t('terminalPanel.title')}</div>
       <div class="actions">
+        <button
+          class="action-btn"
+          on:click={restartTerminal}
+          aria-label="重启终端"
+          title="重启终端"
+        >
+          <RotateCcw size={14} />
+        </button>
         <button class="action-btn" on:click={handleClear} aria-label="清空终端">
           <Trash2 size={14} />
         </button>

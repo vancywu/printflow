@@ -3,7 +3,6 @@
  */
 
 import { get } from 'svelte/store';
-import { settings } from '../../features/settings/settingsStore.js';
 import { fileActions } from '../stores/files.js';
 
 class AutoSaveService {
@@ -20,39 +19,52 @@ class AutoSaveService {
     this.initializeSettingsListener();
   }
 
+  async ensureSettingsStore() {
+    if (this._settingsStore) return this._settingsStore;
+    this._settingsStore = await import('../../features/settings/settingsStore.js');
+    return this._settingsStore;
+  }
+
   /**
    * 初始化设置监听器
    */
   initializeSettingsListener() {
     // 监听设置变化，当autoSave或autoSaveDelay改变时，更新所有编辑器的自动保存状态
-    settings.subscribe((currentSettings) => {
-      const { autoSave, autoSaveDelay } = currentSettings.general || {};
+    this.ensureSettingsStore()
+      .then(({ settings }) => {
+        this._settings = settings;
+        settings.subscribe((currentSettings) => {
+          const { autoSave, autoSaveDelay } = currentSettings.general || {};
 
-      // 更新所有已注册编辑器的自动保存状态与延迟
-      for (const [fileId, state] of this.saveStates) {
-        // 更新延迟
-        state.delay = autoSaveDelay || state.delay;
+          // 更新所有已注册编辑器的自动保存状态与延迟
+          for (const [fileId, state] of this.saveStates) {
+            // 更新延迟
+            state.delay = autoSaveDelay || state.delay;
 
-        // 保留启用和停用状态，便于再次启用
-        if (autoSave) {
-          state.isEnabled = true;
-        } else {
-          // 清理排队的保存但保留状态，避免需要重建
-          if (this.saveTimers.has(fileId)) {
-            clearTimeout(this.saveTimers.get(fileId));
-            this.saveTimers.delete(fileId);
+            // 保留启用和停用状态，便于再次启用
+            if (autoSave) {
+              state.isEnabled = true;
+            } else {
+              // 清理排队的保存但保留状态，避免需要重建
+              if (this.saveTimers.has(fileId)) {
+                clearTimeout(this.saveTimers.get(fileId));
+                this.saveTimers.delete(fileId);
+              }
+              state.isEnabled = false;
+            }
           }
-          state.isEnabled = false;
-        }
-      }
-    });
+        });
+      })
+      .catch(() => {
+        // ignore
+      });
   }
 
   /**
    * 获取当前自动保存设置
    */
   getAutoSaveSettings() {
-    const currentSettings = get(settings);
+    const currentSettings = this._settings ? get(this._settings) : { general: {} };
     return {
       enabled: currentSettings.general?.autoSave || false,
       delay: currentSettings.general?.autoSaveDelay || 1000

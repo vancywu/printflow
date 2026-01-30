@@ -3,6 +3,9 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('electronAPI', {
   ping: () => 'pong',
   runPython: (payload) => ipcRenderer.invoke('python-run', payload),
+  writeTempFile: (payload) => ipcRenderer.invoke('tempfile-write', payload),
+  deleteTempFile: (payload) => ipcRenderer.invoke('tempfile-delete', payload),
+  getPythonLibsPath: () => ipcRenderer.invoke('python-libs-path'),
   terminalCreate: (options) => ipcRenderer.invoke('terminal-create', options),
   terminalWrite: (payload) => ipcRenderer.invoke('terminal-write', payload),
   terminalResize: (payload) => ipcRenderer.invoke('terminal-resize', payload),

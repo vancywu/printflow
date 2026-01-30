@@ -52,6 +52,20 @@
     toggleTerminal: () => {
       terminalVisible = !terminalVisible;
     },
+    sendCommand: async command => {
+      terminalVisible = true;
+      await tick();
+      if (terminalPanel?.sendCommand) {
+        await terminalPanel.sendCommand(command);
+      }
+    },
+    writeRaw: async data => {
+      terminalVisible = true;
+      await tick();
+      if (terminalPanel?.writeRaw) {
+        await terminalPanel.writeRaw(data);
+      }
+    },
     addResult: async (filePath, result) => {
       terminalVisible = true;
       await tick();
@@ -210,10 +224,9 @@
     };
 
     // 检查是否已经打开设置页面
-    const existingSettings = $openFiles.find(
-      file => file.id === '__settings__',
-    );
-    console.log(existingSettings);
+    const existingSettings = Array.isArray($openFiles)
+      ? $openFiles.find(file => file.id === '__settings__')
+      : null;
     if (existingSettings) {
       // 如果已经打开，直接切换到设置页面
       activeFile.set(existingSettings);
@@ -247,9 +260,9 @@
     };
 
     // 检查是否已经打开页面
-    const existingBlockEdit = $openFiles.find(
-      file => file.id === '__blockEdit__',
-    );
+    const existingBlockEdit = Array.isArray($openFiles)
+      ? $openFiles.find(file => file.id === '__blockEdit__')
+      : null;
     if (existingBlockEdit) {
       // 如果已经打开，直接切换到页面
       activeFile.set(existingBlockEdit);

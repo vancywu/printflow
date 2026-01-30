@@ -2,6 +2,7 @@ import { app, BrowserWindow, shell, ipcMain } from 'electron'
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { spawn } from 'child_process'
+import fs from 'fs'
 import os from 'os'
 import crypto from 'crypto'
 import pty from 'node-pty'
@@ -12,6 +13,39 @@ const __dirname = path.dirname(__filename)
 const isDev = !app.isPackaged
 let mainWindow = null
 const terminalSessions = new Map()
+
+function registerPythonLibsPath() {
+  ipcMain.handle('python-libs-path', async () => {
+    try {
+      const candidates = []
+
+      // Packaged app: resourcesPath points to .../resources
+      candidates.push(path.join(process.resourcesPath, 'python_libs'))
+      // extraResources may copy to resources/resources/python_libs due to "to" field
+      candidates.push(path.join(process.resourcesPath, 'resources', 'python_libs'))
+
+      // Dev: project root (electron . launched at repo root)
+      candidates.push(path.join(process.cwd(), 'python_libs'))
+
+      const found = candidates.find((p) => {
+        try {
+          return fs.existsSync(p)
+        } catch {
+          return false
+        }
+      })
+
+      return {
+        success: true,
+        pythonLibsPath: found || candidates[0],
+        platform: process.platform,
+        isPackaged: app.isPackaged,
+      }
+    } catch (error) {
+      return { success: false, error: error?.message || 'python libs path failed' }
+    }
+  })
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -278,9 +312,40 @@ function registerCmdTerminal() {
   })
 }
 
+function registerTempFiles() {
+  ipcMain.handle('tempfile-write', async (_event, payload) => {
+    try {
+      const { content, extension = 'py' } = payload || {}
+      const ext = String(extension || 'py').replace(/[^a-z0-9]/gi, '') || 'py'
+      const dir = path.join(os.tmpdir(), 'printflow3d-scripts')
+      await fs.promises.mkdir(dir, { recursive: true })
+      const id = crypto.randomUUID?.() || crypto.randomBytes(16).toString('hex')
+      const filePath = path.join(dir, `run-${id}.${ext}`)
+      const normalized = String(content ?? '').replace(/\r\n/g, '\n')
+      await fs.promises.writeFile(filePath, normalized, { encoding: 'utf8' })
+      return { success: true, filePath, platform: process.platform }
+    } catch (error) {
+      return { success: false, error: error?.message || 'tempfile write failed' }
+    }
+  })
+
+  ipcMain.handle('tempfile-delete', async (_event, payload) => {
+    try {
+      const { filePath } = payload || {}
+      if (!filePath) return { success: true }
+      await fs.promises.unlink(String(filePath))
+      return { success: true }
+    } catch {
+      return { success: true }
+    }
+  })
+}
+
 app.whenReady().then(() => {
   registerPythonRunner()
   registerCmdTerminal()
+  registerTempFiles()
+  registerPythonLibsPath()
   createWindow()
 
   app.on('activate', () => {

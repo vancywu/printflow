@@ -19,6 +19,8 @@
   import { getContext, onMount, onDestroy } from 'svelte';
   import { toast } from '../../core/stores/toast.js';
   import { t } from '../../features/settings/i18n/index.js';
+  import { settings } from '../../features/settings/settingsStore.js';
+  import { get } from 'svelte/store';
 
   // 获取终端API
   const terminalAPI = getContext('terminalAPI');
@@ -735,6 +737,99 @@
   async function editBlock() {}
   async function deleteBlock() {}
 
+  function base64Utf8(input) {
+    try {
+      const bytes = new TextEncoder().encode(String(input ?? ''));
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    } catch {
+      return btoa(unescape(encodeURIComponent(String(input ?? ''))));
+    }
+  }
+
+  function quoteCmdArg(value) {
+    const s = String(value ?? '');
+    if (!s) return '""';
+    return `"${s.replace(/"/g, '\\"')}"`;
+  }
+
+  function buildPythonInvokerFromSettings() {
+    const cfg = /** @type {any} */ (get(settings)?.interpreter || {});
+    const interpreterType = cfg.interpreterType || 'local';
+    const pythonPath = cfg.pythonPath || '';
+    const condaPath = cfg.condaPath || '';
+    const condaEnv = cfg.condaEnv || 'base';
+
+    if (interpreterType === 'conda') {
+      const condaExe = condaPath || 'conda.exe';
+      const condaQuoted = condaExe.includes(' ')
+        ? quoteCmdArg(condaExe)
+        : condaExe;
+      const pythonExe = pythonPath
+        ? pythonPath.includes(' ')
+          ? quoteCmdArg(pythonPath)
+          : pythonPath
+        : 'python';
+      return `${condaQuoted} run -n ${condaEnv} ${pythonExe}`;
+    }
+
+    if (pythonPath) {
+      return pythonPath.includes(' ') ? quoteCmdArg(pythonPath) : pythonPath;
+    }
+
+    return 'python';
+  }
+
+  async function buildSimulatorEnvPrefix() {
+    const cfg = /** @type {any} */ (get(settings)?.interpreter || {});
+    if (!cfg?.enableSimulatorLib) return '';
+    const api = globalThis?.electronAPI;
+    const res = await api?.getPythonLibsPath?.();
+    const pythonLibsPath = res?.pythonLibsPath;
+    if (!pythonLibsPath) return '';
+
+    const platform = res?.platform || 'win32';
+    if (platform === 'win32') {
+      // cmd.exe env: set "PYTHONPATH=...;%PYTHONPATH%" & <cmd>
+      return `set "PYTHONPATH=${pythonLibsPath};%PYTHONPATH%" & `;
+    }
+    // bash env: PYTHONPATH="...:$PYTHONPATH" <cmd>
+    return `PYTHONPATH=${quoteCmdArg(`${pythonLibsPath}:$PYTHONPATH`)} `;
+  }
+
+  async function runPythonCodeViaTempFile(code) {
+    const api = globalThis?.electronAPI;
+    if (!api?.writeTempFile) {
+      throw new Error('临时文件服务不可用，请重启应用');
+    }
+
+    const res = await api.writeTempFile({
+      content: String(code ?? ''),
+      extension: 'py',
+    });
+    if (!res?.success || !res?.filePath) {
+      throw new Error(res?.error || '创建临时脚本失败');
+    }
+
+    const python = buildPythonInvokerFromSettings();
+    const envPrefix = await buildSimulatorEnvPrefix();
+    const fp = String(res.filePath);
+
+    // Ensure cleanup after python finishes.
+    const platform = res?.platform || 'win32';
+    const cleanup =
+      platform === 'win32'
+        ? ` & del /f /q ${quoteCmdArg(fp)}`
+        : ` ; rm -f ${quoteCmdArg(fp)}`;
+
+    await terminalAPI.sendCommand(
+      `${envPrefix}${python} ${quoteCmdArg(fp)}${cleanup}`,
+    );
+  }
+
   async function runCode() {
     if ($activeFile) {
       console.log('运行代码:', $activeFile.name);
@@ -788,40 +883,23 @@
             }, 2000);
           });
 
-          // 执行Python代码
-          const { pythonRunner } = await import(
-            '../../core/services/pythonRunner.js'
-          );
-          const result = await pythonRunner.runCode(pythonCode);
-
-          // 使用终端面板显示结果
-          const filePath = $activeFile.path || $activeFile.name;
-          terminalAPI.addResult(filePath, result);
-
-          if (result.error) {
-            toast.error(result.error);
-          } else if (result.output) {
-            // 不再使用console.log，而是通过终端面板显示
-          }
+          // 更安全：先写临时文件，再运行并在结束后删除
+          await runPythonCodeViaTempFile(pythonCode);
         } catch (error) {
           console.error('代码执行错误:', error);
           toast.error('执行失败: ' + error.message);
         }
       } else if (fileName.endsWith('.py')) {
         try {
-          const { pythonRunner } = await import(
-            '../../core/services/pythonRunner.js'
-          );
-          const result = await pythonRunner.runCode($activeFile.content);
-
-          // 使用终端面板显示结果
-          const filePath = $activeFile.path || $activeFile.name;
-          terminalAPI.addResult(filePath, result);
-
-          if (result.error) {
-            toast.error(result.error);
-          } else if (result.output) {
-            // 不再使用console.log，而是通过终端面板显示
+          const python = buildPythonInvokerFromSettings();
+          const envPrefix = await buildSimulatorEnvPrefix();
+          const filePath = $activeFile.path;
+          if (filePath) {
+            await terminalAPI.sendCommand(
+              `${envPrefix}${python} ${quoteCmdArg(filePath)}`,
+            );
+          } else {
+            await runPythonCodeViaTempFile($activeFile.content);
           }
         } catch (error) {
           console.error('代码执行错误:', error);

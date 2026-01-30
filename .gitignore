@@ -26,3 +26,5 @@ package-lock.json
 *.sw?
 
 *.spec-workflow
+
+*\__pycache__

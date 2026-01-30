@@ -54,5 +54,12 @@ export const interpreterCategory = {
       default: 'base',
       placeholder: '例如: base 或 myenv'
     },
+    {
+      key: 'enableSimulatorLib',
+      get name() { return '启用模拟库'; },
+      get description() { return '运行Python代码时自动注入P3dDevRTDS模拟库'; },
+      type: 'checkbox',
+      default: true
+    },
   ]
 };

@@ -515,6 +515,31 @@ class EditorManager {
 
     container.appendChild(iframe);
 
+    let blocklyReadyTimer = null;
+    let blocklyReadyResolve;
+    let blocklyReadyReject;
+    const blocklyReadyPromise = new Promise((resolve, reject) => {
+      blocklyReadyResolve = resolve;
+      blocklyReadyReject = reject;
+    });
+
+    const handleBlocklyReady = (event) => {
+      if (event.source === iframe.contentWindow && event.data?.type === 'blockly-ready') {
+        try { window.removeEventListener('message', handleBlocklyReady); } catch { }
+        if (blocklyReadyTimer) {
+          clearTimeout(blocklyReadyTimer);
+          blocklyReadyTimer = null;
+        }
+        setTimeout(() => blocklyReadyResolve(), 200);
+      }
+    };
+
+    window.addEventListener('message', handleBlocklyReady);
+    blocklyReadyTimer = setTimeout(() => {
+      try { window.removeEventListener('message', handleBlocklyReady); } catch { }
+      blocklyReadyReject(new Error('Blockly 初始化超时'));
+    }, 15000);
+
     // 等待iframe加载完成
     await new Promise((resolve, reject) => {
       iframe.onload = resolve;
@@ -525,17 +550,15 @@ class EditorManager {
     });
 
     // 等待Blockly初始化完成
-    await new Promise((resolve) => {
-      const handleMessage = (event) => {
-        if (event.source === iframe.contentWindow &&
-          event.data?.type === 'blockly-ready') {
-          window.removeEventListener('message', handleMessage);
-          // 延迟解析以确保Blockly完全渲染
-          setTimeout(resolve, 200);
-        }
-      };
-      window.addEventListener('message', handleMessage);
-    });
+    try {
+      await blocklyReadyPromise;
+    } finally {
+      try { window.removeEventListener('message', handleBlocklyReady); } catch { }
+      if (blocklyReadyTimer) {
+        clearTimeout(blocklyReadyTimer);
+        blocklyReadyTimer = null;
+      }
+    }
 
     // 初始化完成后应用当前主题
     await this.applyCurrentThemeToNewBlockly(iframe);
