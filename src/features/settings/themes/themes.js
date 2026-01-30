@@ -1,7 +1,7 @@
 // 主题系统模块
 // 定义IDE的不同主题配置
 import { i18nActions } from '../i18n/index.js';
-import { requestReload, initializeEditorState, updateCurrentState, RELOAD_TYPES } from '../shared/reloadManager.js';
+import { editorManager } from '../../../core/services/editorManager.js';
 
 // 获取翻译函数
 const getTranslation = (key, params = {}) => i18nActions.getTranslation(key, params);
@@ -121,6 +121,9 @@ export function getThemeOptions() {
 // 当前应用的主题
 let currentAppliedTheme = null;
 
+let isReloadingBlocklyForTheme = false;
+let pendingBlocklyThemeId = null;
+
 // 存储每个Blockly iframe当前应用的主题
 const blocklyThemeMap = new WeakMap();
 
@@ -143,188 +146,89 @@ export function applyTheme(themeId) {
   // 设置数据属性，方便CSS选择器使用
   root.setAttribute('data-theme', themeId);
 
-  // 获取 iframe 窗口对象
-  const iframe = document.getElementById('blocklyEditorIframe');
-  if (iframe && iframe.contentWindow) {
-    const childWindow = iframe.contentWindow;
-    childWindow.postMessage({payload: theme.id}, '*');
-  }
+  // Blockly 在该版本下会出现文字偏移等渲染问题
+  // 主题切换时需要完全重载工作区
+  reloadBlocklyEditorsForTheme(themeId);
 
-  console.log(`Applied theme123456789123456789: ${themeId}`);
+  try {
+    // Monaco 主题是全局主题，使用官方 API 设置
+    const monacoTheme = theme.editor?.monacoTheme || 'vs-dark';
+    const anyWindow = /** @type {any} */ (window);
+    if (anyWindow.monaco && anyWindow.monaco.editor && typeof anyWindow.monaco.editor.setTheme === 'function') {
+      anyWindow.monaco.editor.setTheme(monacoTheme);
+    }
 
-  // 使用新的重载管理器来处理重载请求
-  showBlocklyReloadPrompt(themeId);
+    // 对已经存在的代码编辑器，再补一次 updateOptions 以覆盖其他设置
+    editorManager.editors.forEach((ed) => {
+      if (ed && ed.type === editorManager.EDITOR_TYPES.CODE) {
+        try {
+          if (ed.instance && typeof ed.instance.updateOptions === 'function') {
+            ed.instance.updateOptions({ theme: monacoTheme });
+          }
+        } catch { }
+      }
+    });
+  } catch { }
 
   // 更新当前应用的主题
   currentAppliedTheme = themeId;
 }
 
-// 显示Blockly工作区重新加载提示
-function showBlocklyReloadPrompt(themeId) {
-  // 查找所有包含 Blockly iframe 的编辑器容器
-  const blocklyContainers = document.querySelectorAll('.editor-instance iframe[src*="/blockly/"]');
+async function reloadBlocklyEditorsForTheme(themeId) {
+  if (isReloadingBlocklyForTheme) {
+    pendingBlocklyThemeId = themeId;
+    return;
+  }
 
-  blocklyContainers.forEach(iframe => {
-    // 向子页面发送消息
-    if (iframe && iframe.contentWindow) {
-      const childWindow = iframe.contentWindow;
-      childWindow.postMessage({payload: themeId}, '*');
+  isReloadingBlocklyForTheme = true;
+  pendingBlocklyThemeId = null;
+
+  try {
+    const entries = Array.from(editorManager.editors.entries());
+    for (const [editorKey, editor] of entries) {
+      try {
+        if (!editor || editor.type !== editorManager.EDITOR_TYPES.BLOCKLY) continue;
+        const container = editorManager.containers.get(editorKey);
+        if (!container || !container.isConnected) continue;
+
+        let workspaceState = null;
+        try {
+          if (typeof editor.getWorkspaceState === 'function') {
+            workspaceState = await editor.getWorkspaceState();
+          }
+          if (!workspaceState) {
+            const blocks = (await editor.getWorkspaceData()) || {};
+            workspaceState = { blocks };
+          }
+        } catch { }
+
+        try { editor.dispose(); } catch { }
+        try { container.innerHTML = ''; } catch { }
+        if (!container.isConnected) continue;
+
+        const newEditor = await editorManager.createBlocklyEditor(container, editor.file);
+        if (!container.isConnected) continue;
+        try {
+          if (workspaceState && typeof newEditor.loadWorkspaceState === 'function') {
+            newEditor.loadWorkspaceState(workspaceState);
+          } else if (workspaceState && workspaceState.blocks) {
+            newEditor.loadWorkspaceData(workspaceState.blocks);
+          }
+        } catch { }
+
+        editorManager.editors.set(editorKey, newEditor);
+        try { newEditor.layout && newEditor.layout(); } catch { }
+      } catch { }
     }
-    // try {
-    //   const container = iframe.parentElement;
-    //   if (!container) return;
-
-    //   // 初始化编辑器的主题状态（如果还没有的话）
-    //   const containerEl = /** @type {HTMLElement} */(container);
-    //   if (!containerEl.dataset.themeInitialized) {
-    //     initializeEditorState(container, RELOAD_TYPES.THEME, currentAppliedTheme || 'dark');
-    //     containerEl.dataset.themeInitialized = 'true';
-    //   }
-
-    //   // 请求重载
-    //   requestReload(container, RELOAD_TYPES.THEME, themeId, {
-    //     onDirectReload: async (container, newThemeId) => {
-    //       // 直接使用找到的 iframe
-    //       await reloadBlocklyWorkspace(container, { iframe, themeId: newThemeId });
-    //       // 更新编辑器的当前主题状态
-    //       updateCurrentState(container, RELOAD_TYPES.THEME, newThemeId);
-    //     },
-    //     onSaveReload: async (container, reloadData) => {
-    //       // 直接使用找到的 iframe
-    //       await saveCurrentBlocklyWorkspace(container, { iframe });
-    //     }
-    //   });
-    // } catch (error) {
-    //   console.warn('Failed to show Blockly theme reload prompt:', error);
-    // }
-  });
+  } finally {
+    isReloadingBlocklyForTheme = false;
+    const next = pendingBlocklyThemeId;
+    pendingBlocklyThemeId = null;
+    if (next && next !== themeId) {
+      reloadBlocklyEditorsForTheme(next);
+    }
+  }
 }
-
-
-// 保存当前Blockly工作区
-async function saveCurrentBlocklyWorkspace(container, reloadData) {
-  const { iframe } = reloadData;
-  return new Promise((resolve, reject) => {
-    // 向iframe发送保存请求
-    const handleMessage = (event) => {
-      if (event.source === iframe.contentWindow) {
-        if (event.data?.type === 'blocks-data') {
-          window.removeEventListener('message', handleMessage);
-          // 这里应该调用编辑器管理器的保存方法
-          // 由于这是themes.js，我们通过事件通知编辑器管理器
-          window.dispatchEvent(new CustomEvent('blockly-save-request', {
-            detail: {
-              iframe,
-              workspaceData: event.data.data.blocks
-            }
-          }));
-          resolve();
-        }
-      }
-    };
-
-    window.addEventListener('message', handleMessage);
-    iframe.contentWindow.postMessage({ type: 'get-blocks' }, '*');
-
-    // 设置超时
-    setTimeout(() => {
-      window.removeEventListener('message', handleMessage);
-      reject(new Error('Save timeout'));
-    }, 5000);
-  });
-}
-
-// 重新加载Blockly工作区
-async function reloadBlocklyWorkspace(container, reloadData) {
-  const { iframe, themeId } = reloadData;
-  return new Promise((resolve, reject) => {
-    let isResolved = false;
-
-    // 重新加载iframe
-    const handleLoad = () => {
-      iframe.removeEventListener('load', handleLoad);
-
-      // 等待Blockly初始化完成
-      const handleReady = (event) => {
-        if (event.source === iframe.contentWindow && event.data?.type === 'blockly-ready') {
-          window.removeEventListener('message', handleReady);
-
-          // 延迟一段时间确保Blockly完全初始化
-          setTimeout(() => {
-            // 应用主题
-            iframe.contentWindow.postMessage({
-              type: 'apply-theme',
-              data: { theme: themeId }
-            }, '*');
-
-            // 等待主题应用完成
-            const handleThemeApplied = (event) => {
-              if (event.source === iframe.contentWindow && event.data?.type === 'theme-applied') {
-                window.removeEventListener('message', handleThemeApplied);
-
-                // 记录该Blockly工作区当前应用的主题
-                setBlocklyCurrentTheme(iframe, themeId);
-
-                // 主题应用完成后，通知编辑器管理器重新加载工作区内容
-                window.dispatchEvent(new CustomEvent('blockly-reload-complete', {
-                  detail: { iframe }
-                }));
-
-                if (!isResolved) {
-                  isResolved = true;
-                  resolve();
-                }
-              }
-            };
-
-            window.addEventListener('message', handleThemeApplied);
-
-            // 为主题应用设置超时
-            setTimeout(() => {
-              window.removeEventListener('message', handleThemeApplied);
-              if (!isResolved) {
-                console.warn('Theme application timeout, but continue with reload processing');
-
-                // 即使主题应用超时，也要记录主题（假设应用成功）
-                setBlocklyCurrentTheme(iframe, themeId);
-
-                // 即使主题应用超时，也要通知编辑器管理器重新加载内容
-                window.dispatchEvent(new CustomEvent('blockly-reload-complete', {
-                  detail: { iframe }
-                }));
-
-                isResolved = true;
-                resolve();
-              }
-            }, 3000);
-          }, 500); // 延迟500ms确保Blockly完全准备好
-        }
-      };
-
-      window.addEventListener('message', handleReady);
-
-      // 为初始化设置超时
-      setTimeout(() => {
-        window.removeEventListener('message', handleReady);
-        if (!isResolved) {
-          isResolved = true;
-          reject(new Error('Blockly initialization timeout'));
-        }
-      }, 10000);
-    };
-
-    iframe.addEventListener('load', handleLoad);
-
-    // 强制重新加载iframe
-    const currentSrc = iframe.src;
-    iframe.src = 'about:blank';
-    setTimeout(() => {
-      iframe.src = currentSrc;
-    }, 100);
-  });
-}
-
-
 
 // 检测系统主题偏好
 export function detectSystemTheme() {

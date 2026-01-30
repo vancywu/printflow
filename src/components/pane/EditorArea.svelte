@@ -33,6 +33,10 @@
   let currentFileId = null;
   let currentLanguageLocal = null;
   let isProcessing = false;
+  $: isBlocklyActive =
+    $activeFile &&
+    editorManager.getEditorType($activeFile, $currentLanguage) ===
+      editorManager.EDITOR_TYPES.BLOCKLY;
 
   // 监听文件和语言变化，统一处理编辑器切换
   $: if ($activeFile && editorContainer && !isProcessing) {
@@ -105,6 +109,21 @@
         // 块编辑面板特殊处理
         if (file.type === 'blockedit') {
           showBlockEditPanel = true;
+          const existing = editorManager.getEditor(file, currentLanguageLocal);
+          if (
+            existing &&
+            existing.type === editorManager.EDITOR_TYPES.BLOCKEDIT &&
+            existing.currentLang !== language
+          ) {
+            console.log(
+              '[BlockEdit] detected language change, force reload iframe',
+            );
+
+            editorManager.destroyEditor(
+              file,
+              editorManager.EDITOR_TYPES.BLOCKEDIT,
+            );
+          }
           currentFileId = file.id;
           currentLanguageLocal = language;
           const editorInfo = await editorManager.getOrCreateEditor(
@@ -344,38 +363,62 @@
         return FileText;
     }
   }
+
+  /**
+   * 切换Blockly代码侧边栏显示（通过iframe消息）
+   */
+  function toggleBlocklySidebar() {
+    if (!isBlocklyActive) return;
+    const editor = editorManager.getEditor($activeFile, $currentLanguage);
+    const frameWin = editor?.instance?.contentWindow;
+    frameWin?.postMessage({ type: 'toggle-sidebar' }, '*');
+  }
 </script>
 
 {#if $openFiles.length > 0}
   <div class="tab-bar">
-    {#each $openFiles as file}
-      <div
-        class="tab"
-        class:active={$activeFile && $activeFile.id === file.id}
-        role="tab"
-        tabindex="0"
-        on:click={() => switchToFile(file)}
-        on:keydown={e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            switchToFile(file);
-          }
-        }}
-      >
-        {#if file.modified}
-          <div class="unsaved-indicator"></div>
-        {/if}
-        <svelte:component this={getFileIcon(file)} size={14} />
-        <span>{file.name}</span>
-        <button
-          class="tab-close"
-          on:click|stopPropagation={async () => await closeFile(file)}
-          title="关闭"
+    <div class="tabs">
+      {#each $openFiles as file}
+        <div
+          class="tab"
+          class:active={$activeFile && $activeFile.id === file.id}
+          role="tab"
+          tabindex="0"
+          on:click={() => switchToFile(file)}
+          on:keydown={e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              switchToFile(file);
+            }
+          }}
         >
-          <X size={12} />
-        </button>
-      </div>
-    {/each}
+          {#if file.modified}
+            <div class="unsaved-indicator"></div>
+          {/if}
+          <svelte:component this={getFileIcon(file)} size={14} />
+          <span>{file.name}</span>
+          <button
+            class="tab-close"
+            on:click|stopPropagation={async () => await closeFile(file)}
+            title="关闭"
+          >
+            <X size={12} />
+          </button>
+        </div>
+      {/each}
+    </div>
+
+    <div class="tab-actions">
+      <button
+        class="tab-action-btn"
+        on:click={toggleBlocklySidebar}
+        disabled={!isBlocklyActive}
+        title="切换代码面板"
+      >
+        <span class="code-toggle-icon">&lt;/&gt;</span>
+        <span>代码面板</span>
+      </button>
+    </div>
   </div>
 
   <div class="editor-container">
@@ -417,9 +460,62 @@
 <style>
   .tab-bar {
     display: flex;
+    align-items: center;
     background: var(--theme-panelBackground);
     border-bottom: 1px solid var(--theme-border);
+    gap: 8px;
+  }
+
+  .tabs {
+    display: flex;
+    flex: 1;
     overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tab-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-right: 8px;
+    flex-shrink: 0;
+  }
+
+  .tab-action-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: none;
+    background: transparent;
+    color: var(--theme-text);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .code-toggle-icon {
+    font-weight: 700;
+    font-size: 12px;
+    line-height: 1;
+  }
+
+  .tab-action-btn:hover:enabled {
+    background: var(--theme-hover);
+  }
+
+  .tab-action-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 
   .tab {

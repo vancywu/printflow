@@ -1,5 +1,5 @@
 import { writable } from 'svelte/store';
-import { writeFileContent, showSaveFilePicker } from '../services/fileSystem.js';
+import { writeFileContent, showSaveFilePicker, isElectronFsAvailable } from '../services/fileSystem.js';
 
 // 文件相关的状态管理
 export const openFiles = writable([]);
@@ -103,7 +103,7 @@ export const fileActions = {
   // 保存文件到本地（项目文件）
   saveFileToLocal: async (file) => {
     try {
-      if (file.handle && file.handle.kind === 'file') {
+      if (file.handle && (isElectronFsAvailable() || file.handle.kind === 'file')) {
         // 这是一个项目文件，直接保存到本地
         await writeFileContent(file.handle, file.content);
 
@@ -169,10 +169,10 @@ export const fileActions = {
           const { openDirectoryPicker, readDirectoryStructure, createFile } = await import('../services/fileSystem.js');
           const { projectActions } = await import('./project.js');
           const { writable } = await import('svelte/store');
-          
+
           // 让用户选择保存目录
           const dirHandle = await openDirectoryPicker();
-          
+
           // 使用showSaveFilePicker获取文件名和文件句柄，但限制在已选择的目录中
           // 先创建一个临时的保存选项，使用file.name作为默认名称
           const options = {
@@ -186,16 +186,16 @@ export const fileActions = {
             ],
             suggestedName: file.name
           };
-          
+
           // 获取文件名（从用户输入或默认值）
           let fileName = file.name;
           try {
             // 导入对话框组件
             const { dialog } = await import('../stores/modal.js');
-            
+
             // 使用自定义对话框获取文件名
             fileName = await dialog.prompt('请输入文件名', file.name, '保存', '文件名') || file.name;
-            
+
             // 确保文件名有.bly扩展名
             if (!fileName.endsWith('.bly')) {
               fileName += '.bly';
@@ -203,29 +203,32 @@ export const fileActions = {
           } catch (error) {
             console.warn('获取文件名失败，使用默认名称:', error);
           }
-          
+
           // 创建文件到选择的目录
           const fileHandle = await createFile(dirHandle, fileName, file.content);
-          
+
           // 更新文件信息
           updatedFile = {
             ...updatedFile,
             handle: fileHandle,
             path: fileName
           };
-          
+
           // 关闭当前项目（如果有）
           await projectActions.closeProject();
-          
+
           // 直接调用openProject函数来打开选择的目录作为项目
           const openResult = await projectActions.openProjectWithHandle(dirHandle);
           if (!openResult.success) {
             console.warn('无法自动打开保存的文件夹作为项目:', openResult.message);
           }
         } catch (error) {
+          if (error && (error.name === 'AbortError' || error.message === '用户取消了目录选择')) {
+            throw error;
+          }
           // 如果选择目录失败，回退到普通保存方式
           console.warn('选择目录失败，回退到普通保存方式:', error);
-          
+
           // 确保.bly文件使用正确的保存选项
           const options = {
             types: [
@@ -237,10 +240,10 @@ export const fileActions = {
               },
             ],
           };
-          
+
           const fileHandle = await showSaveFilePicker(file.name, options);
           await writeFileContent(fileHandle, file.content);
-          
+
           updatedFile = {
             ...updatedFile,
             handle: fileHandle,
@@ -253,7 +256,7 @@ export const fileActions = {
         let options = {};
         const fileHandle = await showSaveFilePicker(file.name, options);
         await writeFileContent(fileHandle, file.content);
-        
+
         updatedFile = {
           ...updatedFile,
           handle: fileHandle,
@@ -351,12 +354,13 @@ export const fileActions = {
       }
 
       // 强制锁定文件类型
-      const handle = await window.showSaveFilePicker({
-        suggestedName: fileName,
-        types: [{
-          description: 'Files',
-          accept: { [mimeType]: [ext] } // 动态设置MIME类型和扩展名
-        }]
+      const handle = await showSaveFilePicker(fileName, {
+        types: [
+          {
+            description: 'Files',
+            accept: { [mimeType]: [ext] }
+          }
+        ]
       });
 
       // 验证实际保存路径的后缀

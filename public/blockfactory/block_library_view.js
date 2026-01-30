@@ -106,7 +106,7 @@ BlockLibraryView.prototype.updateButtons =
     if (!isInLibrary) {
       // Block type has not been saved to the library yet.
       // Disable the delete button.
-      this.saveButton.textContent = 'Save "' + blockType + '"';
+      this.saveButton.textContent = getUIMessage('SAVE', blockType);
       this.deleteButton.disabled = true;
     } else {
       // A version of the block type has already been saved.
@@ -114,7 +114,7 @@ BlockLibraryView.prototype.updateButtons =
       this.saveButton.textContent = 'Update "' + blockType + '"';
       this.deleteButton.disabled = false;
     }
-    this.deleteButton.textContent = 'Delete "' + blockType + '"';
+    this.deleteButton.textContent = getUIMessage('DELETE', blockType);
 
     this.saveButton.classList.remove('button_alert', 'button_warn');
     if (!savedChanges) {

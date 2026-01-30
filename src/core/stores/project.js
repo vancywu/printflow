@@ -5,6 +5,7 @@ import {
   loadDirectoryChildren,
   isFileSystemAccessSupported,
   getFileSystemAccessStatus,
+  isElectronFsAvailable,
   createDirectory,
   createFile,
   renameItem,
@@ -14,9 +15,17 @@ import {
 } from '../services/fileSystem.js';
 import { dialog } from './modal.js';
 import { i18nActions } from '../../features/settings/i18n/index.js';
+import { uiActions } from './ui.js';
 
 // 持久化相关常量
 const PROJECT_STORAGE_KEY = 'printflow3d-last-project';
+
+function getBaseName(p) {
+  const s = String(p || '');
+  const normalized = s.replace(/\\/g, '/');
+  const parts = normalized.split('/').filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : '';
+}
 
 // 项目持久化服务
 const projectPersistence = {
@@ -27,18 +36,23 @@ const projectPersistence = {
    */
   async saveProject(handle, projectName) {
     try {
-      if (!handle || !handle.name) return;
+      if (!handle) return;
+
+      const isElectron = isElectronFsAvailable();
+      const name = isElectron ? (projectName || getBaseName(handle)) : (projectName || handle.name);
+      if (!name) return;
 
       // 保存项目信息到 localStorage（基本信息）
       const projectInfo = {
-        name: projectName || handle.name,
+        name: name,
         timestamp: Date.now(),
-        hasHandle: true
+        hasHandle: !isElectron,
+        path: isElectron ? String(handle) : undefined
       };
       localStorage.setItem(PROJECT_STORAGE_KEY, JSON.stringify(projectInfo));
 
       // 保存 handle 到 IndexedDB
-      if ('indexedDB' in window) {
+      if (!isElectron && 'indexedDB' in window) {
         const db = await openProjectDB();
         const transaction = db.transaction(['projectHandles'], 'readwrite');
         const store = transaction.objectStore('projectHandles');
@@ -60,6 +74,21 @@ const projectPersistence = {
       if (!projectInfoStr) return null;
 
       const projectInfo = JSON.parse(projectInfoStr);
+
+      if (isElectronFsAvailable()) {
+        if (projectInfo.path) {
+          return {
+            handle: projectInfo.path,
+            name: projectInfo.name,
+            restored: true
+          };
+        }
+        return {
+          name: projectInfo.name,
+          timestamp: projectInfo.timestamp,
+          needsReopen: true
+        };
+      }
 
       // 尝试从 IndexedDB 恢复 handle
       if (projectInfo.hasHandle && 'indexedDB' in window) {
@@ -116,7 +145,7 @@ const projectPersistence = {
     try {
       localStorage.removeItem(PROJECT_STORAGE_KEY);
 
-      if ('indexedDB' in window) {
+      if (!isElectronFsAvailable() && 'indexedDB' in window) {
         const db = await openProjectDB();
         const transaction = db.transaction(['projectHandles'], 'readwrite');
         const store = transaction.objectStore('projectHandles');
@@ -157,6 +186,25 @@ export const isProjectOpen = writable(false); // 是否有打开的项目
 // 懒加载状态
 export const loadingDirectories = writable(new Set()); // 正在加载的目录
 
+async function ensureDirectoryReadwritePermission(dirHandle) {
+  if (isElectronFsAvailable()) {
+    return;
+  }
+  if (!dirHandle || typeof dirHandle.queryPermission !== 'function') {
+    return;
+  }
+
+  const permission = await dirHandle.queryPermission({ mode: 'readwrite' });
+  if (permission === 'granted') {
+    return;
+  }
+
+  const request = await dirHandle.requestPermission({ mode: 'readwrite' });
+  if (request !== 'granted') {
+    throw new Error(i18nActions.getTranslation('project.operations.permissionDenied'));
+  }
+}
+
 // 项目操作
 export const projectActions = {
   /**
@@ -170,7 +218,12 @@ export const projectActions = {
       }
 
       // 选择项目创建位置
+      uiActions.startDirectoryPickerWait(60);
       const dirHandle = await openDirectoryPicker();
+
+      uiActions.stopDirectoryPickerWait();
+
+      await ensureDirectoryReadwritePermission(dirHandle);
 
       // 提示用户输入项目名称
       const projectName = await dialog.prompt(
@@ -196,7 +249,7 @@ export const projectActions = {
       const structure = await readDirectoryStructure(projectDirHandle);
 
       projectRoot.set(projectDirHandle);
-      projectPath.set(projectDirHandle.name);
+      projectPath.set(isElectronFsAvailable() ? getBaseName(projectDirHandle) : projectDirHandle.name);
       projectTree.set(structure);
       isProjectOpen.set(true);
 
@@ -213,6 +266,8 @@ export const projectActions = {
         success: false,
         message: error.message || i18nActions.getTranslation('project.operations.createProjectFailed')
       };
+    } finally {
+      uiActions.stopDirectoryPickerWait();
     }
   },
 
@@ -226,7 +281,12 @@ export const projectActions = {
         throw new Error(status.message);
       }
 
+      uiActions.startDirectoryPickerWait(60);
       const dirHandle = await openDirectoryPicker();
+
+      uiActions.stopDirectoryPickerWait();
+
+      await ensureDirectoryReadwritePermission(dirHandle);
       return this.openProjectWithHandle(dirHandle);
     } catch (error) {
       console.error(i18nActions.getTranslation('project.operations.openProjectFailed') + ':', error);
@@ -234,6 +294,8 @@ export const projectActions = {
         success: false,
         message: error.message || i18nActions.getTranslation('project.operations.openProjectFailed')
       };
+    } finally {
+      uiActions.stopDirectoryPickerWait();
     }
   },
 
@@ -248,19 +310,21 @@ export const projectActions = {
         throw new Error(status.message);
       }
 
+      await ensureDirectoryReadwritePermission(dirHandle);
+
       const structure = await readDirectoryStructure(dirHandle);
 
       projectRoot.set(dirHandle);
-      projectPath.set(dirHandle.name);
+      projectPath.set(isElectronFsAvailable() ? getBaseName(dirHandle) : dirHandle.name);
       projectTree.set(structure);
       isProjectOpen.set(true);
 
       // 保存项目信息到持久化存储
-      await projectPersistence.saveProject(dirHandle, dirHandle.name);
+      await projectPersistence.saveProject(dirHandle, isElectronFsAvailable() ? getBaseName(dirHandle) : dirHandle.name);
 
-      return { 
+      return {
         success: true,
-        message: i18nActions.getTranslation('project.operations.projectOpenedSuccess', { name: dirHandle.name })
+        message: i18nActions.getTranslation('project.operations.projectOpenedSuccess', { name: isElectronFsAvailable() ? getBaseName(dirHandle) : dirHandle.name })
       };
     } catch (error) {
       console.error(i18nActions.getTranslation('project.operations.openProjectFailed') + ':', error);
@@ -308,6 +372,39 @@ export const projectActions = {
       const restoredProject = await projectPersistence.restoreProject();
       if (!restoredProject) {
         return { success: false, message: i18nActions.getTranslation('project.operations.noLastProjectFound') };
+      }
+
+      if (isElectronFsAvailable()) {
+        if (restoredProject.handle && restoredProject.restored) {
+          try {
+            const structure = await readDirectoryStructure(restoredProject.handle);
+
+            projectRoot.set(restoredProject.handle);
+            projectPath.set(restoredProject.name);
+            projectTree.set(structure);
+            isProjectOpen.set(true);
+
+            return {
+              success: true,
+              message: i18nActions.getTranslation('project.operations.projectAutoRestored', { name: restoredProject.name }),
+              restored: true
+            };
+          } catch (error) {
+            console.warn(i18nActions.getTranslation('project.operations.autoRestoreFailed') + ':', error);
+            await projectPersistence.clearProject();
+          }
+        }
+
+        if (restoredProject.needsReopen) {
+          return {
+            success: false,
+            message: i18nActions.getTranslation('project.operations.lastProjectDetected', { name: restoredProject.name }),
+            needsReopen: true,
+            projectName: restoredProject.name
+          };
+        }
+
+        return { success: false, message: i18nActions.getTranslation('project.operations.cannotRestoreProject') };
       }
 
       // 如果能直接恢复handle
@@ -373,25 +470,31 @@ export const projectActions = {
         throw new Error(status.message);
       }
 
+      uiActions.startDirectoryPickerWait(60);
       const dirHandle = await openDirectoryPicker();
+
+      uiActions.stopDirectoryPickerWait();
+
+      await ensureDirectoryReadwritePermission(dirHandle);
       const structure = await readDirectoryStructure(dirHandle);
 
       projectRoot.set(dirHandle);
-      projectPath.set(dirHandle.name);
+      projectPath.set(isElectronFsAvailable() ? getBaseName(dirHandle) : dirHandle.name);
       projectTree.set(structure);
       isProjectOpen.set(true);
 
       // 保存项目信息到持久化存储
-      await projectPersistence.saveProject(dirHandle, dirHandle.name);
+      await projectPersistence.saveProject(dirHandle, isElectronFsAvailable() ? getBaseName(dirHandle) : dirHandle.name);
 
       // 检查是否是期望的项目
-      const isExpectedProject = dirHandle.name === expectedProjectName;
+      const openedName = isElectronFsAvailable() ? getBaseName(dirHandle) : dirHandle.name;
+      const isExpectedProject = openedName === expectedProjectName;
 
       return {
         success: true,
         message: isExpectedProject
-          ? i18nActions.getTranslation('project.operations.projectRestoredBySelection', { name: dirHandle.name })
-          : i18nActions.getTranslation('project.operations.projectOpenedDifferent', { name: dirHandle.name, expectedName: expectedProjectName }),
+          ? i18nActions.getTranslation('project.operations.projectRestoredBySelection', { name: openedName })
+          : i18nActions.getTranslation('project.operations.projectOpenedDifferent', { name: openedName, expectedName: expectedProjectName }),
         isExpectedProject
       };
     } catch (error) {
@@ -400,6 +503,8 @@ export const projectActions = {
         success: false,
         message: error.message || i18nActions.getTranslation('project.operations.restoreProjectFailed')
       };
+    } finally {
+      uiActions.stopDirectoryPickerWait();
     }
   },
 

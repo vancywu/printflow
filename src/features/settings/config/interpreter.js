@@ -20,17 +20,16 @@ export const interpreterCategory = {
         return [
           {
             value: 'local',
-            get label() { return '本地Python'; },
-            get description() { return '使用本地安装的Python解释器'; }
+            get label() { return '本地Python'; }
           },
           {
             value: 'conda',
-            get label() { return 'Conda环境'; },
-            get description() { return '使用Conda虚拟环境'; }
+            get label() { return 'Conda环境'; }
           }
         ];
       }
     },
+
     {
       key: 'pythonPath',
       get name() { return 'Python路径'; },
@@ -54,6 +53,13 @@ export const interpreterCategory = {
       type: 'text',
       default: 'base',
       placeholder: '例如: base 或 myenv'
+    },
+    {
+      key: 'enableSimulatorLib',
+      get name() { return '启用模拟库'; },
+      get description() { return '运行Python代码时自动注入P3dDevRTDS模拟库'; },
+      type: 'checkbox',
+      default: true
     },
   ]
 };

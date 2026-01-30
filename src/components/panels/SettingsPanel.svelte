@@ -14,7 +14,7 @@
     currentLocale as i18nLocale,
     i18nActions,
   } from '../../features/settings/i18n/index.js';
-  import { showEditorsReloadPromptForLanguage } from '../../features/settings/i18n/languageReload.js';
+  import { showEditorsReloadPromptForLanguage } from '../../features/settings/shared/languageReload.js';
 
   // 响应式状态
   let activeCategory = 'general'; // 默认显示常见设置
@@ -212,7 +212,7 @@
             <!-- 对解释器设置进行条件显示 -->
             {#if result.category.id === 'interpreter'}
               <!-- 始终显示解释器类型和自动检测设置 -->
-              {#if result.setting.key === 'interpreterType' || result.setting.key === 'autoDetect'}
+              {#if result.setting.key === 'interpreterType' || result.setting.key === 'autoDetect' || result.setting.key === 'enableSimulatorLib'}
                 <div class="setting-item">
                   <div class="setting-header">
                     <span class="setting-name">{result.setting.name}</span>
@@ -396,7 +396,7 @@
             <!-- 特殊处理解释器设置，根据解释器类型条件显示设置项 -->
             {#each currentCategory.settings as setting}
               <!-- 始终显示解释器类型和自动检测设置 -->
-              {#if setting.key === 'interpreterType' || setting.key === 'autoDetect'}
+              {#if setting.key === 'interpreterType' || setting.key === 'autoDetect' || setting.key === 'enableSimulatorLib'}
                 <div class="setting-item">
                   <div class="setting-header">
                     <span class="setting-name">{setting.name}</span>

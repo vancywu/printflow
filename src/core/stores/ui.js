@@ -5,6 +5,11 @@ export const sidebarVisible = writable(true);
 export const activeSidebarPanel = writable('explorer');
 export const sidebarWidth = writable(240);
 
+export const directoryPickerWaiting = writable(false);
+export const directoryPickerCountdown = writable(0);
+
+let directoryPickerIntervalId = null;
+
 // UI 操作相关的 actions
 export const uiActions = {
   // 切换侧边栏显示/隐藏
@@ -43,6 +48,41 @@ export const uiActions = {
     if (width >= 160 && width <= 500) {
       sidebarWidth.set(width);
     }
+  },
+
+  startDirectoryPickerWait: (timeoutSeconds = 60) => {
+    directoryPickerWaiting.set(true);
+    directoryPickerCountdown.set(timeoutSeconds);
+
+    if (directoryPickerIntervalId) {
+      clearInterval(directoryPickerIntervalId);
+    }
+
+    directoryPickerIntervalId = setInterval(() => {
+      let current = 0;
+      directoryPickerCountdown.subscribe(v => {
+        current = v;
+      })();
+
+      const next = Math.max(0, current - 1);
+      directoryPickerCountdown.set(next);
+      if (next <= 0) {
+        uiActions.stopDirectoryPickerWait();
+      }
+    }, 1000);
+  },
+
+  stopDirectoryPickerWait: () => {
+    directoryPickerWaiting.set(false);
+    directoryPickerCountdown.set(0);
+    if (directoryPickerIntervalId) {
+      clearInterval(directoryPickerIntervalId);
+      directoryPickerIntervalId = null;
+    }
+  },
+
+  cancelDirectoryPickerWait: () => {
+    uiActions.stopDirectoryPickerWait();
   }
 };
 
@@ -53,30 +93,6 @@ export const sidebarPanels = [
     title: '资源管理器',
     icon: 'FolderOpen',
     shortcut: 'Ctrl+Shift+E',
-  },
-  {
-    id: 'search',
-    title: '搜索',
-    icon: 'Search',
-    shortcut: 'Ctrl+Shift+F',
-  },
-  {
-    id: 'git',
-    title: '源代码管理',
-    icon: 'GitBranch',
-    shortcut: 'Ctrl+Shift+G',
-  },
-  {
-    id: 'debug',
-    title: '运行和调试',
-    icon: 'Play',
-    shortcut: 'Ctrl+Shift+D',
-  },
-  {
-    id: 'extensions',
-    title: '扩展',
-    icon: 'Package',
-    shortcut: 'Ctrl+Shift+X',
   },
 ];
 

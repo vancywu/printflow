@@ -34,6 +34,10 @@
     }
   }
 
+  function handleWindowBlur() {
+    isOpen = false;
+  }
+
   function handleKeydown(event) {
     if (event.key === 'Escape') {
       isOpen = false;
@@ -41,7 +45,11 @@
   }
 </script>
 
-<svelte:window on:click={handleClickOutside} on:keydown={handleKeydown} />
+<svelte:window
+  on:click={handleClickOutside}
+  on:keydown={handleKeydown}
+  on:blur={handleWindowBlur}
+/>
 
 <div class="language-selector" bind:this={dropdownElement}>
   <button

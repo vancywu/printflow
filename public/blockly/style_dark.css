@@ -50,21 +50,23 @@ body {
 }
 
 .blocklyToolboxDiv {
-  background-color: rgb(45,46,48) !important;
+  background-color: rgb(45, 46, 48) !important;
   stroke: #5f5f5f !important;
 }
 
-.margin, .monaco-editor, .monaco-editor-background {
+.margin,
+.monaco-editor,
+.monaco-editor-background {
   background-color: #1b1b1b !important;
   color: #dcdcdc !important;
 }
 
 .mtk1 {
-    color: #dbdbdb !important;
+  color: #dbdbdb !important;
 }
 
 .blocklyToolbox {
-  background-color: rgb(45,46,48) !important;
+  background-color: rgb(45, 46, 48) !important;
   stroke: #5f5f5f !important;
   color: #dcdcdc !important;
 }
@@ -73,30 +75,38 @@ body {
   fill: #797979 !important;
 }
 
-.prettyprint, .prettyprint * {
-    font-weight: 700 !important;
-    font-size: 14px;
+.prettyprint,
+.prettyprint * {
+  font-weight: 700 !important;
+  font-size: 14px;
 }
+
 .pln {
   color: #dcdcdc !important;
 }
+
 .typ {
   color: rgb(190, 79, 190) !important;
 }
+
 .pun {
-  color: rgb(167, 167, 38) !important;    
+  color: rgb(167, 167, 38) !important;
 }
+
 .str {
-  color: rgb(128, 191, 128) !important;    
+  color: rgb(128, 191, 128) !important;
 }
+
 .kwd {
-  color: rgb(103, 143, 224) !important;    
+  color: rgb(103, 143, 224) !important;
 }
+
 .lit {
-  color: rgb(58, 170, 187) !important;    
+  color: rgb(58, 170, 187) !important;
 }
+
 .com {
-  color: rgb(206, 92, 92) !important;    
+  color: rgb(206, 92, 92) !important;
 }
 
 .blocklyFlyoutBackground {
@@ -107,33 +117,39 @@ body {
 #container {
   background: black;
   display: flex;
-  height: 100vh; /* 减去顶部工具栏高度 */
+  height: 100vh;
+  /* 减去顶部工具栏高度 */
   width: 100vw;
   position: fixed;
   left: 0;
   z-index: 9;
-  overflow: hidden; /* 防止内容溢出 */
+  overflow: hidden;
+  /* 防止内容溢出 */
 }
 
-#workspaceDiv{
+#workspaceDiv {
   flex: 1;
-  height: 100%; /* 使用父容器的完整高度 */
-  min-width: 500px;
+  display: flex;
+  height: 100%;
+  /* 使用父容器的完整高度 */
+  min-width: 5vw;
+  flex-direction: column;
   z-index: 9;
   transition: width 0.3s ease;
+  position: relative
 }
 
 #blocklyDiv {
   flex: 1;
-  min-width: 500px;
-  height: 96%;
+  min-width: 5vw;
   transition: width 0.3s ease;
 }
 
 #sidebar {
   position: relative;
   width: 350px;
-  height: 100%; /* 使用父容器的完整高度 */
+  height: 100%;
+  /* 使用父容器的完整高度 */
   background: #f8f8f8;
   border-left: 1px solid #e0e0e0;
   display: flex;
@@ -159,6 +175,8 @@ body {
   align-items: center;
   height: 40px;
   box-sizing: border-box;
+  overflow: hidden;
+  min-width: 0;
 }
 
 #sidebar-header h3 {
@@ -166,6 +184,11 @@ body {
   font-size: 14px;
   color: #333;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 1;
 }
 
 /* 浮动按钮 */
@@ -297,19 +320,12 @@ button::-moz-focus-inner {
 #toolbox-container {
   position: relative;
   width: 100%;
-  height: 4%;
-  overflow: visible; /* 允许内容溢出 */
+  height: 30px;
+  flex-shrink: 0;
+  /* 不允许被压缩 */
+  overflow: visible;
+  /* 允许内容溢出 */
 }
-
-/* 修改 main-menu-bar 的样式 */
-.main-menu-bar {
-  display: flex;
-  flex-direction: row;
-  padding: 0;
-  z-index: 1000;
-  min-height: 36px; /* 设置最小高度 */
-}
-
 
 .blocklyToolbox {
   display: none !important;
@@ -323,18 +339,25 @@ button::-moz-focus-inner {
   padding: 0;
   z-index: 1000;
   min-height: 36px;
+  position: relative;
 }
 
 /* 分类按钮 */
 .category-button {
-  flex: 1; /* 平均分布宽度 */
+  flex: 1;
+  /* 平均分布宽度 */
+  min-width: 0;
   padding: 0;
   border: 1px solid #ddd;
   background-color: white;
   cursor: pointer;
   transition: all 0.2s ease;
   z-index: 1000;
-  text-align: center; /* 文本居中 */
+  text-align: center;
+  /* 文本居中 */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .category-button:hover {
@@ -346,7 +369,8 @@ button::-moz-focus-inner {
   top: 100%;
   left: 0;
   background-color: transparent;
-  border: none; /* 去除边框 */
+  border: none;
+  /* 去除边框 */
   overflow: visible;
   z-index: 1000;
   display: none;
@@ -363,9 +387,9 @@ button::-moz-focus-inner {
   padding: 8px 12px;
   cursor: pointer;
   border-bottom: 1px solid #eee;
-  background-color: white; /* 菜单项背景为白色 */
+  background-color: white;
+  /* 菜单项背景为白色 */
 }
-
 
 .submenu-item:hover {
   background-color: #f0f8ff;
@@ -375,6 +399,7 @@ button::-moz-focus-inner {
 .submenu-item:last-child {
   border-bottom: none;
 }
+
 /* 添加嵌套菜单样式 */
 .nested-menu {
   position: static;
@@ -385,8 +410,6 @@ button::-moz-focus-inner {
   background-color: transparent;
   border: none;
 }
-
-
 
 .nested-menu.open {
   display: block;
@@ -412,7 +435,7 @@ button::-moz-focus-inner {
 /* 在文件末尾添加 */
 
 /* 浅色主题工具箱样式 - 使用项目CSS变量 */
-.theme-light .main-menu-bar {
+/* .theme-light .main-menu-bar {
   background-color: var(--theme-panelBackground);
   border-bottom: 1px solid var(--theme-border);
 }
@@ -441,7 +464,7 @@ button::-moz-focus-inner {
 
 .theme-light .submenu-item:hover {
   background-color: var(--theme-hover);
-}
+} */
 
 /* 深色主题工具箱样式 - 使用项目CSS变量 */
 .theme-dark .main-menu-bar {
@@ -475,5 +498,44 @@ button::-moz-focus-inner {
   background-color: var(--theme-hover);
 }
 
+#flyoutToggleBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 0;
 
+  width: 16px;
+  height: 64px;
 
+  background: #3a3a3a !important;
+  /* 强制颜色 */
+  border: none;
+  border-radius: 0 6px 6px 0;
+
+  opacity: 0.4;
+  cursor: pointer;
+  z-index: 999;
+
+  display: none;
+  padding: 0;
+  transition: opacity 0.2s ease, background 0.2s ease;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+}
+
+#flyoutToggleBtn.closed {
+  opacity: 0.65;
+}
+
+#flyoutToggleBtn:hover {
+  opacity: 1;
+  background: #3a3a3a !important;
+  /* 悬停也固定颜色 */
+}
+
+#flyoutToggleBtn .arrow {
+  display: none;
+}
+
+#flyoutToggleBtn.closed .arrow {
+  display: none;
+}

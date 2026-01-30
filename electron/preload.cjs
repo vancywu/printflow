@@ -3,20 +3,40 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('electronAPI', {
   ping: () => 'pong',
   runPython: (payload) => ipcRenderer.invoke('python-run', payload),
-  startCmd: () => ipcRenderer.invoke('cmd-start'),
-  sendCmdInput: (text) => ipcRenderer.invoke('cmd-input', text),
-  stopCmd: () => ipcRenderer.invoke('cmd-stop'),
-  onCmdData: (callback) => {
-    if (typeof callback !== 'function') return () => { }
-    const handler = (_event, data) => callback(data)
-    ipcRenderer.on('cmd-data', handler)
-    return () => ipcRenderer.removeListener('cmd-data', handler)
+  writeTempFile: (payload) => ipcRenderer.invoke('tempfile-write', payload),
+  deleteTempFile: (payload) => ipcRenderer.invoke('tempfile-delete', payload),
+  getPythonLibsPath: () => ipcRenderer.invoke('python-libs-path'),
+  fsPickDirectory: () => ipcRenderer.invoke('fs-pick-directory'),
+  fsReadTree: (payload) => ipcRenderer.invoke('fs-read-tree', payload),
+  fsReadFile: (payload) => ipcRenderer.invoke('fs-read-file', payload),
+  fsWriteFile: (payload) => ipcRenderer.invoke('fs-write-file', payload),
+  fsCreateDir: (payload) => ipcRenderer.invoke('fs-create-dir', payload),
+  fsCreateFile: (payload) => ipcRenderer.invoke('fs-create-file', payload),
+  fsDelete: (payload) => ipcRenderer.invoke('fs-delete', payload),
+  fsRename: (payload) => ipcRenderer.invoke('fs-rename', payload),
+  fsCopy: (payload) => ipcRenderer.invoke('fs-copy', payload),
+  fsExists: (payload) => ipcRenderer.invoke('fs-exists', payload),
+  terminalCreate: (options) => ipcRenderer.invoke('terminal-create', options),
+  terminalWrite: (payload) => ipcRenderer.invoke('terminal-write', payload),
+  terminalResize: (payload) => ipcRenderer.invoke('terminal-resize', payload),
+  terminalKill: (payload) => ipcRenderer.invoke('terminal-kill', payload),
+  windowControls: {
+    minimize: () => ipcRenderer.send('window-minimize'),
+    maximize: () => ipcRenderer.send('window-maximize'),
+    close: () => ipcRenderer.send('window-close'),
+    toggleMaximize: () => ipcRenderer.send('window-toggle-maximize')
   },
-  onCmdExit: (callback) => {
+  onTerminalData: (callback) => {
     if (typeof callback !== 'function') return () => { }
     const handler = (_event, data) => callback(data)
-    ipcRenderer.on('cmd-exit', handler)
-    return () => ipcRenderer.removeListener('cmd-exit', handler)
+    ipcRenderer.on('terminal-data', handler)
+    return () => ipcRenderer.removeListener('terminal-data', handler)
+  },
+  onTerminalExit: (callback) => {
+    if (typeof callback !== 'function') return () => { }
+    const handler = (_event, data) => callback(data)
+    ipcRenderer.on('terminal-exit', handler)
+    return () => ipcRenderer.removeListener('terminal-exit', handler)
   },
   //文件路径操作，获取绝对路径
   fileOperation: (relativePath) => {

@@ -19,10 +19,6 @@
   $: selectedOption = options.find(option => option.value === value);
   $: displayText = selectedOption ? selectedOption.label : placeholder;
 
-  // 获取当前悬停/聚焦选项的描述
-  $: focusedOption = focusedIndex >= 0 ? options[focusedIndex] : null;
-  $: currentDescription = focusedOption?.description;
-
   // 打开下拉菜单
   function openDropdown() {
     if (disabled) return;
@@ -167,13 +163,6 @@
             <span class="option-label">{option.label}</span>
           </li>
         {/each}
-
-        <!-- 选项描述提示 -->
-        {#if currentDescription}
-          <li class="option-hint">
-            <span class="hint-text">{currentDescription}</span>
-          </li>
-        {/if}
       </ul>
     </div>
   {/if}
@@ -301,20 +290,6 @@
   .option-label {
     line-height: 1.4;
     flex: 1;
-  }
-
-  .option-hint {
-    border-top: 1px solid var(--theme-border);
-    padding: 8px 12px;
-    margin-top: 4px;
-    background: var(--theme-secondaryBackground);
-  }
-
-  .hint-text {
-    font-size: 11px;
-    color: var(--theme-secondaryText);
-    font-style: italic;
-    line-height: 1.3;
   }
 
   /* 滚动条样式 */

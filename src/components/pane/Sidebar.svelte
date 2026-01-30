@@ -30,6 +30,9 @@
   export let sidebarVisible = true;
   export let toggleSidebar;
 
+  const ICON_BAR_WIDTH = 40;
+  const MIN_SIDEBAR_WIDTH = 20;
+
   // 获取设置相关的上下文
   const openSettings = getContext('openSettings');
   // 获取块编辑器的上下文
@@ -128,7 +131,14 @@
 
   function handleResize(e) {
     if (isResizing) {
-      const newWidth = e.clientX - 40; // 减去图标栏宽度
+      const newWidth = e.clientX - ICON_BAR_WIDTH; // 减去图标栏宽度
+
+      if (newWidth < MIN_SIDEBAR_WIDTH) {
+        uiActions.setSidebarVisible(false);
+        stopResize();
+        return;
+      }
+
       uiActions.setSidebarWidth(newWidth);
 
       // 防止默认行为
