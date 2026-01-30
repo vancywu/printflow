@@ -8,8 +8,9 @@
 
 ### 环境要求
 
-- Node.js 16+ 
-- npm 7+ 或 yarn 1.22+
+- Node.js 18+（建议 18.18+ 或 20+）
+- npm 8+（或 pnpm / yarn 亦可）
+- Windows 下如遇到 `node-pty` 构建失败，可能需要安装 Visual Studio Build Tools
 
 ### 安装依赖
 
@@ -17,7 +18,9 @@
 npm install
 ```
 
-### 开发模式
+说明：项目依赖 `node-pty`，安装后会自动执行 `electron-rebuild`（见 `package.json` 的 `postinstall`），用于确保 Electron 原生模块可用
+
+### 开发模式（Web）
 
 ```bash
 npm run dev
@@ -25,11 +28,31 @@ npm run dev
 
 项目将在 `http://localhost:5173` 启动
 
+不建议继续使用Web开发，相关功能实现已逐步迁移到Electron桌面端
+
+### 开发模式（Electron 桌面端）
+
+```bash
+npm run electron:dev
+```
+
+说明：该命令会同时启动 Vite 开发服务器，并在其可用后启动 Electron
+
 ### 构建生产版本
 
 ```bash
 npm run build
 ```
+
+说明：构建后会额外执行 `scripts/obfuscate-blockly.cjs` 对 Blockly 相关资源进行处理
+
+### 打包桌面应用（Electron）
+
+```bash
+npm run electron:build
+```
+
+产物默认输出到 `dist-electron/`
 
 ### 预览生产版本
 
@@ -40,7 +63,6 @@ npm run preview
 ## 🏗️ 项目设计
 
 ### 整体架构
-
 
 1. **核心层 (Core Layer) - `src/core/`**
    - **状态管理**: 基于 Svelte Stores 的响应式状态管理
@@ -85,7 +107,7 @@ npm run preview
      - `SearchPanel.svelte` - 搜索面板
      - `GitPanel.svelte` - Git 版本控制
      - `RunPanel.svelte` - 代码运行面板
-     - `TerminalPanel.svelte` - 终端面板
+     - `TerminalPanel.svelte` - 终端命令面板
      - `ExtensionsPanel.svelte` - 扩展管理
      - `SettingsPanel.svelte` - 设置面板
 
@@ -126,140 +148,42 @@ npm run preview
 
 ```
 PrintFlow3D/
-├── public/                              # 静态资源
-│   ├── blockly/                         # 可视化编程模块
-│   │   ├── index.html                   # 可视化编程独立页面
-│   │   ├── main.js                      # 可视化编程主逻辑
-│   │   ├── style.css                    # 可视化编程样式
-│   │   ├── toolbox.xml                  # 工具箱配置
-│   │   ├── blocks/                      # 自定义积木块定义
-│   │   │   ├── 3DPrint/                 # 3D打印相关积木
-│   │   │   │   ├── check_blocks.js      # 检查类积木
-│   │   │   │   ├── log_blocks.js        # 日志类积木
-│   │   │   │   ├── motion_logic_control_blocks.js  # 运动逻辑控制积木
-│   │   │   │   ├── print_flow_blocks_section.js    # 打印流程积木
-│   │   │   │   └── printerAxis_blocks.js           # 打印机轴控制积木
-│   │   │   ├── advanced/                # 高级功能积木
-│   │   │   │   ├── class_blocks.js      # 类定义积木
-│   │   │   │   ├── main_block.js        # 主函数积木
-│   │   │   │   └── try_except_blocks.js # 异常处理积木
-│   │   │   └── basic/                   # 基础逻辑积木
-│   │   │       ├── date_blocks.js       # 日期时间积木
-│   │   │       ├── logic_blocks.js      # 逻辑运算积木
-│   │   │       └── math_blocks.js       # 数学运算积木
-│   │   ├── i18n/                        # 国际化资源
-│   │   │   └── ui-messages.js           # UI 消息定义
-│   │   ├── libs/                        # 可视化编程核心库文件
-│   │   │   ├── blockly-workspace/       # 可视化工作区库
-│   │   │   │   ├── blockly_compressed.js    # 可视化编程核心库
-│   │   │   │   ├── blocks_compressed.js     # 积木块库
-│   │   │   │   ├── python_compressed.js     # Python 代码生成器
-│   │   │   │   └── msg/                     # 多语言消息
-│   │   │   │       ├── en.js                # 英文语言包
-│   │   │   │       └── zh-hans.js           # 简体中文语言包
-│   │   │   └── monaco-editor/           # Monaco 编辑器库
-│   │   │       └── vs/                  # Monaco 核心文件
-│   │   ├── media/                       # 可视化编程媒体资源
-│   │   │   ├── icons/                   # 图标文件
-│   │   │   └── sounds/                  # 音效文件
-│   │   └── services/                    # 可视化编程服务模块
-│   │       └── storage.js               # 本地存储服务
-│   ├── icons/                           # 应用图标
-│   │   ├── icon_128.png                 # 128x128 图标
-│   │   ├── icon_256.png                 # 256x256 图标
-│   │   ├── icon_512.png                 # 512x512 图标
-│   │   ├── icon_1024.png                # 1024x1024 图标
-│   │   └── icon_2160.png                # 2160x2160 图标
-│   └── manifest.json                    # PWA 配置文件
-│
-├── src/                                 # 源代码目录
-│   ├── core/                            # 核心系统层
-│   │   ├── stores/                      # 全局状态管理
-│   │   │   ├── blockly.js               # 可视化工作区状态
-│   │   │   ├── files.js                 # 文件系统状态
-│   │   │   ├── project.js               # 项目管理状态
-│   │   │   ├── ui.js                    # UI 界面状态
-│   │   │   ├── language.js              # 多语言状态
-│   │   │   ├── modal.js                 # 模态框状态
-│   │   │   ├── toast.js                 # 消息提示状态
-│   │   │   └── index.js                 # 状态管理统一入口
-│   │   ├── services/                    # 核心业务服务
-│   │   │   ├── editorManager.js         # 编辑器管理服务
-│   │   │   ├── fileSystem.js            # 文件系统操作
-│   │   │   ├── pythonRunner.js          # Python 代码执行
-│   │   │   ├── autoSaveService.js       # 自动保存服务
-│   │   │   ├── beforeUnloadService.js   # 页面卸载处理
-│   │   │   └── editorConfig.js          # 编辑器配置服务
-│   │   └── utils/                       # 通用工具函数
-│   │
-│   ├── components/                      # UI 组件层
-│   │   ├── basic/                       # 基础 UI 组件
-│   │   │   ├── BlocklyWorkspace.svelte  # 可视化编程工作区
-│   │   │   ├── CodeEditor.svelte        # 代码编辑器组件
-│   │   │   ├── ContextMenu.svelte       # 右键上下文菜单
-│   │   │   ├── CustomSelect.svelte      # 自定义下拉选择器
-│   │   │   ├── LanguageSelector.svelte  # 语言切换选择器
-│   │   │   ├── Modal.svelte             # 通用模态框组件
-│   │   │   └── Toast.svelte             # 消息提示组件
-│   │   ├── pane/                        # 主要界面布局组件
-│   │   │   ├── EditorArea.svelte        # 编辑器主区域
-│   │   │   ├── Sidebar.svelte           # 左侧边栏容器
-│   │   │   ├── StatusBar.svelte         # 底部状态栏
-│   │   │   ├── Toolbar.svelte           # 顶部工具栏
-│   │   │   └── ToastContainer.svelte    # 消息提示容器
-│   │   └── panels/                      # 功能面板组件
-│   │       ├── FileExplorer.svelte      # 文件浏览器面板
-│   │       ├── SearchPanel.svelte       # 搜索功能面板
-│   │       ├── GitPanel.svelte          # Git 版本控制面板
-│   │       ├── RunPanel.svelte          # 代码运行面板
-│   │       ├── TerminalPanel.svelte     # 终端命令面板
-│   │       ├── ExtensionsPanel.svelte   # 扩展管理面板
-│   │       └── SettingsPanel.svelte     # 设置配置面板
-│   │
-│   ├── features/                        # 功能模块层
-│   │   ├── settings/                    # 设置系统
-│   │   │   ├── settingsStore.js         # 设置状态管理
-│   │   │   ├── config/                  # 设置配置定义
-│   │   │   │   ├── general.js           # 通用设置配置
-│   │   │   │   ├── editor.js            # 编辑器设置配置
-│   │   │   │   ├── interpreter.js       # 解释器设置配置
-│   │   │   │   └── index.js             # 设置配置统一入口
-│   │   │   ├── themes/                  # 主题系统
-│   │   │   │   ├── themes.js            # 主题样式定义
-│   │   │   │   ├── themeStore.js        # 主题状态管理
-│   │   │   │   └── index.js             # 主题系统入口
-│   │   │   ├── i18n/                    # 国际化系统
-│   │   │   │   ├── en.js                # 英文语言包
-│   │   │   │   ├── zh-cn.js             # 中文语言包
-│   │   │   │   ├── i18nStore.js         # 国际化状态管理
-│   │   │   │   ├── languageReload.js    # 语言切换重载
-│   │   │   │   └── index.js             # 国际化系统入口
-│   │   │   └── shared/                  # 设置系统共享组件
-│   │   │       ├── reloadManager.js     # 重载管理器
-│   │   │       └── reloadOverlay.js     # 重载覆盖层
-│   │   └── workspace/                   # 工作区功能模块
-│   │
-│   ├── assets/                          # 前端静态资源
-│   │   ├── styles/                      # 样式文件
-│   │   ├── icons/                       # 图标资源
-│   │   └── fonts/                       # 字体文件
-│   │
-│   ├── App.svelte                       # 根应用组件
-│   ├── app.css                          # 全局样式定义
-│   ├── main.js                          # 应用程序入口
-│   └── vite-env.d.ts                    # Vite 环境类型声明
-│
-├── server/                              # 后端服务器（可选）
-│   ├── app.js                           # 服务器主应用
-│   └── README.md                        # 服务器说明文档
-│
-├── scripts/                             # 构建和部署脚本
-│   └── obfuscate-blockly.cjs            # Blockly 代码混淆脚本
-│
-├── index.html                           # HTML 应用入口文件
-├── package.json                         # 项目配置和依赖管理
-├── jsconfig.json                        # JavaScript 项目配置
-├── vite.config.js                       # Vite 构建工具配置
-├── svelte.config.js                     # Svelte 框架配置
-└── README.md                            # 项目说明文档
+├── electron/                    # Electron 主进程与 preload
+│   ├── main.js                  # 主进程入口（加载 Vite dev 或 dist）
+│   └── preload.cjs              # preload（IPC Bridge）
+├── public/                      # 静态资源
+│   ├── blockly/                 # Blockly 独立资源（运行/打包时会作为资源拷贝）
+│   ├── blockfactory/            # Blockly 工厂工具（如需自定义积木可用）
+│   ├── icons/                   # 应用图标
+│   └── manifest.json            # PWA 配置
+├── src/                         # 前端源代码（Svelte）
+│   ├── components/              # UI 组件
+│   ├── core/                    # 核心服务/状态/工具
+│   ├── features/                # 功能模块
+│   ├── App.svelte               # 根组件
+│   └── main.js                  # Web 入口
+├── python_libs/                 # Python 相关库
+├── blocklyData/                 # Blockly 流程数据示例/模板
+├── scripts/                     # 构建脚本
+│   └── obfuscate-blockly.cjs    # Blockly 相关资源处理脚本
+├── dist/                        # Web 构建产物
+├── dist-electron/               # Electron 打包产物
+├── index.html                   # Vite HTML 入口
+├── package.json                 # 项目配置与脚本
+├── vite.config.js               # Vite 配置
+├── svelte.config.js             # Svelte 配置
+└── README.md                    # 项目说明
 ```
+
+## 🧩 常见问题
+
+### 1) 安装依赖时 `node-pty` 报错
+
+建议：
+
+- **Windows**：安装 Visual Studio Build Tools（勾选 C++ build tools）后重试
+- 执行 `npm rebuild` 或重新执行 `npm install`
+
+### 2) Electron 打包下载失败
+
+项目已在 `package.json` 中配置 `electronDownload.mirror` 以提升国内网络环境下的下载成功率
