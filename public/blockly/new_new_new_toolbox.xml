@@ -268,6 +268,27 @@
             <block type="recoater_m_travel1"></block>
             <block type="recoater_m_speed2"></block>
         </category>
+        <category name="动作模块方案二">
+            <category name="轴动作块类" colour="260">
+                <block type="axis_action_v2_back_to_origin"></block>
+                <block type="axis_action_v2_power_up"></block>
+                <block type="axis_action_v2_power_move_1"></block>
+                <block type="axis_action_v2_power_move_2"></block>
+                <block type="axis_action_v2_layer_descend"></block>
+                <block type="axis_action_v2_back_2"></block>
+                <block type="axis_action_v2_avoid_back"></block>
+                <block type="axis_action_v2_descend_avoid"></block>
+                <block type="axis_action_v2_back_1"></block>
+                <block type="axis_action_v2_up_again_power"></block>
+            </category>
+            <category name="轴检查块类" colour="260">
+                <block type="printer_axis_check_v2_isOrigin"></block>
+                <block type="printer_axis_check_v2_isFar"></block>
+                <block type="printer_axis_check_v2_isIdle"></block>
+                <block type="printer_axis_check_v2_target_position"></block>
+                <block type="printer_axis_v2_exception_handle"></block>
+            </category>
+        </category>
     </category>
     <category name="自动化控制流程设计" colour="260">
         <category name="自动化流程主框架" colour="260"></category>
