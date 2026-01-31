@@ -682,6 +682,7 @@ export const zhCN = {
     openFileFailed: '打开文件失败',
     createFile: '新建文件',
     createFolder: '新建文件夹',
+    foldAllFolders: '折叠所有文件夹',
     copy: '复制',
     paste: '粘贴',
     rename: '重命名',
@@ -726,6 +727,9 @@ export const zhCN = {
     folderCreated: '文件夹 "{name}" 已在 {location} 创建',
     relativePathCopied: '相对路径已复制',
     PathCopied: '绝对路径已复制',
+    failToOpenExplorer: '资源管理器打开失败',
+    failToCopyRelativePath: '相对路径复制失败',
+    failToCopyPath: '绝对路径复制失败',
     lazyDirectory: '懒加载目录',
   },
 

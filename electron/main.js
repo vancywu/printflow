@@ -599,18 +599,13 @@ process.on('SIGTERM', () => {
   cleanupResources()
   app.quit()
 })
-    return { success: true }
-  })
-}
 
 /**
  * 文件路径操作相关IPC
  */
 function fileOperation() {
-  console.log('fileOperation 函数被调用，开始注册 IPC 处理程序');
   //返回文件的绝对路径
   ipcMain.handle('copy-path', async (_event, relativePath) => {
-    console.log('copy-path IPC 被调用，参数:', relativePath);
     try{
       const absolutePath = path.resolve(__dirname, relativePath);
       console.log('绝对路径是' + absolutePath)

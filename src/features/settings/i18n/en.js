@@ -677,6 +677,7 @@ export const en = {
     openFileFailed: 'Failed to open file',
     createFile: 'New File',
     createFolder: 'New Folder',
+    foldAllFolders: 'Fold All Folders',
     copy: 'Copy',
     paste: 'Paste',
     rename: 'Rename',
@@ -719,6 +720,9 @@ export const en = {
     locationText: '{location}Enter folder name:',
     fileCreated: 'File "{name}" created in {location}',
     folderCreated: 'Folder "{name}" created in {location}',
+    failToOpenExplorer: 'Fail To Open Explorer',
+    failToCopyRelativePath: 'Fail To Copy Relative Path',
+    failToCopyPath: 'Fail To Copy Path',
     lazyDirectory: 'lazy loading directory',
   },
 

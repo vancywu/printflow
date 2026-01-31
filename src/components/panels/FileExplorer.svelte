@@ -18,7 +18,9 @@
     Clipboard,
     Edit,
     Trash2,
-    AppWindow
+    AppWindow,
+    FilePlusIcon,
+    CircleMinus 
   } from 'lucide-svelte';
 
   import { getContext } from 'svelte';
@@ -45,6 +47,9 @@
 
   let expandedFolders = new Set();
 
+  //最后打开的文件夹
+  let theLastFolderOpened = null;
+
   // 右键菜单状态
   let contextMenuVisible = false;
   let contextMenuX = 0;
@@ -54,9 +59,24 @@
   // 剪贴板状态
   let clipboardItem = null; // 存储复制的文件/文件夹信息
 
+  // 判断是否高亮
+  function isFolderHighlighted(folderPath) {
+    return theLastFolderOpened === folderPath;
+  }
+
+  //折叠所有文件夹
+  function collapseAllFolders() {
+    expandedFolders.clear();  // 清空Set
+    expandedFolders = expandedFolders;  // 触发响应式更新
+  }
+
   // 切换文件夹展开状态
   async function toggleFolder(item) {
     const folderId = item.path || item.id;
+
+    if(item.type === 'folder') {
+      theLastFolderOpened = item;
+    }
 
     if (expandedFolders.has(folderId)) {
       expandedFolders.delete(folderId);
@@ -349,7 +369,7 @@
         await copyPath(data);
         break;
       case 'copy-relative-path':
-        // 复制文件或文件夹的相对路径(未完成)
+        // 复制文件或文件夹的相对路径
         await copyRelativePath(data);
         break;
     }
@@ -674,6 +694,9 @@
         $t('fileExplorer.relativePathCopied', {  }),
       );
     } catch(error) {
+      toast.error(
+        $t('fileExplorer.failToCopyRelativePath', {  }),
+      );
       console.log('复制失败')
     }
   }
@@ -682,17 +705,28 @@
   async function copyPath(item) {
     try{
       const absolutePath = await getAbsolutePath(item.path)
-      // await navigator.clipboard.writeText(absolutePath)
-      console.log('ttt' + absolutePath)
       toast.success(
         $t('fileExplorer.PathCopied', {  }),
       );
     } catch(error) {
+      toast.error(
+        $t('fileExplorer.failToCopyPath', {  }),
+      );
       console.log('复制失败')
     }
   }
 
   //文件在资源管理器中显示(未完成)
+  async function revealInFileExplorer(item) {
+    try {
+
+    } catch(error) {
+      toast.error(
+        $t('fileExplorer.failToOpenExplorer', {  }),
+      );
+      console.log(error.message)
+    }
+  }
 
 </script>
 
@@ -722,6 +756,31 @@
       <div class="project-info">
         <Folder size={16} color="#dcb67a" />
         <span class="project-name">{$currentProjectName}</span>
+        <!-- 新建文件按钮 -->
+        <button
+          class="icon-button"
+          title={$t('fileExplorer.createFile')}
+          on:click={() => createFileInFolder(theLastFolderOpened)}
+        >
+          <FilePlusIcon size={14} />
+        </button>
+        <!-- 新建文件夹按钮 -->
+        <button
+          class="icon-button"
+          title={$t('fileExplorer.createFolder')}
+          on:click={() => createFolderInFolder(theLastFolderOpened)}
+        >
+          <FolderPlus size={14} />
+        </button>
+        <!-- 全部折叠按钮 -->
+        <button
+          class="icon-button"
+          title={$t('fileExplorer.foldAllFolders')}
+          on:click={collapseAllFolders}
+        >
+          <CircleMinus size={14} />
+        </button>
+        <!-- 刷新按钮 -->
         <button
           class="icon-button"
           title={$t('fileExplorer.refreshProject')}
@@ -754,7 +813,7 @@
           {@const treeItemLoading = $loadingDirectories.has(treeItemId)}
 
           <div
-            class="file-item"
+            class="file-item {item.type === 'folder' && isFolderHighlighted(item.path) ? 'highlighted' : ''}"
             style="padding-left: {8 + depth * 16}px; cursor: pointer;"
             role="button"
             tabindex="0"
