@@ -209,6 +209,12 @@ class EditorManager {
 
     let monaco;
 
+    const baseUrl = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL)
+      ? import.meta.env.BASE_URL
+      : '/';
+    const normalizedBaseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+    const monacoVsPath = `${normalizedBaseUrl}blockly/libs/monaco-editor/vs`;
+
     const monacoLocale = this.getMonacoLocaleForCurrent();
 
     // 优先使用全局Monaco对象
@@ -319,7 +325,7 @@ class EditorManager {
 
       loader.config({
         paths: {
-          vs: '/blockly/libs/monaco-editor/vs',
+          vs: monacoVsPath,
         },
         'vs/nls': {
           availableLanguages: { '*': monacoLocale },

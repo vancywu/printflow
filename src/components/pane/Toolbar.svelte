@@ -15,6 +15,7 @@
     FileCode,
     Braces,
     Upload,
+    FileText,
   } from 'lucide-svelte';
   import { getContext, onMount, onDestroy } from 'svelte';
   import { toast } from '../../core/stores/toast.js';
@@ -93,7 +94,7 @@
         { label: '---', icon: null, action: null, shortcut: '' }, // 分隔线
         {
           label: $t('toolbar.newTextFile'),
-          icon: Plus,
+          icon: FileText,
           action: newTextFile,
           shortcut: 'Ctrl+N',
         },

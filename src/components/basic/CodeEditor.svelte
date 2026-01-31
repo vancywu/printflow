@@ -59,6 +59,15 @@
     // 配置 Monaco Editor
     const monacoLocale = getMonacoLocaleForCurrent($currentLocale);
 
+    const baseUrl =
+      typeof import.meta !== 'undefined' &&
+      import.meta.env &&
+      import.meta.env.BASE_URL
+        ? import.meta.env.BASE_URL
+        : '/';
+    const normalizedBaseUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+    const monacoVsPath = `${normalizedBaseUrl}blockly/libs/monaco-editor/vs`;
+
     // 配置 Monaco Environment - 返回空对象避免 AMD 加载问题
     const anySelf = /** @type {any} */ (self);
     if (!anySelf.MonacoEnvironment) {
@@ -82,7 +91,7 @@
 
     loader.config({
       paths: {
-        vs: '/blockly/libs/monaco-editor/vs',
+        vs: monacoVsPath,
       },
       'vs/nls': {
         availableLanguages: { '*': monacoLocale },
