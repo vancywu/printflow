@@ -720,6 +720,7 @@ export const en = {
     locationText: '{location}Enter folder name:',
     fileCreated: 'File "{name}" created in {location}',
     folderCreated: 'Folder "{name}" created in {location}',
+    revealSuccess: 'Opened in File Explorer',
     failToOpenExplorer: 'Fail To Open Explorer',
     failToCopyRelativePath: 'Fail To Copy Relative Path',
     failToCopyPath: 'Fail To Copy Path',

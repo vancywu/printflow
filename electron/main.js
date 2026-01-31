@@ -605,14 +605,43 @@ process.on('SIGTERM', () => {
  */
 function fileOperation() {
   //返回文件的绝对路径
-  ipcMain.handle('copy-path', async (_event, relativePath) => {
-    try{
-      const absolutePath = path.resolve(__dirname, relativePath);
-      console.log('绝对路径是' + absolutePath)
-      return { success: true, path: absolutePath }
-    } catch(error) {
-      console.log('错误')
+  ipcMain.handle('copy-path', async (_event, targetPath) => {
+    try {
+      const normalized = path.normalize(String(targetPath || ''));
+      if (!normalized) {
+        return { success: false, error: '路径为空' };
+      }
+      return { success: true, path: normalized };
+    } catch (error) {
       return { success: false, error: error.message };
+    }
+  })
+
+  /**
+   * 在系统资源管理器中显示/打开文件或文件夹
+   * options:
+   *  - targetPath: 绝对路径（文件或文件夹）
+   */
+  ipcMain.handle('fs-reveal', async (_event, options) => {
+    const targetPath = path.normalize(String(options?.targetPath || ''))
+    if (!targetPath) {
+      return { success: false, error: '路径为空' }
+    }
+    const stat = await safeStat(targetPath)
+    if (!stat) {
+      return { success: false, error: '路径不存在' }
+    }
+    try {
+      if (process.platform === 'win32') {
+        // Windows: showItemInFolder works for both files and folders
+        await shell.showItemInFolder(targetPath)
+      } else {
+        // macOS/Linux: shell.openPath opens directory or selects file if supported
+        await shell.openPath(targetPath)
+      }
+      return { success: true }
+    } catch (error) {
+      return { success: false, error: error?.message || '打开资源管理器失败' }
     }
   })
 }

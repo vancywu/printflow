@@ -46,8 +46,8 @@ class PythonRunner {
    */
   async executeViaIpc(code, interpreterSettings = {}) {
     try {
-      if(!window.electronAPI)console.log('未找到electronAPI');
-      if(typeof window.electronAPI.runPython !== 'function'!=='function')console.log('未找到electronAPI.runPython');
+      if (!window.electronAPI) console.log('未找到electronAPI');
+      if (typeof window.electronAPI?.runPython !== 'function') console.log('未找到electronAPI.runPython');
       if (!window.electronAPI || typeof window.electronAPI.runPython !== 'function') {
         return {
           success: false,

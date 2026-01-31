@@ -20,7 +20,7 @@
     Trash2,
     AppWindow,
     FilePlusIcon,
-    CircleMinus 
+    CircleMinus,
   } from 'lucide-svelte';
 
   import { getContext } from 'svelte';
@@ -39,7 +39,11 @@
     uiActions,
     dialog,
   } from '../../core/stores/index.js';
-  import { readFileContent, getAbsolutePath } from '../../core/services/fileSystem.js';
+  import {
+    readFileContent,
+    getAbsolutePath,
+    revealInSystemExplorer,
+  } from '../../core/services/fileSystem.js';
   import { getCurrentProjectRoot } from '../../core/stores/project.js';
   import { toast } from '../../core/stores/toast.js';
   import ContextMenu from '../basic/ContextMenu.svelte';
@@ -66,15 +70,15 @@
 
   //折叠所有文件夹
   function collapseAllFolders() {
-    expandedFolders.clear();  // 清空Set
-    expandedFolders = expandedFolders;  // 触发响应式更新
+    expandedFolders.clear(); // 清空Set
+    expandedFolders = expandedFolders; // 触发响应式更新
   }
 
   // 切换文件夹展开状态
   async function toggleFolder(item) {
     const folderId = item.path || item.id;
 
-    if(item.type === 'folder') {
+    if (item.type === 'folder') {
       theLastFolderOpened = item;
     }
 
@@ -688,46 +692,41 @@
 
   //复制相对路径
   async function copyRelativePath(item) {
-    try{
-      await navigator.clipboard.writeText(item.path)
-      toast.success(
-        $t('fileExplorer.relativePathCopied', {  }),
-      );
-    } catch(error) {
-      toast.error(
-        $t('fileExplorer.failToCopyRelativePath', {  }),
-      );
-      console.log('复制失败')
+    try {
+      await navigator.clipboard.writeText(item.path);
+      toast.success($t('fileExplorer.relativePathCopied', {}));
+    } catch (error) {
+      toast.error($t('fileExplorer.failToCopyRelativePath', {}));
+      console.log('复制失败');
     }
   }
 
-  //复制绝对路径(未完成)
+  //复制绝对路径
   async function copyPath(item) {
-    try{
-      const absolutePath = await getAbsolutePath(item.path)
-      toast.success(
-        $t('fileExplorer.PathCopied', {  }),
-      );
-    } catch(error) {
-      toast.error(
-        $t('fileExplorer.failToCopyPath', {  }),
-      );
-      console.log('复制失败')
+    try {
+      const absolutePath = await getAbsolutePath(item.handle || item.path);
+      await navigator.clipboard.writeText(absolutePath);
+      toast.success($t('fileExplorer.PathCopied', {}));
+    } catch (error) {
+      toast.error($t('fileExplorer.failToCopyPath', {}));
+      console.log('复制失败');
     }
   }
 
-  //文件在资源管理器中显示(未完成)
+  //文件在资源管理器中显示
   async function revealInFileExplorer(item) {
     try {
-
-    } catch(error) {
-      toast.error(
-        $t('fileExplorer.failToOpenExplorer', {  }),
-      );
-      console.log(error.message)
+      if (!item || !item.handle) {
+        throw new Error('无效的目标');
+      }
+      const targetPath = item.handle; // Electron 模式下 handle 已是绝对路径
+      await revealInSystemExplorer(targetPath);
+      toast.success($t('fileExplorer.revealSuccess'));
+    } catch (error) {
+      toast.error($t('fileExplorer.failToOpenExplorer', {}));
+      console.log(error.message);
     }
   }
-
 </script>
 
 <div class="explorer-container">
@@ -813,7 +812,10 @@
           {@const treeItemLoading = $loadingDirectories.has(treeItemId)}
 
           <div
-            class="file-item {item.type === 'folder' && isFolderHighlighted(item.path) ? 'highlighted' : ''}"
+            class="file-item {item.type === 'folder' &&
+            isFolderHighlighted(item.path)
+              ? 'highlighted'
+              : ''}"
             style="padding-left: {8 + depth * 16}px; cursor: pointer;"
             role="button"
             tabindex="0"

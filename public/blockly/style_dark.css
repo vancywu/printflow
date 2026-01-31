@@ -539,3 +539,38 @@ button::-moz-focus-inner {
 #flyoutToggleBtn.closed .arrow {
   display: none;
 }
+
+#flyoutCollapsedHint {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 998;
+  display: none;
+  pointer-events: auto;
+  opacity: 0.5;
+}
+
+#flyoutCollapsedHint.visible {
+  display: block;
+}
+
+#flyoutCollapsedHint .flyout-collapsed-hint-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: #cccccc;
+  cursor: pointer;
+  user-select: none;
+}
+
+#flyoutCollapsedHint .flyout-collapsed-hint-icon:hover {
+  background: transparent;
+}

@@ -20,11 +20,14 @@ interface Window {
     fsRename?: (payload: any) => Promise<any>;
     fsCopy?: (payload: any) => Promise<any>;
     fsExists?: (payload: any) => Promise<any>;
+    copyPath?: (targetPath: any) => Promise<any>;
+    fsReveal?: (options: any) => Promise<any>;
 
     terminalCreate?: (options?: any) => Promise<any>;
     terminalWrite?: (payload: any) => Promise<any>;
     terminalResize?: (payload: any) => Promise<any>;
     terminalKill?: (payload: any) => Promise<any>;
+
     onTerminalData?: (callback: (data: any) => void) => () => void;
     onTerminalExit?: (callback: (data: any) => void) => () => void;
     windowControls?: {

@@ -267,10 +267,7 @@ export async function readDirectoryStructure(dirHandle, path = '', depth = 0, ma
       throw new Error(result?.error || '读取目录失败');
     }
     const tree = result.tree || [];
-    return tree.map((item) => ({
-      ...item,
-      handle: item.fsPath,
-    }));
+    return mapElectronFsTree(tree);
   }
   const items = [];
 
@@ -339,20 +336,35 @@ export async function loadDirectoryChildren(dirHandle, path) {
     }
 
     const children = result.tree || [];
-    if (!path) return children;
-
-    const prefix = String(path);
-    return children.map((child) => {
-      const childPath = child.path ? `${prefix}/${child.path}` : prefix;
-      return {
-        ...child,
-        id: childPath,
-        path: childPath,
-        handle: child.fsPath,
-      };
-    });
+    const prefix = path ? String(path) : '';
+    return mapElectronFsTree(children, prefix);
   }
   return await readDirectoryStructure(dirHandle, path, 0, 2); // 懒加载时只加载2层
+}
+
+/**
+ * 递归映射 Electron 返回的树，填充 handle 和完整路径
+ * @param {Array} items
+ * @param {string} prefix
+ */
+function mapElectronFsTree(items, prefix = '') {
+  const normalizedPrefix = prefix ? String(prefix).replace(/\\/g, '/') : '';
+  return (items || []).map((item) => {
+    const basePath = String(item.path || item.id || '').replace(/\\/g, '/');
+    const fullPath =
+      normalizedPrefix && basePath.startsWith(normalizedPrefix)
+        ? basePath
+        : normalizedPrefix
+          ? `${normalizedPrefix}/${basePath}`.replace(/\/{2,}/g, '/')
+          : basePath;
+    return {
+      ...item,
+      id: fullPath,
+      path: fullPath,
+      handle: item.fsPath || item.handle || '',
+      children: item.children ? mapElectronFsTree(item.children, fullPath) : item.children,
+    };
+  });
 }
 
 /**
@@ -706,12 +718,35 @@ async function copyDirectoryContents(sourceDir, targetDir) {
   }
 }
 
-export async function getAbsolutePath(relativePath) {
-/*   try{
-    let absolutePath = await window.electronAPI.fileOperation(relativePath)
-    console.log('lll' + absolutePath)
-    return absolutePath
-  } catch(error) {
-    console.error('复制失败:', error)
-  } */
+/**
+ * 获取目标的绝对路径
+ * 直接处理绝对路径句柄
+ * @param {string} targetPathOrHandle - 绝对路径或句柄
+ */
+export async function getAbsolutePath(targetPathOrHandle) {
+  if (!isElectronFsAvailable()) {
+    throw new Error('仅在桌面应用中可用');
+  }
+  const targetPath = String(targetPathOrHandle || '');
+  if (!targetPath) {
+    throw new Error('路径为空');
+  }
+  // 直接返回标准化后的绝对路径
+  return targetPath.replace(/\\/g, '/');
+}
+
+/**
+ * 在系统资源管理器中显示/打开目标路径
+ * @param {string} targetPath - 文件或文件夹的绝对路径
+ */
+export async function revealInSystemExplorer(targetPath) {
+  if (!targetPath) throw new Error('路径为空');
+  if (!isElectronFsAvailable()) {
+    throw new Error('仅在桌面应用中可用');
+  }
+  const result = await window.electronAPI.fsReveal({ targetPath });
+  if (!result?.success) {
+    throw new Error(result?.error || '打开资源管理器失败');
+  }
+  return true;
 }

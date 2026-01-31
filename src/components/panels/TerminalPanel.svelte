@@ -33,6 +33,7 @@
   let unsubData = null;
   let unsubExit = null;
   let unsubXtermData = null;
+  let themeObserver = null;
 
   function hardClearXterm() {
     if (!term) return;
@@ -102,7 +103,6 @@
 
       ensureXtermOpened();
       hardClearXterm();
-      term?.writeln('\r\n[restarting terminal...]\r\n');
       await ensureTerminal();
       term?.focus();
     } catch {
@@ -184,6 +184,11 @@
       cursor: fg,
       selectionBackground: sel,
     };
+    try {
+      term.refresh(0, Math.max(0, (term?.rows ?? 1) - 1));
+    } catch {
+      // ignore
+    }
   }
 
   function ensureXtermOpened() {
@@ -414,8 +419,20 @@
     applyTermTheme();
     ensureXtermOpened();
 
-    term.writeln('PrintFlow3D Terminal');
-    term.writeln('');
+    try {
+      themeObserver = new MutationObserver(() => {
+        requestAnimationFrame(() => {
+          if (!term) return;
+          applyTermTheme();
+        });
+      });
+      themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class', 'style', 'data-theme', 'data-color-scheme'],
+      });
+    } catch {
+      // ignore
+    }
 
     if (visible) {
       ensureTerminal();
@@ -432,6 +449,12 @@
     document.removeEventListener('mousemove', handleResize);
     document.removeEventListener('mouseup', stopResize);
     window.removeEventListener('beforeunload', cleanup);
+    try {
+      themeObserver?.disconnect?.();
+    } catch {
+      // ignore
+    }
+    themeObserver = null;
     if (rafSyncId) {
       cancelAnimationFrame(rafSyncId);
       rafSyncId = 0;

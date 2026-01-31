@@ -725,6 +725,7 @@ export const zhCN = {
     locationText: '{location}请输入文件夹名称:',
     fileCreated: '文件 "{name}" 已在 {location} 创建',
     folderCreated: '文件夹 "{name}" 已在 {location} 创建',
+    revealSuccess: '已在资源管理器中打开',
     relativePathCopied: '相对路径已复制',
     PathCopied: '绝对路径已复制',
     failToOpenExplorer: '资源管理器打开失败',

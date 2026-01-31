@@ -40,6 +40,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   },
   //文件路径操作，获取绝对路径
   fileOperation: (relativePath) => {
-    ipcRenderer.invoke('copy-path', relativePath)
-  }
+    return ipcRenderer.invoke('copy-path', relativePath)
+  },
+  copyPath: (targetPath) => ipcRenderer.invoke('copy-path', targetPath),
+  // 在本地资源管理器中显示/打开
+  fsReveal: (options) => ipcRenderer.invoke('fs-reveal', options)
 })

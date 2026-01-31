@@ -268,7 +268,7 @@
             <block type="recoater_m_travel1"></block>
             <block type="recoater_m_speed2"></block>
         </category>
-        <category name="动作模块方案二">
+        <category name="动作模块">
             <category name="轴动作块类" colour="260">
                 <block type="axis_action_v2_back_to_origin"></block>
                 <block type="axis_action_v2_power_up"></block>

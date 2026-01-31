@@ -33,6 +33,48 @@ class ToolboxManager {
     this.lastFlyoutToolbox = null; // 记住上一次的 toolbox
   }
 
+  isAnyMenuOpen() {
+    try {
+      return !!document.querySelector('#toolbox-container .submenu.open, #toolbox-container .nested-menu.open');
+    } catch {
+      return false;
+    }
+  }
+
+  _ensureFlyoutCollapsedHint() {
+    try {
+      let el = document.getElementById('flyoutCollapsedHint');
+      if (el) return el;
+
+      const host = document.getElementById('workspaceDiv') || document.body;
+      el = document.createElement('div');
+      el.id = 'flyoutCollapsedHint';
+
+      const icon = document.createElement('div');
+      icon.className = 'flyout-collapsed-hint-icon';
+      icon.textContent = '▶';
+      el.appendChild(icon);
+
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        try { this.showFlyout(); } catch { }
+      }, true);
+
+      host.appendChild(el);
+      return el;
+    } catch {
+      return null;
+    }
+  }
+
+  _syncFlyoutCollapsedHintState() {
+    const el = this._ensureFlyoutCollapsedHint();
+    if (!el) return;
+    if (this.flyoutVisible) el.classList.remove('visible');
+    else el.classList.add('visible');
+  }
+
   _syncFlyoutToggleBtnState() {
     try {
       const btn = document.getElementById('flyoutToggleBtn');
@@ -653,6 +695,7 @@ class ToolboxManager {
       this.lastFlyoutToolbox = filteredToolbox;
       this.workspace.updateToolbox(filteredToolbox);
       this.flyoutVisible = true;
+      this._syncFlyoutCollapsedHintState();
     } else {
       this.hideToolbox();
     }
@@ -677,6 +720,7 @@ class ToolboxManager {
         this.lastFlyoutToolbox = filteredToolbox; // 记住
         this.workspace.updateToolbox(filteredToolbox);
         this.flyoutVisible = true;
+        this._syncFlyoutCollapsedHintState();
       } else {
         // 如果工具箱为空，隐藏工具箱
         this.hideToolbox();
@@ -706,6 +750,7 @@ class ToolboxManager {
     this.flyoutVisible = false;
 
     this._syncFlyoutToggleBtnState();
+    this._syncFlyoutCollapsedHintState();
 
     // ⭐ 让 Blockly 重新铺满
     requestAnimationFrame(() => {
@@ -720,6 +765,7 @@ class ToolboxManager {
     this.flyoutVisible = true;
 
     this._syncFlyoutToggleBtnState();
+    this._syncFlyoutCollapsedHintState();
 
     requestAnimationFrame(() => {
       Blockly.svgResize(this.workspace);
@@ -732,6 +778,7 @@ class ToolboxManager {
 
     // 初始同步一次
     this._syncFlyoutToggleBtnState();
+    this._syncFlyoutCollapsedHintState();
 
     btn.addEventListener('click', () => {
       if (this.flyoutVisible) {
@@ -740,6 +787,7 @@ class ToolboxManager {
         this.showFlyout();
       }
       this._syncFlyoutToggleBtnState();
+      this._syncFlyoutCollapsedHintState();
     });
   }
 

@@ -406,7 +406,7 @@ async function initWorkspace() {
       return;
     }
     //console.log('workspace change event:', event);
-    if (event  && event.type === 'selected') {
+    if (event && event.type === 'selected') {
       //console.log('selected block id:', event.newElementId);
       const blockId = event.newElementId;
       const blockPositions = window.blockPositions || {};
@@ -516,6 +516,7 @@ function initAutoHideFlyoutOnWorkspaceClick() {
   const tryHide = (e) => {
     if (isResizing) return;
     if (!toolboxManager || !toolboxManager.flyoutVisible) return;
+    if (typeof toolboxManager.isAnyMenuOpen === 'function' && toolboxManager.isAnyMenuOpen()) return;
     if (shouldIgnoreTarget(e && e.target)) return;
     toolboxManager.hideFlyout();
     try {
