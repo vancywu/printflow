@@ -600,12 +600,30 @@ process.on('SIGTERM', () => {
   app.quit()
 })
 
+/**
+ * 文件路径操作相关IPC
+ */
+function fileOperation() {
+  //返回文件的绝对路径
+  ipcMain.handle('copy-path', async (_event, relativePath) => {
+    try{
+      const absolutePath = path.resolve(__dirname, relativePath);
+      console.log('绝对路径是' + absolutePath)
+      return { success: true, path: absolutePath }
+    } catch(error) {
+      console.log('错误')
+      return { success: false, error: error.message };
+    }
+  })
+}
+
 app.whenReady().then(() => {
   registerPythonRunner()
   registerCmdTerminal()
   registerTempFiles()
   registerPythonLibsPath()
   registerFsBridge()
+  fileOperation()
   createWindow()
 
   app.on('activate', () => {

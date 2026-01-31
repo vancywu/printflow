@@ -12,6 +12,7 @@ declare global {
       terminalKill: (payload: { sessionId: string }) => Promise<any>
       onTerminalData: (callback: (payload: { sessionId: string; data: string }) => void) => () => void
       onTerminalExit: (callback: (payload: { sessionId: string; code?: number; signal?: number }) => void) => () => void
+      fileOperation: (relativePath: string) => Promise<any>
     }
   }
 }
